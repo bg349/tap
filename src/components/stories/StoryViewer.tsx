@@ -132,6 +132,7 @@ export function StoryViewer({
   const [dir, setDir] = useState<"up" | "down" | "left" | "right">("up");
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [dragY, setDragY] = useState(0);
   const story = stories[si];
@@ -169,7 +170,7 @@ export function StoryViewer({
 
   // Auto-advance (skipped for reduced motion: viewers move on themselves).
   useEffect(() => {
-    if (paused || reduced) return;
+    if (paused || hover || reduced) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -181,19 +182,17 @@ export function StoryViewer({
     raf = requestAnimationFrame((n) => { last = n; raf = requestAnimationFrame(tick); });
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, reduced, si, pi, next]);
+  }, [paused, hover, reduced, si, pi, next]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowDown" || e.key === " ") next();
-      else if (e.key === "ArrowUp") prev();
-      else if (e.key === "ArrowRight") person(1);
-      else if (e.key === "ArrowLeft") person(-1);
+      else if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); prev(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev, person, onClose]);
+  }, [next, prev, onClose]);
 
   const n = story.slides.length;
   const fill = n > 1 ? ((pi + (reduced ? 0 : progress)) / (n - 1)) * 100 : 100;
@@ -209,7 +208,7 @@ export function StoryViewer({
       style={{ opacity: dragY ? Math.max(0.4, 1 - dragY / 400) : undefined }}
     >
       <div
-        className="story-card relative flex h-full w-full max-w-md flex-col overflow-hidden bg-[#0e0d12] text-white sm:h-[min(100%,820px)] sm:rounded-[2rem]"
+        className="story-card group/card relative flex cursor-pointer h-full w-full max-w-md flex-col overflow-hidden bg-[#0e0d12] text-white sm:h-[min(100%,820px)] sm:rounded-[2rem]"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, touchAction: "none" }}
         onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; setPaused(true); }}
         onPointerMove={(e) => {
@@ -226,10 +225,14 @@ export function StoryViewer({
           if (!d) return;
           const dx = e.clientX - d.x;
           const dy = e.clientY - d.y;
+          // Mouse click (no drag) on the card moves to the next moment, then the next person.
+          if (e.pointerType === "mouse" && Math.abs(dx) < 8 && Math.abs(dy) < 8) return next();
           if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) return person(dx < 0 ? 1 : -1);
           if (dy < -50) return next();
           if (dy > 50) return pi === 0 && si === start ? (dy > 100 ? onClose() : undefined) : prev();
         }}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(true); }}
+        onPointerLeave={() => setHover(false)}
         onPointerCancel={() => { down.current = null; setPaused(false); setDragY(0); }}
       >
         {/* Per-app glow and the orange Tap shape. */}
@@ -249,6 +252,11 @@ export function StoryViewer({
             </span>
           </Link>
           <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className="ml-auto flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button>
+        </div>
+
+        <div className="pointer-events-none absolute inset-y-0 right-3 left-3 z-10 hidden items-center justify-between opacity-0 transition-opacity group-hover/card:opacity-100 sm:flex">
+          <button type="button" aria-label="Previous" onPointerDown={stop} onPointerUp={stop} onClick={prev} className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/50 text-xl text-white backdrop-blur hover:bg-black/70">‹</button>
+          <button type="button" aria-label="Next" onPointerDown={stop} onPointerUp={stop} onClick={next} className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/50 text-xl text-white backdrop-blur hover:bg-black/70">›</button>
         </div>
 
         <div className="relative flex flex-1 gap-3 px-4 py-4">
@@ -289,7 +297,7 @@ export function StoryViewer({
           </div>
         </div>
 
-        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Swipe up for the next moment · sideways for the next person · hold to pause</p>
+        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap, click or swipe up for the next moment · sideways for the next person · hold to pause</p>
       </div>
     </div>
   );
