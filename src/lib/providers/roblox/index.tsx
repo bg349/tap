@@ -1,5 +1,6 @@
 import type { FeedEvent, PriorItem, Provider, SyncContext } from "../types";
 import { LiveSince } from "@/components/feed/LiveSince";
+import { robloxArt } from "./art";
 import { fmtDuration } from "@/lib/feed/duration";
 import { fetchRobloxBadges, fetchRobloxPresence, idFor, type RobloxPresence, fetchRobloxProfile, fetchRobloxSessions, fetchGameIcon, type RobloxProfile } from "./api";
 
@@ -129,8 +130,8 @@ export const roblox: Provider<RobloxProfile> = {
   },
 
   renderEvent: (item) => {
-    const image = typeof item.payload.image === "string" ? item.payload.image : null;
     const game = item.kind === "played" || item.kind === "playing";
+    const image = game ? robloxArt(item.payload) : null;
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
     const body = (
       <>

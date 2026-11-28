@@ -8,6 +8,7 @@ import { Avatar } from "@/components/feed/Avatar";
 import { LIVE_MS } from "@/components/feed/activity";
 import { timeAgo } from "@/lib/feed/time";
 import { fmtDuration } from "@/lib/feed/duration";
+import { robloxArt } from "@/lib/providers/roblox/art";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { JoinInButton } from "@/components/social/JoinInButton";
 
@@ -184,7 +185,7 @@ export function ActivityPanel() {
       for (const r of pool) {
         if (seen.has(r.source)) continue;
         seen.add(r.source);
-        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, image: r.source === "roblox" && typeof r.payload?.image === "string" ? r.payload.image : undefined, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
+        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, image: r.source === "roblox" && (r.kind === "playing" || r.kind === "played") ? robloxArt(r.payload) ?? undefined : undefined, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
       }
       return { friend, lines, live: recent.length > 0 };
     };

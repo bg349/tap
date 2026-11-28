@@ -1,8 +1,10 @@
 import type { FeedPost } from "@/lib/feed/queries";
 import { tidy } from "@/lib/feed/group";
+import { robloxArt } from "@/lib/providers/roblox/art";
 
 const artOf = (p: FeedPost): string | null => {
   const pl = (p.payload ?? {}) as Record<string, unknown>;
+  if (p.source === "roblox" && (p.kind === "played" || p.kind === "playing")) return robloxArt(pl);
   const v = pl.imageUrl ?? pl.poster ?? pl.image;
   return typeof v === "string" && v.startsWith("http") ? v : null;
 };
