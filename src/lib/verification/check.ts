@@ -58,7 +58,7 @@ export async function findCode(source: CodeSource, account: string, code: string
     if (source === "xbox") {
       const who = await lookupGamertag(account);
       if (!who) return "no_such_account";
-      return hasCode(who.bio, code) ? "found" : "missing";
+      return hasCode(`${who.bio} ${who.proofText}`, code) ? "found" : "missing";
     }
     // letterboxd's profile page sits behind Cloudflare, but the public RSS feed is open and carries review text.
     const res = await get(`${LETTERBOXD}/${encodeURIComponent(account)}/rss/`, "application/rss+xml");

@@ -61,6 +61,10 @@ export async function lookupGamertag(gamertag: string) {
     xuid,
     gamertag: (user && setting(user, "Gamertag")) ?? person?.gamertag ?? gamertag,
     bio: (user && setting(user, "Bio")) ?? "",
+    /** Every editable free-text field (Bio, Location, Real name...), so the code can go in whichever one the user can reach. */
+    proofText: user
+      ? ["Bio", "Location", "RealName", "RealNameOverride", "FirstName", "LastName"].map((id) => setting(user, id) ?? "").join(" ")
+      : "",
     avatar: (user && setting(user, "GameDisplayPicRaw")) ?? null,
     gamerscore: user ? Number(setting(user, "Gamerscore")) || null : null,
   };

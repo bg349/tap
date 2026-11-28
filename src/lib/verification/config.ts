@@ -54,12 +54,12 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     name: "Xbox",
     accountLabel: "Your Xbox gamertag",
     placeholder: "e.g. Major Nelson",
-    field: "Bio",
+    field: "Bio, Location or Real name (any one works)",
     editUrl: "https://www.xbox.com/en-US/play/user/",
     steps: [
-      "On your Xbox or the Xbox mobile app, open your profile and choose Customize profile.",
-      "Paste the code into the Bio box and save. (On the web: account.xbox.com/en-us/Profile, then Customize.)",
-      "Make sure your profile is public, wait a minute, then come back here and press “Check now”.",
+      "The Xbox phone app often hides Bio, so use the free-text box you can reach. On an Xbox console: press the Xbox button, open Profile & system, pick your gamertag, then My profile, Customize profile, and paste the code into Bio.",
+      "No console? On a computer, sign in at account.xbox.com/en-us/Profile, choose Customize, and paste the code into Bio or Location. In the phone app, try Profile, Edit profile, then Bio, Location or Real name, whichever is there.",
+      "Save, make sure your profile is public, wait a minute, then come back here and press “Check now”. You can delete the code afterwards.",
     ],
   },
   lichess: {
