@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.18.3",
+    date: "2026-11-28",
+    title: "Emoji picker fixed",
+    notes: ["The emoji picker no longer gets cut off inside post cards or runs off the edge of your phone screen, doesn't pop the keyboard over the emoji, and accepts any emoji you type or paste."],
+  },
+  {
     version: "1.18.2",
     date: "2026-11-28",
     title: "Story counts match",
