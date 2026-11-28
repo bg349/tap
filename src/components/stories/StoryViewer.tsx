@@ -206,7 +206,7 @@ export function StoryViewer({
   const story = stories[si];
   const slide = story.slides[pi];
   const anthem = story.slides.find((x) => x.anthem)?.anthem;
-  const { status: pv } = usePlayer();
+  const pv = usePlayer()?.status;
   // A tapped preview takes over: the background song fades out and returns when the preview ends or stops.
   const hasSong = useAnthem(anthem, muted, typing || pv === "playing" || pv === "loading");
   const color = THEME[slide.id] ?? THEME.intro;
