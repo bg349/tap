@@ -3,8 +3,9 @@ import type { FeedPost } from "@/lib/feed/queries";
 import { timeAgo } from "@/lib/feed/time";
 import { getProvider } from "@/lib/providers/registry";
 import { Avatar } from "./Avatar";
-import { LIVE_MS, iconFor, verbFor } from "./activity";
+import { LIVE_MS, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** Friends with activity in the last 15 minutes, one tile each (latest post). */
 export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; myId: string }) {
@@ -34,7 +35,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-sm font-semibold">{p.author.displayName}</span>
                   <span className="block truncate text-xs opacity-70">
-                    {iconFor(p.source)} {getProvider(p.source)?.name ?? p.source} · {verbFor(p.source, p.kind)} · {timeAgo(p.occurredAt, now)}
+                    <ProviderIcon source={p.source} className="size-4" /> {getProvider(p.source)?.name ?? p.source} · {verbFor(p.source, p.kind)} · {timeAgo(p.occurredAt, now)}
                   </span>
                 </span>
               </Link>

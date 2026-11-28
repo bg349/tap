@@ -5,6 +5,7 @@ import { AuthNav, GuestNav } from "@/components/AuthNav";
 import { InviteBanner } from "@/components/social/InviteBanner";
 import { Logo } from "@/components/Logo";
 import { providers } from "@/lib/providers/registry";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 export default function Home() {
   return (
@@ -56,7 +57,7 @@ function Landing() {
             <ul className="mt-8 flex flex-wrap gap-2" aria-label="Supported services">
               {providers.map((p) => (
                 <li key={p.id} className="chip-app inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm" style={{ "--c": `color-mix(in srgb, ${p.accent} 55%, transparent)` } as React.CSSProperties}>
-                  <ProviderDot color={p.accent} small />
+                  <ProviderIcon source={p.id} className="size-4" />
                   {p.name}
                 </li>
               ))}
@@ -115,9 +116,9 @@ function Landing() {
 /** Illustrative sample of the feed (made-up people, not real data). */
 function Preview() {
   const rows = [
-    { n: "Maya", icon: "♟", c: "#7fa650", t: "Won by checkmate · Blitz", s: "1342", d: "▲ 9", live: true, when: "2m" },
-    { n: "Leo", icon: "♪", c: "#d51007", t: "Scrobbled Nights", s: "Frank Ocean", d: "", live: false, when: "4m" },
-    { n: "Sam", icon: "▶", c: "#00e054", t: "Watched Past Lives", s: "★★★★½", d: "", live: false, when: "12m" },
+    { n: "Maya", icon: "chesscom", c: "#7fa650", t: "Won by checkmate · Blitz", s: "1342", d: "▲ 9", live: true, when: "2m" },
+    { n: "Leo", icon: "lastfm", c: "#d51007", t: "Scrobbled Nights", s: "Frank Ocean", d: "", live: false, when: "4m" },
+    { n: "Sam", icon: "letterboxd", c: "#00e054", t: "Watched Past Lives", s: "★★★★½", d: "", live: false, when: "12m" },
   ];
   return (
     <div className="relative mx-auto w-full max-w-sm" aria-hidden>
@@ -133,7 +134,7 @@ function Preview() {
               <span className="absolute inset-x-0 top-0 h-1" style={{ background: r.live ? "var(--brand)" : r.c, opacity: r.live ? 1 : 0.5 }} />
               <div className="flex items-center gap-2.5">
                 <span className="font-display grid size-9 place-items-center rounded-full text-sm font-bold text-white" style={{ background: `linear-gradient(140deg, ${r.c}, color-mix(in srgb, ${r.c} 55%, #2a1040))` }}>{r.n[0]}</span>
-                <div className="min-w-0 flex-1 text-sm leading-tight"><b>{r.n}</b> <span className="text-[var(--muted)]">{r.icon} · {r.when}</span></div>
+                <div className="min-w-0 flex-1 text-sm leading-tight"><b>{r.n}</b> <span className="text-[var(--muted)]"><ProviderIcon source={r.icon} className="size-4" /> · {r.when}</span></div>
                 
               </div>
               <div className="mt-2 flex items-center justify-between rounded-xl bg-[var(--surface-2)] px-3 py-2.5 text-sm">
@@ -148,11 +149,3 @@ function Preview() {
   );
 }
 
-function ProviderDot({ color, small }: { color: string; small?: boolean }) {
-  return (
-    <span
-      className={`inline-block shrink-0 rounded-full ${small ? "size-2" : "size-3"}`}
-      style={{ background: color }}
-    />
-  );
-}

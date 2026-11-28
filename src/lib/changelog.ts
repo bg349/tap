@@ -7,6 +7,14 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.17.0",
+    date: "2026-11-28",
+    title: "Real app logos",
+    notes: [
+      "Chess.com, Last.fm, Letterboxd, Reddit, GitHub and the other apps now show their real logos instead of emoji and symbols, in the feed, stories, streaks, leaderboards and your Link accounts page.",
+    ],
+  },
+  {
     version: "1.16.1",
     date: "2026-11-28",
     title: "Tidier live panel",

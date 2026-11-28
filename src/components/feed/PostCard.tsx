@@ -4,11 +4,12 @@ import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
 import { Avatar } from "./Avatar";
 import { StreakChip } from "@/components/streaks/Flame";
-import { LIVE_MS, iconFor, verbFor } from "./activity";
+import { LIVE_MS, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { ReactionBar } from "./ReactionBar";
 import { Comments } from "./Comments";
 import { DeleteItemButton } from "./DeleteItemButton";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** One activity post: who, what they did, when, the provider's own rendering, and reactions. */
 export function PostCard({ post, now, index = 0, isMe = false, viewerId = "" }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string }) {
@@ -35,9 +36,7 @@ export function PostCard({ post, now, index = 0, isMe = false, viewerId = "" }: 
             <span className="text-[var(--muted)]">{isMe ? verbFor(post.source, post.kind).replace(/^is /, "are ") : verbFor(post.source, post.kind)}</span>
           </p>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-             <span className="app-badge" aria-hidden>
-              {iconFor(post.source)}
-            </span>
+             <ProviderIcon source={post.source} className="size-5" />
             {provider?.name ?? post.source} · {timeAgo(post.occurredAt, now)}
           </div>
         </div>

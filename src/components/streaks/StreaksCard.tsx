@@ -2,7 +2,7 @@ import type { Streak } from "@/lib/feed/streaks";
 import { milestoneFor } from "@/lib/feed/streaks";
 import { Flame } from "./Flame";
 import { getProvider } from "@/lib/providers/registry";
-import { iconFor } from "@/components/feed/activity";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 function Dots({ week, color }: { week: boolean[]; color?: string }) {
   return (
@@ -46,7 +46,7 @@ export function StreaksCard({ overall, apps }: { overall: Streak; apps: Streak[]
                 <li key={a.key} className="relative overflow-hidden rounded-2xl bg-[var(--surface-2)] p-3">
                   <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: accent, opacity: a.current > 0 ? 1 : 0.35 }} />
                   <div className="flex items-center justify-between text-xs font-medium text-[var(--muted)]">
-                    <span className="truncate"><span aria-hidden>{a.source ? iconFor(a.source) : ""}</span> {name}</span>
+                    <span className="truncate">{a.source && <ProviderIcon source={a.source} className="size-4" />} {name}</span>
                     {a.current > 0 && <Flame size={14} lit={a.activeToday} />}
                   </div>
                   <div className="mt-1 text-xl font-bold tracking-tight">

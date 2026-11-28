@@ -5,11 +5,12 @@ import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
 import { StreakChip } from "@/components/streaks/Flame";
 import { Avatar } from "./Avatar";
-import { LIVE_MS, iconFor } from "./activity";
+import { LIVE_MS } from "./activity";
 import { GroupToggle } from "./GroupToggle";
 import { LivePill } from "./LivePill";
 import { DeleteItemButton } from "./DeleteItemButton";
 import { ReactionBar } from "./ReactionBar";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** Several same-service posts by one person, collapsed into one card that expands to the originals. */
 export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: FeedPost[]; now: number; index?: number; isMe?: boolean }) {
@@ -35,9 +36,7 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
             <span className="text-[var(--muted)]">{headline}</span>
           </p>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-             <span className="app-badge" aria-hidden>
-              {iconFor(newest.source)}
-            </span>
+             <ProviderIcon source={newest.source} className="size-5" />
             {provider?.name ?? newest.source} · {timeAgo(newest.occurredAt, now)}
           </div>
         </div>

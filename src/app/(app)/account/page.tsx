@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
-import { LetterboxdMark } from "@/lib/providers/letterboxd/LetterboxdMark";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
@@ -20,6 +19,7 @@ import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "./PushSettings";
 import { MasterPause } from "./PauseControls";
 import { AppGrid, type AppItem } from "./AppGrid";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
@@ -101,28 +101,27 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   };
   const chess = view("chesscom");
 
-  const dot = (cls: string, text: string) => <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-lg text-sm font-bold text-white ${cls}`}>{text}</span>;
   const vc = (source: Parameters<typeof VerifyCard>[0]["source"], icon: React.ReactNode, blurb?: string) => (
     <VerifyCard masterPaused={masterPaused} source={source} view={view(source)} icon={icon} blurb={blurb} />
   );
   const apps: AppItem[] = [
-    { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard masterPaused={masterPaused} source="chesscom" view={chess} icon={<span className="inline-block size-3 shrink-0 rounded-full" style={{ background: "#7fa650" }} />} /> },
-    { id: "lichess", name: "Lichess", category: "Chess & board", node: vc("lichess", dot("bg-[#262522] font-normal", "♞"), "Shows your Lichess games and ratings, and when you're playing right now.") },
-    { id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", dot("bg-[#d51007]", "as"), "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") },
-    { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<LetterboxdMark className="h-4 w-7 shrink-0" />} /> },
-    { id: "duolingo", name: "Duolingo", category: "Learning", node: vc("duolingo", dot("bg-[#58cc02] font-normal", "🦉"), "Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public.") },
-    { id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", dot("bg-[#ff4500]", "r/"), "Shows your Reddit posts and comments, and your karma.") },
-    { id: "github", name: "GitHub", category: "Dev", node: vc("github", dot("bg-[#24292f]", "⌨"), "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") },
-    { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", dot("bg-[#e2231a] font-normal", "🧱"), "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
+    { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard masterPaused={masterPaused} source="chesscom" view={chess} icon={<ProviderIcon source="chesscom" className="size-7" />} /> },
+    { id: "lichess", name: "Lichess", category: "Chess & board", node: vc("lichess", <ProviderIcon source="lichess" className="size-7" />, "Shows your Lichess games and ratings, and when you're playing right now.") },
+    { id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", <ProviderIcon source="lastfm" className="size-7" />, "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") },
+    { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<ProviderIcon source="letterboxd" className="size-7" />} /> },
+    { id: "duolingo", name: "Duolingo", category: "Learning", node: vc("duolingo", <ProviderIcon source="duolingo" className="size-7" />, "Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public.") },
+    { id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", <ProviderIcon source="reddit" className="size-7" />, "Shows your Reddit posts and comments, and your karma.") },
+    { id: "github", name: "GitHub", category: "Dev", node: vc("github", <ProviderIcon source="github" className="size-7" />, "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") },
+    { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
     ...(process.env.STEAM_API_KEY ? [{ id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> }] : []),
-    ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", dot("bg-[#9146ff]", "▶"), "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
+    ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", <ProviderIcon source="twitch" className="size-7" />, "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
     ...(xboxEnabled() ? [{
       id: "xbox", name: "Xbox", category: "Gaming",
       node: (
         <VerifyCard
           masterPaused={masterPaused} source="xbox" tap={await ownerGamertag()}
           signIn={msConfigured() ? { href: "/api/xbox/start", result: xboxResult } : undefined}
-          view={view("xbox")} icon={dot("bg-[#107c10]", "X")}
+          view={view("xbox")} icon={<ProviderIcon source="xbox" className="size-7" />}
           blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."
         />
       ),

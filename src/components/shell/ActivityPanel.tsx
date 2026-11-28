@@ -4,8 +4,9 @@ import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/feed/Avatar";
-import { LIVE_MS, iconFor } from "@/components/feed/activity";
+import { LIVE_MS } from "@/components/feed/activity";
 import { timeAgo } from "@/lib/feed/time";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 interface Friend {
   id: string;
@@ -289,7 +290,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
               <span className="block truncate text-xs text-[var(--muted)]">
                 {e.live ? (
                   <>
-                    <span aria-hidden>{iconFor(first.source)} </span>
+                    <ProviderIcon source={first.source} className="size-3.5" />{" "}
                     {first.text} · {ago(first.at, now)}
                   </>
                 ) : (
@@ -298,7 +299,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
               </span>
             ) : first ? (
               <span className="block truncate text-xs text-[var(--muted)]">
-                <span aria-hidden>{iconFor(first.source)} </span>
+                <ProviderIcon source={first.source} className="size-3.5" />{" "}
                 {e.live ? first.text : `Last active ${ago(first.at, now)}`}
                 {e.live && <> · {ago(first.at, now)}</>}
               </span>
@@ -307,7 +308,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
             )}
             {e.live && extra > 0 && (
               <span className="block truncate text-xs text-[var(--muted)]">
-                {e.lines.slice(1).map((l) => `${iconFor(l.source)} ${l.text}`).join(" · ")}
+                {e.lines.slice(1).map((l, i) => (<span key={i}>{i > 0 && " · "}<ProviderIcon source={l.source} className="size-3.5" /> {l.text}</span>))}
               </span>
             )}
           </span>

@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { PlayButton } from "@/components/player/PlayButton";
 import { toggleReaction } from "@/lib/social/actions";
 import { addComment } from "@/lib/social/comments";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** Quiet background song for a story, like Instagram. Plays the top song's 30s preview, loops softly, fades in and out. */
 function useAnthem(anthem: { title: string; artist: string } | undefined, muted: boolean, hold: boolean) {
@@ -154,6 +155,8 @@ function Stars({ value }: { value: number }) {
   );
 }
 
+const SLIDE_SOURCE: Record<string, string> = { music: "lastfm", chess: "chesscom", film: "letterboxd", reddit: "reddit", duo: "duolingo", github: "github", roblox: "roblox" };
+
 function Visual({ slide, color }: { slide: Slide; color: string }) {
   switch (slide.id) {
     case "music": return (
@@ -174,7 +177,7 @@ function Visual({ slide, color }: { slide: Slide; color: string }) {
         <span className="story-pulse size-3 rounded-full [animation-delay:.6s]" style={{ background: color }} />
       </div>
     );
-    default: return <span className="text-6xl" aria-hidden>{slide.emoji}</span>;
+    default: return SLIDE_SOURCE[slide.id] ? <ProviderIcon source={SLIDE_SOURCE[slide.id]} className="size-20" /> : <span className="text-6xl" aria-hidden>{slide.emoji}</span>;
   }
 }
 
@@ -349,7 +352,7 @@ export function StoryViewer({
                   transform: i === pi ? "scale(1.12)" : undefined,
                 }}
               >
-                <span aria-hidden>{s.emoji}</span>
+                {SLIDE_SOURCE[s.id] ? <ProviderIcon source={SLIDE_SOURCE[s.id]} className="size-5" /> : <span aria-hidden>{s.emoji}</span>}
               </button>
             ))}
           </div>
@@ -367,7 +370,7 @@ export function StoryViewer({
                   const max = slide.breakdown![0].n;
                   return (
                     <li key={b.key} className="flex items-center gap-3 text-sm font-medium">
-                      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-black/30 text-base">{b.emoji}</span>
+                      {SLIDE_SOURCE[b.key] ? <ProviderIcon source={SLIDE_SOURCE[b.key]} className="size-8" /> : <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-black/30 text-base">{b.emoji}</span>}
                       <span className="w-20 shrink-0 truncate text-white/85">{b.label}</span>
                       <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
                         <span className="block h-full rounded-full" style={{ width: `${Math.max(8, (b.n / max) * 100)}%`, background: THEME[b.key] ?? color }} />

@@ -4,13 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { Bars, Line } from "@/components/recap/Spark";
-import { iconFor } from "@/components/feed/activity";
 import { card } from "@/components/ui";
 import { buildSourceStats, dailySeries, dayStreak, STATS_DAYS } from "@/lib/feed/stats";
 import { currentTime } from "@/lib/feed/time";
 import { getProvider } from "@/lib/providers/registry";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 export const metadata: Metadata = { title: "Stats · Tap" };
 
@@ -88,7 +88,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
           <section key={s.source} className={`${card} rise relative mt-4 overflow-hidden`} style={{ animationDelay: `${180 + idx * 70}ms` }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} />
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold"><span aria-hidden>{iconFor(s.source)}</span> {name}</h2>
+              <h2 className="font-semibold"><ProviderIcon source={s.source} className="size-5" /> {name}</h2>
               <span className="text-xs text-[var(--muted)]">{s.total} items{s.streak > 1 ? ` · ${s.streak}-day streak 🔥` : ""}</span>
             </div>
             {s.facts.length > 0 && (

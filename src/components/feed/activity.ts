@@ -14,12 +14,10 @@ const VERBS: Record<string, Record<string, string>> = {
   xbox: { playing: "is playing", played: "played" },
   steam: { playing: "is playing", played: "played", achievement: "unlocked an achievement" },
 };
-const ICONS: Record<string, string> = { chesscom: "♟", lichess: "♞", reddit: "💬", twitch: "📺", github: "⌨", roblox: "🧱", duolingo: "🦉", lastfm: "♪", spotify: "♪", strava: "↗", steam: "🎮", xbox: "🎮", letterboxd: "🎬" };
 
 export function verbFor(source: string, kind: string) {
   return VERBS[source]?.[kind] ?? "did something";
 }
-export const iconFor = (source: string) => ICONS[source] ?? "•";
 
 /** Posts newer than this count as "live". */
 export const LIVE_MS = 15 * 60_000;

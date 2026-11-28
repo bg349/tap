@@ -7,6 +7,7 @@ import { Board } from "@/components/leaderboard/Board";
 import { card } from "@/components/ui";
 import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 export const metadata: Metadata = { title: "Leaderboard · Tap" };
 
@@ -60,7 +61,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
                 : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"
             }`}
           >
-            <span aria-hidden>{c.emoji}</span> {c.label}
+            {c.source ? <ProviderIcon source={c.source} className="size-4" /> : <span aria-hidden>{c.emoji}</span>} {c.label}
           </Link>
         ))}
       </div>
@@ -76,7 +77,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
           </Link>
         ))}
       </div>
-      <Board key={`${cat}-${range}`} rows={boards[cat]} unit={meta.unit} emoji={meta.emoji} friendCount={friendCount} />
+      <Board key={`${cat}-${range}`} rows={boards[cat]} unit={meta.unit} emoji={meta.emoji} source={meta.source} friendCount={friendCount} />
     </>
   );
 }

@@ -3,17 +3,18 @@ import { EmptyArt } from "@/components/EmptyArt";
 import { Avatar } from "@/components/feed/Avatar";
 import { card } from "@/components/ui";
 import type { LbRow } from "@/lib/social/leaderboard";
+import { ProviderIcon } from "@/components/ProviderIcon";
 
 const MEDAL = ["🥇", "🥈", "🥉"];
 
-export function Board({ rows, unit, emoji, friendCount }: { rows: LbRow[]; unit: string; emoji: string; friendCount: number }) {
+export function Board({ rows, unit, emoji, source, friendCount }: { rows: LbRow[]; unit: string; emoji: string; source?: string; friendCount: number }) {
   const scored = rows.filter((r) => r.score > 0);
   const top = scored[0]?.score ?? 0;
 
   if (!scored.length) {
     return (
       <div className={`${card} rise mt-6 text-center`}>
-        <EmptyArt glyph={emoji} dots={["🥇", "🔥", "⭐"]} />
+        <EmptyArt glyph={source ? <ProviderIcon source={source} className="size-12" /> : emoji} dots={["🥇", "🔥", "⭐"]} />
         <p className="mt-2 font-display text-lg font-bold">Nobody on the board yet</p>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {friendCount ? "Nothing shared in this window. Try a longer range." : "Add friends to start the competition."}
@@ -36,7 +37,7 @@ export function Board({ rows, unit, emoji, friendCount }: { rows: LbRow[]; unit:
         <div className="relative flex items-center gap-4">
           <Avatar name={leader.person.displayName} src={leader.person.avatarUrl} size={56} />
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="text-xs font-semibold tracking-widest uppercase opacity-90">Leading {emoji}</div>
+            <div className="text-xs font-semibold tracking-widest uppercase opacity-90">Leading {source ? <ProviderIcon source={source} className="size-4" /> : emoji}</div>
             <div className="mt-0.5 truncate text-xl font-extrabold tracking-tight">{leader.isMe ? "You" : leader.person.displayName}</div>
             {leader.sub && <div className="mt-0.5 truncate text-xs opacity-90">{leader.sub}</div>}
           </div>

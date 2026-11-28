@@ -13,13 +13,13 @@ export const LB_RANGES: { id: LbRange; label: string; days: number | null }[] = 
   { id: "all", label: "All time", days: null },
 ];
 
-export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; unit: string }[] = [
+export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; source?: string; unit: string }[] = [
   { id: "overall", label: "Overall", emoji: "🏆", unit: "moments" },
-  { id: "music", label: "Music", emoji: "🎧", unit: "songs" },
-  { id: "chess", label: "Chess", emoji: "♟️", unit: "wins" },
-  { id: "films", label: "Films", emoji: "🎬", unit: "films" },
-  { id: "reddit", label: "Reddit", emoji: "💬", unit: "posts & comments" },
-  { id: "duolingo", label: "Duolingo", emoji: "🦉", unit: "day streak" },
+  { id: "music", label: "Music", emoji: "🎧", source: "lastfm", unit: "songs" },
+  { id: "chess", label: "Chess", emoji: "♟️", source: "chesscom", unit: "wins" },
+  { id: "films", label: "Films", emoji: "🎬", source: "letterboxd", unit: "films" },
+  { id: "reddit", label: "Reddit", emoji: "💬", source: "reddit", unit: "posts & comments" },
+  { id: "duolingo", label: "Duolingo", emoji: "🦉", source: "duolingo", unit: "day streak" },
 ];
 
 export interface LbRow {
