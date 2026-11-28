@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.17.2",
+    date: "2026-11-28",
+    title: "Pinned panel no longer covers the page",
+    notes: ["When you pin the Now active panel open, the rest of the site now shrinks to sit beside it instead of sliding underneath."],
+  },
+  {
     version: "1.17.1",
     date: "2026-11-28",
     title: "Roblox activity fix",

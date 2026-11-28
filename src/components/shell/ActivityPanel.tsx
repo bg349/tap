@@ -189,6 +189,10 @@ export function ActivityPanel() {
   }, [friends, rows, now, meId]);
 
   const open = hover || pinned;
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-panel-pinned", pinned);
+    return () => document.documentElement.removeAttribute("data-panel-pinned");
+  }, [pinned]);
   const total = active.length + idle.length;
   const anyLive = active.length > 0 || !!you?.live;
 

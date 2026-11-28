@@ -367,3 +367,9 @@ nav.tabbar a[aria-current="page"] { filter: drop-shadow(0 0 8px color-mix(in srg
 /* Landing */
 .hero-title { font-family: var(--font-display), var(--font-geist-sans), sans-serif; font-weight: 800; letter-spacing: -0.045em; }
 .chip-app { box-shadow: 0 0 0 1px var(--border), 0 6px 16px -8px var(--c); }
+
+/* Pinned activity panel: reserve its width so content shrinks beside it (desktop only). */
+.shell-main { transition: padding-right 200ms; }
+@media (min-width: 1024px) {
+  html[data-panel-pinned] .shell-main { padding-right: 18rem; }
+}
