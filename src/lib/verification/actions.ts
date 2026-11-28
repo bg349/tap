@@ -90,6 +90,8 @@ export async function checkVerification(_prev: FormState, form: FormData): Promi
     return { error: `Another Tap account has already verified “${row.external_username}”. If it's yours, contact support.` };
   }
   if (result !== "ok") return { error: "That code expired. Press “Get a new code” and try again." };
+  // New links share with friends by default (the owner can switch to Only me any time).
+  await supabase.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", source).eq("audience", "only-me");
   revalidatePath("/account");
   return { notice: `${name} verified.` };
 }

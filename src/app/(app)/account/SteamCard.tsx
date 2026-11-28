@@ -27,7 +27,7 @@ const MESSAGES: Record<string, string> = {
 export function SteamCard({ view, result }: { view: LinkView; result?: string }) {
   const verified = view.status === "verified";
   return (
-    <section className={`${card} mt-6`}>
+    <section className={`${card} h-full !p-5`}>
       <div className="flex items-center gap-3">
         <SteamLogo />
         <div className="font-semibold">Steam</div>

@@ -19,12 +19,13 @@ import { DataPrivacy } from "./DataPrivacy";
 import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "./PushSettings";
 import { MasterPause } from "./PauseControls";
+import { AppGrid, type AppItem } from "./AppGrid";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
 export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
         <form action={signOut}>
@@ -100,12 +101,40 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   };
   const chess = view("chesscom");
 
+  const dot = (cls: string, text: string) => <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-lg text-sm font-bold text-white ${cls}`}>{text}</span>;
+  const vc = (source: Parameters<typeof VerifyCard>[0]["source"], icon: React.ReactNode, blurb?: string) => (
+    <VerifyCard masterPaused={masterPaused} source={source} view={view(source)} icon={icon} blurb={blurb} />
+  );
+  const apps: AppItem[] = [
+    { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard masterPaused={masterPaused} source="chesscom" view={chess} icon={<span className="inline-block size-3 shrink-0 rounded-full" style={{ background: "#7fa650" }} />} /> },
+    { id: "lichess", name: "Lichess", category: "Chess & board", node: vc("lichess", dot("bg-[#262522] font-normal", "♞"), "Shows your Lichess games and ratings, and when you're playing right now.") },
+    { id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", dot("bg-[#d51007]", "as"), "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") },
+    { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<LetterboxdMark className="h-4 w-7 shrink-0" />} /> },
+    { id: "duolingo", name: "Duolingo", category: "Learning", node: vc("duolingo", dot("bg-[#58cc02] font-normal", "🦉"), "Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public.") },
+    { id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", dot("bg-[#ff4500]", "r/"), "Shows your Reddit posts and comments, and your karma.") },
+    { id: "github", name: "GitHub", category: "Dev", node: vc("github", dot("bg-[#24292f]", "⌨"), "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") },
+    { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", dot("bg-[#e2231a] font-normal", "🧱"), "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
+    ...(process.env.STEAM_API_KEY ? [{ id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> }] : []),
+    ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", dot("bg-[#9146ff]", "▶"), "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
+    ...(xboxEnabled() ? [{
+      id: "xbox", name: "Xbox", category: "Gaming",
+      node: (
+        <VerifyCard
+          masterPaused={masterPaused} source="xbox" tap={await ownerGamertag()}
+          signIn={msConfigured() ? { href: "/api/xbox/start", result: xboxResult } : undefined}
+          view={view("xbox")} icon={dot("bg-[#107c10]", "X")}
+          blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."
+        />
+      ),
+    }] : []),
+  ];
+
   return (
     <>
       <h1 className="mt-14 text-4xl leading-[1.05] font-semibold tracking-tight">
         Link accounts
       </h1>
-      <p className="mt-4 text-[var(--muted)]">
+      <p className="mt-4 max-w-xl text-[var(--muted)]">
         Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile" className="underline underline-offset-4">Profile</Link>.
       </p>
       {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", "reddit", "github", "roblox", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
@@ -114,79 +143,12 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         </p>
       )}
 
-      <MasterPause paused={masterPaused} />
-      <PrivateSession variant="card" />
+      <div className="mt-8 grid gap-4 md:grid-cols-2 [&>*]:!mt-0">
+        <MasterPause paused={masterPaused} />
+        <PrivateSession variant="card" />
+      </div>
 
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="chesscom"
-        view={chess}
-        icon={<span className="inline-block size-3 shrink-0 rounded-full" style={{ background: "#7fa650" }} />}
-      />
-      {process.env.STEAM_API_KEY && <SteamCard view={view("steam")} result={steamResult} />}
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="lastfm"
-        view={view("lastfm")}
-        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#d51007] text-sm font-bold text-white">as</span>}
-        blurb="Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here."
-      />
-      <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<LetterboxdMark className="h-4 w-7 shrink-0" />} />
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="lichess"
-        view={view("lichess")}
-        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#262522] text-sm text-white">♞</span>}
-        blurb="Shows your Lichess games and ratings, and when you're playing right now."
-      />
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="duolingo"
-        view={view("duolingo")}
-        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#58cc02] text-sm text-white">🦉</span>}
-        blurb="Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public."
-      />
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="reddit"
-        view={view("reddit")}
-        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#ff4500] text-sm font-bold text-white">r/</span>}
-        blurb="Shows your Reddit posts and comments, and your karma."
-      />
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="github"
-        view={view("github")}
-        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#24292f] text-sm font-bold text-white">⌨</span>}
-        blurb="Shows your commits, pull requests, reviews and stars, and how long your coding streak is."
-      />
-      <VerifyCard
-        masterPaused={masterPaused}
-        source="roblox"
-        view={view("roblox")}
-        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#e2231a] text-sm text-white">🧱</span>}
-        blurb="Shows the badges you earn in Roblox games. Your Roblox profile needs to be public."
-      />
-      {twitchEnabled() && (
-        <VerifyCard
-          masterPaused={masterPaused}
-          source="twitch"
-          view={view("twitch")}
-          icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#9146ff] text-sm font-bold text-white">▶</span>}
-          blurb="Shows when you go live, your stream titles, past broadcasts and clips."
-        />
-      )}
-      {xboxEnabled() && (
-        <VerifyCard
-          masterPaused={masterPaused}
-          source="xbox"
-          tap={await ownerGamertag()}
-          signIn={msConfigured() ? { href: "/api/xbox/start", result: xboxResult } : undefined}
-          view={view("xbox")}
-          icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#107c10] text-sm font-bold text-white">X</span>}
-          blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."
-        />
-      )}
+      <AppGrid items={apps} />
 
       <PushSettings initial={pushPrefs} vapidKey={vapidKey} />
 

@@ -7,12 +7,22 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
-    version: "1.11.0",
+    version: "1.12.0",
     date: "2026-11-28",
     title: "React with any emoji",
     notes: [
       "Tap the + next to a post's reactions to pick any emoji, with search and your recent ones.",
       "Reactions now group by emoji with counts, and notifications show the emoji you chose.",
+    ],
+  },
+  {
+    version: "1.11.0",
+    date: "2026-11-28",
+    title: "A tidier Link accounts page",
+    notes: [
+      "Search your apps by name and filter by category: Music, Gaming, Chess & board, Film & TV and more.",
+      "Apps now sit in a grid, three across on desktop, instead of one long list.",
+      "Newly linked apps now share with friends by default. You can still switch any app to Only me.",
     ],
   },
   {

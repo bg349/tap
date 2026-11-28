@@ -1,6 +1,6 @@
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { getUser } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import { origin, STATE_COOKIE, STEAM_OPENID } from "@/lib/verification/steam-openid";
 
 /** Steam sends the user back here. We ask Steam to confirm the assertion is genuine, then mark the link verified. */
@@ -48,5 +48,9 @@ export async function GET(req: NextRequest) {
     p_secret: secret, p_user: user.id, p_source: "steam", p_account: id, p_code: null,
   });
   if (error) return back("failed");
+  if (data === "ok") {
+    const sb = await createClient();
+    await sb.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", "steam").eq("audience", "only-me");
+  }
   return back(data === "taken" ? "taken" : data === "ok" ? "ok" : "failed");
 }
