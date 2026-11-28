@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.23.0",
+    date: "2026-11-29",
+    title: "Tapcap archive",
+    notes: [
+      "Missed a Tapcap? Every past day now lives in a calendar. Open it from \"Past Tapcaps\" next to your recap on your profile.",
+      "Tap any highlighted day to replay that day's Tapcap, and share it with your invite link.",
+      "Friends can browse each other's archive too, and it follows the same privacy as everything else: paused apps, private sessions and deleted activity stay hidden.",
+    ],
+  },
+  {
     version: "1.22.0",
     date: "2026-11-29",
     title: "Tapcap drops at 8 PM",
