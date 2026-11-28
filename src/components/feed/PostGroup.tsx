@@ -42,7 +42,7 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
         </div>
         {live && <LivePill />}
       </header>
-      <p className="mt-3 rounded-2xl bg-[var(--surface-2)] p-4 text-[15px] font-semibold">{detail}</p>
+      <p className="mt-3 line-clamp-2 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--muted)]">{detail}</p>
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
