@@ -3,6 +3,7 @@ import { timeAgo } from "@/lib/feed/time";
 import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
 import { Avatar } from "./Avatar";
+import { StreakChip } from "@/components/streaks/Flame";
 import { LIVE_MS, iconFor, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { ReactionBar } from "./ReactionBar";
@@ -29,6 +30,7 @@ export function PostCard({ post, now, index = 0, isMe = false, viewerId = "" }: 
             <Link href={`/u/${post.author.handle}`} className="font-semibold hover:underline">
               {isMe ? "You" : post.author.displayName}
             </Link>{" "}
+            <StreakChip days={post.author.streak} />{post.author.streak >= 2 ? " " : ""}
             <span className="text-[var(--muted)]">{isMe ? verbFor(post.source, post.kind).replace(/^is /, "are ") : verbFor(post.source, post.kind)}</span>
           </p>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">

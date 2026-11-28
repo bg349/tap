@@ -1,0 +1,59 @@
+import type { Streak } from "@/lib/feed/streaks";
+import { milestoneFor } from "@/lib/feed/streaks";
+import { Flame } from "./Flame";
+
+function Dots({ week }: { week: boolean[] }) {
+  return (
+    <div className="mt-2 flex gap-1" aria-hidden>
+      {week.map((on, i) => (
+        <span key={i} className={`h-1.5 flex-1 rounded-full ${on ? "bg-[var(--brand)]" : "bg-[var(--border)]"}`} />
+      ))}
+    </div>
+  );
+}
+
+export function StreaksCard({ overall, apps }: { overall: Streak; apps: Streak[] }) {
+  if (!overall.longest) return null;
+  const mile = milestoneFor(overall.current);
+  const alive = overall.current > 0;
+  return (
+    <section className="mt-8">
+      <h2 className="text-sm font-medium text-[var(--muted)]">Streaks</h2>
+      <div className="rise mt-3 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow)]">
+        <div className="flex items-center gap-4">
+          <div className={`grid size-14 place-items-center rounded-2xl ${alive ? "bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]" : "bg-[var(--surface-2)]"} ${mile ? "streak-burst" : ""}`}>
+            <Flame size={30} lit={overall.activeToday || alive} />
+          </div>
+          <div className="min-w-0 leading-tight">
+            <div className="text-3xl font-extrabold tracking-tight">
+              {overall.current}
+              <span className="ml-1 text-base font-semibold text-[var(--muted)]">day{overall.current === 1 ? "" : "s"}</span>
+            </div>
+            <div className="text-sm text-[var(--muted)]">
+              {mile ? `🎉 ${mile}-day milestone` : alive ? (overall.activeToday ? "Tap streak · on fire today" : "Tap streak · keep it alive today") : "No active streak"} · best {overall.longest}
+            </div>
+          </div>
+        </div>
+        <Dots week={overall.week} />
+        {apps.length > 0 && (
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {apps.map((a) => (
+              <li key={a.key} className="rounded-2xl bg-[var(--surface-2)] p-3">
+                <div className="flex items-center justify-between text-xs font-medium text-[var(--muted)]">
+                  <span>{a.label}</span>
+                  {a.current > 0 && <Flame size={14} lit={a.activeToday} />}
+                </div>
+                <div className="mt-1 text-xl font-bold tracking-tight">
+                  {a.current}
+                  <span className="ml-0.5 text-xs font-medium text-[var(--muted)]">d</span>
+                </div>
+                <div className="text-[11px] text-[var(--muted)]">best {a.longest}</div>
+                <Dots week={a.week} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}

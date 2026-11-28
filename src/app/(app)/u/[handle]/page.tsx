@@ -13,6 +13,8 @@ import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { loadPosts } from "@/lib/feed/queries";
 import { RANGE_DAYS, buildRecap, type RecapRange } from "@/lib/feed/recap";
+import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
+import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -63,6 +65,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
     })),
   );
+  const streaks = (await loadStreaks(supabase, [p.id], await viewerTz())).get(p.id)!;
   const now = currentTime();
 
   return (
@@ -81,6 +84,8 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       </section>
       {p.bio && <p className="mt-4">{p.bio}</p>}
       {relation.state !== "self" && <div className="mt-2"><ReportButton userId={p.id} /></div>}
+
+      {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} />}
 
       {(relation.state === "friends" || relation.state === "self") && (
         <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} />

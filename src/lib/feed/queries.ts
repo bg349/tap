@@ -1,11 +1,12 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FeedItem } from "@/lib/providers/types";
+import { loadStreaks, viewerTz } from "./streaks-query";
 
 export const REACTION_EMOJI = ["🔥", "👏", "😮", "😂"] as const;
 
 export interface FeedPost extends FeedItem {
-  author: { id: string; handle: string; displayName: string; avatarUrl: string | null };
+  author: { id: string; handle: string; displayName: string; avatarUrl: string | null; streak: number };
   reactions: { emoji: string; count: number; mine: boolean }[];
   commentCount: number;
 }
@@ -53,6 +54,7 @@ export async function loadPosts(
     byItem.set(r.item_id, list);
   }
 
+  const streaks = await loadStreaks(supabase, [...new Set(rows.map((r) => r.user_id))], await viewerTz());
   return rows.map((r) => {
     const list = byItem.get(r.id) ?? [];
     return {
@@ -68,6 +70,7 @@ export async function loadPosts(
         handle: r.profiles?.handle ?? "unknown",
         displayName: r.profiles?.display_name ?? "Someone",
         avatarUrl: r.profiles?.avatar_url ?? null,
+        streak: streaks.get(r.user_id)?.overall.current ?? 0,
       },
       commentCount: commentCounts.get(r.id) ?? 0,
       reactions: REACTION_EMOJI.map((emoji) => ({

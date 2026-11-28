@@ -3,6 +3,7 @@ import { timeAgo } from "@/lib/feed/time";
 import { summarize } from "@/lib/feed/group";
 import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
+import { StreakChip } from "@/components/streaks/Flame";
 import { Avatar } from "./Avatar";
 import { LIVE_MS, iconFor } from "./activity";
 import { GroupToggle } from "./GroupToggle";
@@ -29,7 +30,7 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
         </Link>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[15px]">
-            <Link href={`/u/${newest.author.handle}`} className="font-semibold hover:underline">{isMe ? "You" : newest.author.displayName}</Link>{" "}
+            <Link href={`/u/${newest.author.handle}`} className="font-semibold hover:underline">{isMe ? "You" : newest.author.displayName}</Link>{" "}<StreakChip days={newest.author.streak} />{newest.author.streak >= 2 ? " " : ""}
             <span className="text-[var(--muted)]">{headline}</span>
           </p>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">

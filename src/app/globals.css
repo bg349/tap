@@ -185,3 +185,10 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
   article.rise:hover { transform: none; }
 }
+
+/* Streak flame: a gentle flicker, plus a one-off burst on milestones. */
+@keyframes tap-flicker { 0%, 100% { transform: scale(1) rotate(-2deg); } 25% { transform: scale(1.08, 1.12) rotate(2deg); } 50% { transform: scale(0.96, 1.04) rotate(-1deg); } 75% { transform: scale(1.05, 1.08) rotate(1.5deg); } }
+@keyframes tap-burst { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); } 100% { box-shadow: 0 0 0 18px transparent; } }
+.flame { transform-origin: 50% 90%; animation: tap-flicker 1.6s ease-in-out infinite; filter: drop-shadow(0 0 4px color-mix(in srgb, #ff7a2e 55%, transparent)); }
+.streak-burst { animation: tap-burst 1.4s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .flame, .streak-burst { animation: none; } }
