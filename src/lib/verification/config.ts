@@ -54,12 +54,12 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     name: "Xbox",
     accountLabel: "Your Xbox gamertag",
     placeholder: "e.g. Major Nelson",
-    field: "Bio, Location or Real name (any one works)",
+    field: "message (or Bio)",
     editUrl: "https://www.xbox.com/en-US/play/user/",
     steps: [
-      "On an Xbox console: Profile & system, your gamertag, My profile, Customize profile, then paste the code into Bio.",
-      "Or on a computer: account.xbox.com/en-us/Profile, Customize, then Bio or Location.",
-      "Save, make sure your profile is public, wait a minute, then press “Check now”.",
+      "Open the Xbox app (or your console) and send a message containing exactly your code to the gamertag {TAP}. In the phone app: tap the chat bubble, then New message, search {TAP}, paste the code and send.",
+      "If you can't find it, first add {TAP} as a friend (Friends, Add friend, search {TAP}).",
+      "Wait a minute, then come back here and press “Check now”. (If you can edit Bio, Location or Real name, pasting the code there also works.)",
     ],
   },
   lichess: {
