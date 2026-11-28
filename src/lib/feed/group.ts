@@ -85,6 +85,11 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       return { headline: "was coding on GitHub", detail: (parts.join(", ") || plural(n, "action")) + (repos.length ? ` · ${names(repos, 2)}` : "") };
     }
     case "roblox": {
+      const games = unique(posts.filter((p) => p.kind === "played" || p.kind === "playing").map((p) => p.title));
+      if (games.length) {
+        const mins = posts.reduce((a, p) => a + (typeof p.payload.minutes === "number" ? p.payload.minutes : 0), 0);
+        return { headline: `played ${plural(games.length, "Roblox game")}`, detail: names(games, 2) + (mins ? ` · ~${mins}m` : "") };
+      }
       const t = unique(posts.map((p) => p.title.replace(/^Earned “|”$/g, "")));
       return { headline: `earned ${plural(n, "Roblox badge")}`, detail: names(t, 2) };
     }

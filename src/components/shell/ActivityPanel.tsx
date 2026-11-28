@@ -49,8 +49,9 @@ function describe(r: Row): string {
       return `Listening to ${r.title}${r.detail ? ` · ${r.detail}` : ""}`;
     case "twitch":
       return r.kind === "live" ? `Streaming ${r.title}` : r.kind === "clip" ? `Clipped ${r.title}` : `Streamed ${r.title}`;
-    case "github":
     case "roblox":
+      return r.kind === "playing" ? `Playing ${r.title}` : r.kind === "played" ? `Played ${r.title}` : r.title;
+    case "github":
       return r.title;
     case "reddit":
       return r.kind === "comment" ? `${r.title}${r.detail ? ` · ${r.detail.split(" · ")[0]}` : ""}` : `Posted ${r.title}`;

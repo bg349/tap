@@ -88,3 +88,75 @@ export async function fetchRobloxBadges(userId: number): Promise<RobloxBadge[]> 
     .filter((b) => !Number.isNaN(b.at))
     .sort((a, b) => b.at - a.at);
 }
+
+export interface RobloxSession { universeId: number; name: string; url: string; image?: string; start: number; end: number; badges: number }
+
+/**
+ * Roblox has no public "recently played" list, so sessions are inferred from badges: badges
+ * earned in the same game within 30 minutes of each other count as one session, and its length
+ * is first badge to last (so it is approximate, and a session with no badge never appears).
+ */
+export async function fetchRobloxSessions(badges: RobloxBadge[]): Promise<RobloxSession[]> {
+  const recent = badges.slice(0, 20);
+  const info = await Promise.all(
+    recent.map(async (b) => {
+      try {
+        const r = await rb(`${host("badges")}/v1/badges/${b.id}`);
+        if (!r.ok) return null;
+        const d = (await r.json().catch(() => null)) as { awardingUniverse?: { id?: number; name?: string; rootPlaceId?: number } } | null;
+        const u = d?.awardingUniverse;
+        return u?.id && u.name ? { b, id: u.id, name: u.name, place: u.rootPlaceId } : null;
+      } catch { return null; }
+    }),
+  );
+  const byGame = new Map<number, { name: string; place?: number; times: number[] }>();
+  for (const x of info) {
+    if (!x) continue;
+    const g = byGame.get(x.id) ?? { name: x.name, place: x.place, times: [] };
+    g.times.push(x.b.at);
+    byGame.set(x.id, g);
+  }
+  const GAP = 30 * 60_000;
+  const out: RobloxSession[] = [];
+  for (const [id, g] of byGame) {
+    const ts = g.times.sort((a, b) => a - b);
+    let start = ts[0], last = ts[0], n = 1;
+    const push = () => out.push({ universeId: id, name: g.name, url: g.place ? `https://www.roblox.com/games/${g.place}` : `https://www.roblox.com/games/${id}`, start, end: last, badges: n });
+    for (const t of ts.slice(1)) {
+      if (t - last > GAP) { push(); start = t; n = 0; }
+      last = t; n++;
+    }
+    push();
+  }
+  if (out.length) {
+    const ids = [...new Set(out.map((o) => o.universeId))].join(",");
+    try {
+      const r = await rb(`${host("thumbnails")}/v1/games/icons?universeIds=${ids}&size=150x150&format=Png`);
+      const d = r.ok ? ((await r.json().catch(() => null)) as { data?: { targetId: number; imageUrl?: string }[] } | null) : null;
+      const m = new Map(d?.data?.map((x) => [x.targetId, x.imageUrl]) ?? []);
+      for (const o of out) { const u = m.get(o.universeId); if (u?.startsWith("https://")) o.image = u; }
+    } catch { /* icons are optional */ }
+  }
+  return out.sort((a, b) => b.end - a.end);
+}
+
+/**
+ * Live "playing now". Roblox only answers presence for a signed-in caller, so this needs
+ * ROBLOX_SECURITY_COOKIE (a throwaway Roblox account's .ROBLOSECURITY) in the environment.
+ * Without it, or if Roblox refuses, returns null and the feed just skips live status.
+ */
+export async function fetchRobloxPresence(userId: number): Promise<{ game: string; url?: string } | null> {
+  const cookie = process.env.ROBLOX_SECURITY_COOKIE;
+  if (!cookie) return null;
+  try {
+    const res = await rb(`${host("presence")}/v1/presence/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: `.ROBLOSECURITY=${cookie}` },
+      body: JSON.stringify({ userIds: [userId] }),
+    });
+    if (!res.ok) return null;
+    const p = ((await res.json().catch(() => null)) as { userPresences?: { userPresenceType?: number; lastLocation?: string; rootPlaceId?: number | null }[] } | null)?.userPresences?.[0];
+    if (p?.userPresenceType !== 2 || !p.lastLocation) return null; // 2 = in a game
+    return { game: p.lastLocation, url: p.rootPlaceId ? `https://www.roblox.com/games/${p.rootPlaceId}` : undefined };
+  } catch { return null; }
+}

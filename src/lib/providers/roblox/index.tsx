@@ -1,5 +1,5 @@
 import type { FeedEvent, Provider } from "../types";
-import { fetchRobloxBadges, fetchRobloxProfile, type RobloxProfile } from "./api";
+import { fetchRobloxBadges, fetchRobloxPresence, fetchRobloxProfile, fetchRobloxSessions, type RobloxProfile } from "./api";
 
 const WINDOW_DAYS = 14;
 
@@ -38,23 +38,47 @@ export const roblox: Provider<RobloxProfile> = {
     const p = await fetchRobloxProfile(username);
     if (!p) return [];
     const since = Date.now() - WINDOW_DAYS * 86_400_000;
-    return (await fetchRobloxBadges(p.id))
-      .filter((b) => b.at >= since)
-      .map((b) => ({
-        externalId: `rb-${b.id}`,
-        kind: "badge",
-        title: `Earned “${b.name}”`,
-        detail: b.description || undefined,
-        payload: { url: b.url },
-        occurredAt: new Date(b.at).toISOString(),
-      }));
+    const badges = (await fetchRobloxBadges(p.id)).filter((b) => b.at >= since);
+    const events: FeedEvent[] = badges.map((b) => ({
+      externalId: `rb-${b.id}`,
+      kind: "badge",
+      title: `Earned “${b.name}”`,
+      detail: b.description || undefined,
+      payload: { url: b.url },
+      occurredAt: new Date(b.at).toISOString(),
+    }));
+    // Game sessions and live status are best effort: a failure here must not lose the badges.
+    const [sessions, live] = await Promise.all([fetchRobloxSessions(badges).catch(() => []), fetchRobloxPresence(p.id)]);
+    for (const s of sessions) {
+      const mins = Math.round((s.end - s.start) / 60_000);
+      events.push({
+        externalId: `rb-play-${s.universeId}-${Math.floor(s.start / 60_000)}`,
+        kind: "played",
+        title: s.name,
+        detail: `${mins >= 5 ? `About ${mins} min` : "Quick session"} · ${s.badges} badge${s.badges === 1 ? "" : "s"}`,
+        payload: { url: s.url, image: s.image, minutes: mins },
+        occurredAt: new Date(s.end).toISOString(),
+      });
+    }
+    if (live) {
+      const now = new Date().toISOString();
+      events.push({ externalId: `rb-live-${live.game}-${now.slice(0, 13)}`, kind: "playing", title: live.game, detail: "Playing now on Roblox", payload: { url: live.url }, occurredAt: now });
+    }
+    return events;
   },
 
   renderEvent: (item) => {
+    const image = typeof item.payload.image === "string" ? item.payload.image : null;
+    const game = item.kind === "played" || item.kind === "playing";
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
     const body = (
       <>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e2231a] text-lg text-white" aria-hidden>🏅</span>
+        {game && image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" loading="lazy" className="size-10 shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e2231a] text-lg text-white" aria-hidden>{game ? "🧱" : "🏅"}</span>
+        )}
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">{item.title}</div>
           {item.detail && <div className="truncate text-sm text-[var(--muted)]">{item.detail}</div>}

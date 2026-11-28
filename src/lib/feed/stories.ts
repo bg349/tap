@@ -99,7 +99,15 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     });
   }
   const rb = todays.filter((i) => i.source === "roblox");
-  if (rb.length) {
+  const rbPlay = rb.filter((i) => i.kind === "played" || i.kind === "playing");
+  if (rbPlay.length) {
+    const mins = rbPlay.reduce((a, i) => a + (typeof i.payload.minutes === "number" ? i.payload.minutes : 0), 0);
+    const games = [...new Set(rbPlay.map((i) => i.title))];
+    slides.push({
+      id: "roblox", emoji: "🧱", label: "Roblox", big: games.length === 1 ? games[0] : plural(games.length, "game"),
+      sub: mins ? `about ${mins} min played today` : "played today", lines: games.slice(0, 3), itemId: idOf((i) => i.source === "roblox" && (i.kind === "played" || i.kind === "playing")),
+    });
+  } else if (rb.length) {
     slides.push({
       id: "roblox", emoji: "🏅", label: "Roblox", big: plural(rb.length, "badge"), sub: "earned today",
       lines: rb.slice(0, 3).map((i) => i.title.replace(/^Earned [“"]?|[”"]$/g, "")), itemId: idOf((i) => i.source === "roblox"),

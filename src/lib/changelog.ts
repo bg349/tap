@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.15.0",
+    date: "2026-11-28",
+    title: "Roblox games",
+    notes: [
+      "Roblox now shows the games you played, with an icon and roughly how long you played.",
+      "Roblox games appear in your day reel and the friends activity panel.",
+    ],
+  },
+  {
     version: "1.14.0",
     date: "2026-11-28",
     title: "Richer day reels",
