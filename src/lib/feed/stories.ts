@@ -9,6 +9,11 @@ export interface Slide {
   big: string;
   sub?: string;
   lines?: string[];
+  /** Optional numbers the viewer draws as visuals (board, stars, flame). */
+  wld?: [number, number, number];
+  net?: number;
+  stars?: number;
+  days?: number;
 }
 export interface Story {
   userId: string;
@@ -44,13 +49,14 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     slides.push({
       id: "chess", emoji: "♟️", label: "Chess", big: plural(c.games, "game"),
       sub: `${c.wins}W · ${c.losses}L · ${c.draws}D`,
+      wld: [c.wins, c.losses, c.draws], net: c.netRating,
       lines: [c.netRating ? `${c.netRating > 0 ? "+" : ""}${c.netRating} rating today` : "", c.bestRating ? `Peak ${c.bestRating}` : ""].filter(Boolean),
     });
   }
   if (r.films.count) {
     slides.push({
       id: "film", emoji: "🎬", label: "Films", big: plural(r.films.count, "film"),
-      sub: r.films.avgRating ? `Average ${r.films.avgRating}★` : undefined, lines: r.films.titles,
+      sub: r.films.avgRating ? `Average ${r.films.avgRating}★` : undefined, lines: r.films.titles, stars: r.films.avgRating ?? undefined,
     });
   }
   if (r.reddit) {
@@ -59,7 +65,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   if (r.duolingo) {
     slides.push({ id: "duo", emoji: "🦉", label: "Duolingo", big: plural(r.duolingo.sessions, "lesson"), sub: r.duolingo.streak ? `${r.duolingo.streak}-day streak` : undefined });
   }
-  if (streak >= 2) slides.push({ id: "streak", emoji: "🔥", label: "Streak", big: `${streak} days`, sub: "active on Tap in a row" });
+  if (streak >= 2) slides.push({ id: "streak", emoji: "🔥", label: "Streak", big: `${streak} days`, sub: "active on Tap in a row", days: streak });
   return slides;
 }
 

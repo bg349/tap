@@ -36,6 +36,9 @@ const tag = (xml: string, name: string) => {
   return decode(m[1].replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/, "$1").trim());
 };
 
+/** True when text carries a Tap verification code, e.g. TAP-K7M2-9QXA. */
+export const isVerificationText = (t: string) => /TAP\s*-\s*[A-Z2-9]{4}\s*-\s*[A-Z2-9]{4}/i.test(t);
+
 /** Pure: RSS text -> films (diary entries and reviews only, newest first). */
 export function parseFeed(xml: string): Film[] {
   const films: Film[] = [];
@@ -47,6 +50,8 @@ export function parseFeed(xml: string): Film[] {
     if (!title || !link) continue;
     const desc = tag(item, "description") ?? "";
     const text = decode(desc.replace(/<img[^>]*>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+    // Tap's ownership-check review (TAP-XXXX-XXXX) is plumbing, never a post.
+    if (isVerificationText(`${desc} ${text}`)) continue;
     const rating = tag(item, "letterboxd:memberRating");
     const watched = tag(item, "letterboxd:watchedDate");
     const pub = tag(item, "pubDate");

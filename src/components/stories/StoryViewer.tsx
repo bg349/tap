@@ -1,10 +1,74 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Story } from "@/lib/feed/stories";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Slide, Story } from "@/lib/feed/stories";
 import { Avatar } from "@/components/Avatar";
 
-const SLIDE_MS = 5000;
+const SLIDE_MS = 5500;
+
+/** Each app gets its own colour so a day reads like a reel of cards, not one repeated screen. */
+const THEME: Record<string, string> = {
+  intro: "#ff6a1a",
+  music: "#e8344e",
+  chess: "#7fa650",
+  film: "#00c46a",
+  reddit: "#ff4500",
+  duo: "#58cc02",
+  streak: "#ff8a1f",
+};
+
+function Equalizer({ color }: { color: string }) {
+  return (
+    <div className="flex h-16 items-end gap-1.5" aria-hidden>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <span key={i} className="story-eq w-2 rounded-full" style={{ background: color, animationDelay: `${i * 0.13}s`, height: `${30 + ((i * 37) % 60)}%` }} />
+      ))}
+    </div>
+  );
+}
+
+function MiniBoard({ net }: { net?: number }) {
+  return (
+    <div className="flex items-center gap-4" aria-hidden>
+      <div className="relative size-24 overflow-hidden rounded-lg shadow-lg ring-2 ring-white/15" style={{ background: "repeating-conic-gradient(#b7c08a 0 25%, #4f6d3a 0 50%) 0 0 / 25% 25%" }}>
+        <span className="absolute text-3xl" style={{ left: "52%", top: "14%" }}>♞</span>
+        <span className="absolute text-3xl text-black/80" style={{ left: "13%", top: "52%" }}>♚</span>
+      </div>
+      {net ? (
+        <span className={`rounded-full px-3 py-1.5 text-lg font-bold ${net > 0 ? "bg-emerald-400/20 text-emerald-300" : "bg-rose-400/20 text-rose-300"}`}>
+          {net > 0 ? "▲" : "▼"} {Math.abs(net)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <div className="flex gap-1 text-3xl text-[#00e054]" aria-label={`${value} out of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={value >= n - 0.25 ? "" : value >= n - 0.75 ? "opacity-60" : "opacity-20"}>★</span>
+      ))}
+    </div>
+  );
+}
+
+function Visual({ slide, color }: { slide: Slide; color: string }) {
+  switch (slide.id) {
+    case "music": return <Equalizer color={color} />;
+    case "chess": return <MiniBoard net={slide.net} />;
+    case "film": return slide.stars ? <Stars value={slide.stars} /> : null;
+    case "streak": return <span className="story-flame text-7xl" aria-hidden>🔥</span>;
+    case "intro": return (
+      <div className="flex gap-2" aria-hidden>
+        <span className="story-pulse size-3 rounded-full" style={{ background: color }} />
+        <span className="story-pulse size-3 rounded-full [animation-delay:.3s]" style={{ background: color }} />
+        <span className="story-pulse size-3 rounded-full [animation-delay:.6s]" style={{ background: color }} />
+      </div>
+    );
+    default: return <span className="text-6xl" aria-hidden>{slide.emoji}</span>;
+  }
+}
 
 export function StoryViewer({
   stories,
@@ -19,14 +83,15 @@ export function StoryViewer({
 }) {
   const [si, setSi] = useState(start);
   const [pi, setPi] = useState(0);
+  const [dir, setDir] = useState<"up" | "down" | "left" | "right">("up");
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [dragY, setDragY] = useState(0);
   const story = stories[si];
   const slide = story.slides[pi];
-  const down = useRef<{ x: number; y: number; t: number } | null>(null);
-  const holding = useRef(false);
+  const color = THEME[slide.id] ?? THEME.intro;
+  const down = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -39,18 +104,24 @@ export function StoryViewer({
   useEffect(() => { seenRef.current(story); }, [story]);
 
   const next = useCallback(() => {
-    setProgress(0);
+    setProgress(0); setDir("up");
     if (pi < story.slides.length - 1) setPi(pi + 1);
     else if (si < stories.length - 1) { setSi(si + 1); setPi(0); }
     else onClose();
   }, [pi, si, story, stories.length, onClose]);
   const prev = useCallback(() => {
-    setProgress(0);
+    setProgress(0); setDir("down");
     if (pi > 0) setPi(pi - 1);
     else if (si > 0) { setSi(si - 1); setPi(0); }
   }, [pi, si]);
+  const person = useCallback((d: 1 | -1) => {
+    const n = si + d;
+    if (n < 0 || n >= stories.length) return d === 1 ? onClose() : undefined;
+    setProgress(0); setDir(d === 1 ? "left" : "right"); setSi(n); setPi(0);
+  }, [si, stories.length, onClose]);
+  const jump = (i: number) => { setProgress(0); setDir(i > pi ? "up" : "down"); setPi(i); };
 
-  // Auto-advance (skipped for reduced motion: viewers tap through).
+  // Auto-advance (skipped for reduced motion: viewers move on themselves).
   useEffect(() => {
     if (paused || reduced) return;
     let raf = 0;
@@ -61,7 +132,6 @@ export function StoryViewer({
       setProgress(p);
       raf = requestAnimationFrame(tick);
     };
-    // Re-anchor on each effect run so pausing doesn't skip time.
     raf = requestAnimationFrame((n) => { last = n; raf = requestAnimationFrame(tick); });
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -70,89 +140,119 @@ export function StoryViewer({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") next();
-      else if (e.key === "ArrowLeft") prev();
+      else if (e.key === "ArrowDown" || e.key === " ") next();
+      else if (e.key === "ArrowUp") prev();
+      else if (e.key === "ArrowRight") person(1);
+      else if (e.key === "ArrowLeft") person(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev, onClose]);
+  }, [next, prev, person, onClose]);
+
+  const n = story.slides.length;
+  const fill = n > 1 ? ((pi + (reduced ? 0 : progress)) / (n - 1)) * 100 : 100;
+  const stop = (e: React.PointerEvent) => e.stopPropagation();
+  const href = story.userId === "__me__" ? "/profile" : `/u/${encodeURIComponent(story.handle)}`;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${story.name}'s daily recap`}
+      aria-label={`${story.name}'s day reel`}
       className="story-overlay fixed inset-0 z-[100] flex select-none items-center justify-center bg-black/90 backdrop-blur-sm"
       style={{ opacity: dragY ? Math.max(0.4, 1 - dragY / 400) : undefined }}
     >
       <div
-        className="story-card relative flex h-full w-full max-w-md flex-col overflow-hidden bg-gradient-to-b from-[#2a1410] via-[#1a0f12] to-[#0f0e12] text-white sm:h-[min(100%,820px)] sm:rounded-3xl"
+        className="story-card relative flex h-full w-full max-w-md flex-col overflow-hidden bg-[#0e0d12] text-white sm:h-[min(100%,820px)] sm:rounded-[2rem]"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, touchAction: "none" }}
-        onPointerDown={(e) => {
-          down.current = { x: e.clientX, y: e.clientY, t: Date.now() };
-          holding.current = false;
-          setPaused(true);
-        }}
+        onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; setPaused(true); }}
         onPointerMove={(e) => {
           if (!down.current) return;
           const dy = e.clientY - down.current.y;
-          if (dy > 8) setDragY(dy);
+          // Pulling down on the first card is the "dismiss" gesture.
+          setDragY(pi === 0 && si === start && dy > 8 ? dy : 0);
         }}
         onPointerUp={(e) => {
           const d = down.current;
           down.current = null;
           setPaused(false);
-          if (!d) return;
-          const dy = e.clientY - d.y;
           setDragY(0);
-          if (dy > 100) return onClose();
-          if (Date.now() - d.t > 250 || Math.abs(dy) > 12) return; // a hold or a drag, not a tap
-          const w = (e.currentTarget as HTMLElement).getBoundingClientRect();
-          if (e.clientX - w.left < w.width / 3) prev();
-          else next();
+          if (!d) return;
+          const dx = e.clientX - d.x;
+          const dy = e.clientY - d.y;
+          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) return person(dx < 0 ? 1 : -1);
+          if (dy < -50) return next();
+          if (dy > 50) return pi === 0 && si === start ? (dy > 100 ? onClose() : undefined) : prev();
         }}
         onPointerCancel={() => { down.current = null; setPaused(false); setDragY(0); }}
       >
-        <div className="flex gap-1 px-3 pt-3" aria-hidden>
-          {story.slides.map((s, i) => (
-            <span key={s.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/25">
-              <span
-                className="block h-full bg-white"
-                style={{ width: `${i < pi ? 100 : i === pi ? (reduced ? 100 : progress * 100) : 0}%` }}
-              />
+        {/* Per-app glow and the orange Tap shape. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 transition-colors duration-500" style={{ background: `radial-gradient(120% 60% at 70% 30%, ${color}33, transparent 70%)` }} />
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-72 rotate-12 rounded-[3rem] bg-[var(--brand)] opacity-20 blur-sm" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-56 -rotate-12 rounded-[2.5rem] border-[10px] border-[var(--brand)]/25" />
+
+        <div className="relative flex items-center gap-2.5 px-4 pt-4">
+          <Link href={href} onPointerDown={stop} onPointerUp={stop} onClick={onClose} className="flex min-w-0 items-center gap-2.5">
+            <span className="rounded-2xl p-[2px]" style={{ background: color }}>
+              <span className="block rounded-2xl border-2 border-[#0e0d12] overflow-hidden"><Avatar name={story.name} src={story.avatarUrl} size={34} /></span>
             </span>
-          ))}
-        </div>
-        <div className="flex items-center gap-2.5 px-3 pt-3">
-          <Link href={story.userId === "__me__" ? "/profile" : `/u/${encodeURIComponent(story.handle)}`} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-2.5" onClick={onClose}>
-            <Avatar name={story.name} src={story.avatarUrl} size={36} />
-            <span className="truncate text-sm font-semibold">{story.name}</span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-semibold">{story.name}</span>
+              <span className="text-[11px] tracking-wide text-white/55 uppercase">Day reel · today</span>
+            </span>
           </Link>
-          <span className="text-xs text-white/60">Today</span>
-          <button
-            type="button"
-            aria-label="Close"
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={onClose}
-            className="ml-auto flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10"
-          >
-            ×
-          </button>
+          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className="ml-auto flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button>
         </div>
-        <div key={`${si}-${pi}`} className="story-slide flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
-          <span className="text-6xl" aria-hidden>{slide.emoji}</span>
-          <span className="text-xs font-semibold tracking-[0.2em] text-[var(--brand)] uppercase">{slide.label}</span>
-          <span className="text-5xl leading-tight font-bold tracking-tight">{slide.big}</span>
-          {slide.sub && <span className="text-lg text-white/70">{slide.sub}</span>}
-          {slide.lines && slide.lines.length > 0 && (
-            <ul className="mt-2 flex flex-col gap-1.5 text-base text-white/85">
-              {slide.lines.map((l) => (<li key={l} className="truncate">{l}</li>))}
-            </ul>
-          )}
+
+        <div className="relative flex flex-1 gap-3 px-4 py-4">
+          {/* Vertical timeline: the day as a line that fills as you move down it. */}
+          <div className="relative flex w-9 shrink-0 flex-col items-center justify-between py-3" onPointerDown={stop} onPointerUp={stop}>
+            <span aria-hidden className="absolute top-3 bottom-3 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-white/15" />
+            <span aria-hidden className="absolute top-3 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-[height] duration-100" style={{ height: `calc((100% - 1.5rem) * ${fill / 100})`, background: color }} />
+            {story.slides.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => jump(i)}
+                aria-label={`${s.label}${i === pi ? " (current)" : ""}`}
+                className="relative flex size-9 items-center justify-center rounded-xl text-base transition-transform"
+                style={{
+                  background: i <= pi ? (THEME[s.id] ?? color) : "#1c1a22",
+                  boxShadow: i === pi ? `0 0 0 3px ${THEME[s.id] ?? color}55` : undefined,
+                  transform: i === pi ? "scale(1.12)" : undefined,
+                }}
+              >
+                <span aria-hidden>{s.emoji}</span>
+              </button>
+            ))}
+          </div>
+
+          <div key={`${si}-${pi}`} className={`story-slide story-from-${dir} relative flex flex-1 flex-col justify-center gap-4 rounded-3xl border border-white/10 bg-white/[0.04] p-6`}>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-black uppercase" style={{ background: color }}>
+              {slide.label}
+            </span>
+            <Visual slide={slide} color={color} />
+            <span className="text-5xl leading-[1.05] font-extrabold tracking-tight">{slide.big}</span>
+            {slide.sub && <span className="text-lg text-white/70">{slide.sub}</span>}
+            {slide.lines && slide.lines.length > 0 && (
+              <ul className="flex flex-col gap-2 text-sm text-white/90">
+                {slide.lines.map((l) => (<Row key={l} color={color}>{l}</Row>))}
+              </ul>
+            )}
+          </div>
         </div>
-        <p className="px-4 pb-5 text-center text-[11px] text-white/40">Tap to continue · hold to pause · swipe down to close</p>
+
+        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Swipe up for the next moment · sideways for the next person · hold to pause</p>
       </div>
     </div>
+  );
+}
+
+function Row({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <li className="flex items-center gap-2.5 truncate">
+      <span aria-hidden className="size-1.5 shrink-0 rounded-sm" style={{ background: color }} />
+      <span className="truncate">{children}</span>
+    </li>
   );
 }

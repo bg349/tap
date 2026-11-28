@@ -7,6 +7,17 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.1",
+    date: "2026-11-28",
+    title: "Day reel",
+    notes: [
+      "Recaps are now a day reel: a vertical timeline with a colourful card for each app.",
+      "Swipe up for the next moment, sideways for the next person. Music pulses, chess shows a board, streaks burn.",
+      "Circles with something new glow orange and show how many moments await.",
+      "Letterboxd verification reviews no longer show up as posts.",
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-11-28",
     title: "Daily recap stories",
