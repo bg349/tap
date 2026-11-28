@@ -12,6 +12,8 @@ import { groupPosts } from "@/lib/feed/group";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { loadPosts } from "@/lib/feed/queries";
+import { RANGE_DAYS, buildRecap, type RecapRange } from "@/lib/feed/recap";
+import { RecapCard } from "@/components/recap/Recap";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -25,14 +27,16 @@ export default function ProfilePage(props: PageProps<"/u/[handle]">) {
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
       <Suspense fallback={<div className={`${card} mt-10 h-40 animate-pulse`} />}>
-        <Profile params={props.params} />
+        <Profile params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Profile({ params }: { params: PageProps<"/u/[handle]">["params"] }) {
+async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle]">["params"]; searchParams: PageProps<"/u/[handle]">["searchParams"] }) {
   const { handle } = await params;
+  const sp = await searchParams;
+  const range: RecapRange = sp.range === "month" ? "month" : "week";
   const user = await getUser();
   if (!user) redirect("/login");
   const supabase = await createClient();
@@ -40,10 +44,25 @@ async function Profile({ params }: { params: PageProps<"/u/[handle]">["params"] 
     .from("profiles").select("id,handle,display_name,bio,avatar_url").eq("handle", handle.toLowerCase()).maybeSingle();
   if (!p) notFound();
 
-  const [relation, posts] = await Promise.all([
+  const since = new Date(currentTime() - RANGE_DAYS[range] * 86_400_000).toISOString();
+  const [relation, posts, recapRows] = await Promise.all([
     relationTo(supabase, user.id, p.id),
     loadPosts(supabase, user.id, { userId: p.id, limit: 20 }),
+    // RLS already hides paused apps, paused sharing and audience-restricted items from this viewer.
+    supabase
+      .from("items")
+      .select("id,source,kind,title,detail,payload,occurred_at")
+      .eq("user_id", p.id)
+      .gte("occurred_at", since)
+      .order("occurred_at", { ascending: false })
+      .limit(1000),
   ]);
+  const recap = buildRecap(
+    (recapRows.data ?? []).map((r) => ({
+      id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
+      payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
+    })),
+  );
   const now = currentTime();
 
   return (
@@ -62,6 +81,10 @@ async function Profile({ params }: { params: PageProps<"/u/[handle]">["params"] 
       </section>
       {p.bio && <p className="mt-4">{p.bio}</p>}
       {relation.state !== "self" && <div className="mt-2"><ReportButton userId={p.id} /></div>}
+
+      {(relation.state === "friends" || relation.state === "self") && (
+        <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} />
+      )}
 
       <h2 className="mt-8 text-sm font-medium text-[var(--muted)]">Recent activity</h2>
       {posts.length === 0 ? (

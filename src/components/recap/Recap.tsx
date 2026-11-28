@@ -1,0 +1,79 @@
+import Link from "next/link";
+import type { Recap as RecapData, RecapRange } from "@/lib/feed/recap";
+import { RecapShare, type ShareData } from "./RecapShare";
+
+function Tile({ big, small, i }: { big: string; small: string; i: number }) {
+  return (
+    <div className="rise rounded-2xl bg-white/15 p-4 backdrop-blur-sm" style={{ animationDelay: `${120 + i * 80}ms` }}>
+      <div className="truncate text-2xl font-extrabold tracking-tight">{big}</div>
+      <div className="mt-0.5 truncate text-xs font-medium opacity-90">{small}</div>
+    </div>
+  );
+}
+
+export function RecapCard({ recap, range, handle, name }: { recap: RecapData; range: RecapRange; handle: string; name: string }) {
+  const label = range === "week" ? "This week" : "This month";
+  const tiles: { big: string; small: string }[] = [];
+  if (recap.songs) tiles.push({ big: `${recap.songs} songs`, small: recap.topArtists[0] ? `Most played: ${recap.topArtists[0].name}` : "Scrobbled" });
+  if (recap.topTracks[0]) tiles.push({ big: recap.topTracks[0].name, small: `Top track${recap.topTracks[0].sub ? ` · ${recap.topTracks[0].sub}` : ""}` });
+  if (recap.chess) {
+    const c = recap.chess;
+    tiles.push({ big: `${c.wins}W ${c.losses}L${c.draws ? ` ${c.draws}D` : ""}`, small: `${c.games} chess games${c.bestRating ? ` · peak ${c.bestRating}` : ""}` });
+  }
+  if (recap.films.count) tiles.push({ big: `${recap.films.count} film${recap.films.count > 1 ? "s" : ""}`, small: recap.films.titles[0] ?? "Watched" });
+  if (recap.reddit) tiles.push({ big: `${recap.reddit.posts + recap.reddit.comments} on Reddit`, small: `${recap.reddit.posts} posts · ${recap.reddit.comments} comments` });
+  if (recap.duolingo?.streak) tiles.push({ big: `${recap.duolingo.streak}-day streak`, small: "Duolingo" });
+  if (!tiles.length) tiles.push({ big: `${recap.total} moments`, small: `${recap.activeDays} active days` });
+
+  const share: ShareData = { name, handle, label, lines: tiles };
+
+  return (
+    <section className="mt-8">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-medium text-[var(--muted)]">Recap</h2>
+        <div className="flex items-center gap-1 rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">
+          {(["week", "month"] as const).map((r) => (
+            <Link
+              key={r}
+              href={`?range=${r}`}
+              scroll={false}
+              className={`rounded-full px-3 py-1 transition-colors ${range === r ? "bg-[var(--brand)] text-[var(--brand-ink)]" : "text-[var(--muted)] hover:text-[var(--fg)]"}`}
+            >
+              {r === "week" ? "Week" : "Month"}
+            </Link>
+          ))}
+        </div>
+      </div>
+      <div
+        key={range}
+        className="rise relative mt-3 overflow-hidden rounded-3xl p-5 text-white shadow-[var(--shadow)] sm:p-6"
+        style={{ background: "linear-gradient(135deg, #ff7a45, #ff4a2b)" }}
+      >
+        <span aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/15" />
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold tracking-widest uppercase opacity-90">{label}</div>
+            <div className="mt-1 text-xl font-extrabold tracking-tight">
+              {recap.total} moments · {recap.activeDays} active day{recap.activeDays === 1 ? "" : "s"}
+            </div>
+          </div>
+          {recap.total > 0 && <RecapShare data={share} />}
+        </div>
+        {recap.total === 0 ? (
+          <p className="relative mt-4 text-sm opacity-95">Nothing shared {range === "week" ? "this week" : "this month"} yet.</p>
+        ) : (
+          <div className="relative mt-4 grid grid-cols-2 gap-3">
+            {tiles.slice(0, 6).map((t, i) => (
+              <Tile key={t.small + i} big={t.big} small={t.small} i={i} />
+            ))}
+          </div>
+        )}
+        {recap.topArtists.length > 1 && (
+          <div className="relative mt-4 text-xs opacity-95">
+            <span className="font-semibold">Top artists:</span> {recap.topArtists.map((a) => `${a.name} (${a.count})`).join(" · ")}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
