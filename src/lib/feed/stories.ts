@@ -1,6 +1,6 @@
 import { playMinutes } from "./duration";
 import type { FeedItem } from "@/lib/providers/types";
-import { buildRecap } from "./recap";
+import { buildRecap, cap } from "./recap";
 import { dayKey, isValidTz } from "./streaks";
 
 export interface Slide {
@@ -121,7 +121,10 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
       sub: `${c.wins}W · ${c.losses}L · ${c.draws}D`,
       itemId: idOf((i) => i.source === "chesscom" || i.source === "lichess"),
       wld: [c.wins, c.losses, c.draws], net: c.netRating,
-      lines: [c.netRating ? `${c.netRating > 0 ? "+" : ""}${c.netRating} rating today` : "", c.bestRating ? `Peak ${c.bestRating}` : ""].filter(Boolean),
+      lines: [
+        ...c.modes.slice(0, 3).map((m) => `${cap(m.mode)} · ${m.wins}W ${m.losses}L${m.draws ? ` ${m.draws}D` : ""}${m.bestRating ? ` · peak ${m.bestRating}` : ""}`),
+        c.netRating ? `${c.netRating > 0 ? "+" : ""}${c.netRating} rating today` : "",
+      ].filter(Boolean),
     });
   }
   if (r.films.count) {

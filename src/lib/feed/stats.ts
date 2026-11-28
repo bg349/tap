@@ -1,5 +1,5 @@
 import type { FeedItem } from "@/lib/providers/types";
-import { buildRecap, type Ranked } from "./recap";
+import { buildRecap, cap, type Ranked } from "./recap";
 
 export const STATS_DAYS = 30;
 
@@ -74,13 +74,15 @@ export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceSta
       for (const i of g) {
         const o = i.payload.outcome;
         if (o === "win") rec.wins++; else if (o === "loss") rec.losses++; else rec.draws++;
-        if (typeof i.payload.timeClass === "string") bump(modes, i.payload.timeClass, i.payload.timeClass);
+        if (typeof i.payload.timeClass === "string") bump(modes, i.payload.timeClass, cap(i.payload.timeClass));
         if (typeof i.payload.rating === "number") trend.push(i.payload.rating);
       }
       s.record = rec; s.ratingTrend = trend.slice(-30); s.topA = top(modes, 4);
       const n = rec.wins + rec.losses + rec.draws;
       if (n) s.facts.push({ label: "Win rate", value: `${Math.round((rec.wins / n) * 100)}%` });
-      if (trend.length) s.facts.push({ label: "Peak rating", value: String(Math.max(...trend)) });
+      for (const m of buildRecap(list).chess?.modes ?? []) {
+        if (m.bestRating) s.facts.push({ label: `${cap(m.mode)} peak`, value: String(m.bestRating) });
+      }
       if (trend.length > 1) { const d = trend.at(-1)! - trend[0]; s.facts.push({ label: "Rating change", value: `${d > 0 ? "+" : ""}${d}` }); }
     } else if (source === "letterboxd") {
       const r = buildRecap(list);

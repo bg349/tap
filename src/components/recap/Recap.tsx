@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Recap as RecapData, RecapRange } from "@/lib/feed/recap";
+import { modeBreakdown, type Recap as RecapData, type RecapRange } from "@/lib/feed/recap";
 import { RecapShare, type ShareData } from "./RecapShare";
 
 function Tile({ big, small, i }: { big: string; small: string; i: number }) {
@@ -18,7 +18,7 @@ export function RecapCard({ recap, range, handle, name }: { recap: RecapData; ra
   if (recap.topTracks[0]) tiles.push({ big: recap.topTracks[0].name, small: `Top track${recap.topTracks[0].sub ? ` · ${recap.topTracks[0].sub}` : ""}` });
   if (recap.chess) {
     const c = recap.chess;
-    tiles.push({ big: `${c.wins}W ${c.losses}L${c.draws ? ` ${c.draws}D` : ""}`, small: `${c.games} chess games${c.bestRating ? ` · peak ${c.bestRating}` : ""}` });
+    tiles.push({ big: `${c.wins}W ${c.losses}L${c.draws ? ` ${c.draws}D` : ""}`, small: `${c.games} chess games${c.modes.length ? ` · ${modeBreakdown(c.modes)}` : ""}` });
   }
   if (recap.films.count) tiles.push({ big: `${recap.films.count} film${recap.films.count > 1 ? "s" : ""}`, small: recap.films.titles[0] ?? "Watched" });
   if (recap.reddit) tiles.push({ big: `${recap.reddit.posts + recap.reddit.comments} on Reddit`, small: `${recap.reddit.posts} posts · ${recap.reddit.comments} comments` });

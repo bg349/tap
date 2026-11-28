@@ -73,6 +73,7 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
       const rs = games.filter((g) => String(g.payload.timeClass) === top).map((g) => num(g.payload.rating)).filter((r): r is number => r !== undefined);
       let detail = parts.join(", ");
+      if (counts.size > 1) detail += ` · ${[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(", ")}`;
       if (rs.length > 1) detail += ` · ${top} rating ${rs[0]} → ${rs[rs.length - 1]}`;
       const ms = posts.filter((p) => p.kind === "milestone");
       if (ms.length) detail += ` · ${ms[0].title}`;

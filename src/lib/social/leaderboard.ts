@@ -1,7 +1,7 @@
 import "server-only";
 import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { buildRecap, type Recap } from "@/lib/feed/recap";
+import { buildRecap, modeBreakdown, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
 import { loadFriendships, type Person } from "./queries";
 
@@ -39,7 +39,7 @@ function metric(cat: LbCategory, r: Recap): { score: number; sub: string } {
     case "chess":
       return {
         score: r.chess?.wins ?? 0,
-        sub: r.chess ? `${r.chess.games} games${r.chess.bestRating ? ` · peak ${r.chess.bestRating}` : ""}` : "",
+        sub: r.chess ? modeBreakdown(r.chess.modes) || `${r.chess.games} games` : "",
       };
     case "films":
       return { score: r.films.count, sub: r.films.avgRating != null ? `avg ★ ${r.films.avgRating}` : "" };

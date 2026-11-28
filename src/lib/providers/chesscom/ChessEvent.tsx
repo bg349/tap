@@ -3,6 +3,19 @@ import { modeName, resultWord } from "./events";
 
 const TONE = { win: "var(--win)", loss: "var(--loss)", draw: "var(--draw-text)" } as const;
 
+const MODE_ICON: Record<string, string> = { bullet: "•", blitz: "⚡", rapid: "◷", daily: "☀", classical: "♜" };
+
+/** Small pill naming the time control, so bullet, blitz and rapid are told apart at a glance. */
+export function ModeBadge({ mode }: { mode: unknown }) {
+  if (typeof mode !== "string" || !mode) return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)] ring-1 ring-[var(--border)]">
+      <span aria-hidden>{MODE_ICON[mode] ?? "♟"}</span>
+      {modeName(mode)}
+    </span>
+  );
+}
+
 /** One chess.com row in the feed: a finished game or a rating milestone. */
 export function ChessEvent({ item }: { item: FeedItem }) {
   const p = item.payload as Record<string, string | number | boolean | null>;
@@ -13,7 +26,10 @@ export function ChessEvent({ item }: { item: FeedItem }) {
       <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4">
         <span className="text-2xl" aria-hidden>🏆</span>
         <div className="min-w-0">
-          <div className="font-semibold">{item.title}</div>
+          <div className="flex items-center gap-2 font-semibold">
+            <span className="truncate">{item.title}</span>
+            <ModeBadge mode={p.timeClass} />
+          </div>
           <div className="text-sm text-[var(--muted)]">{item.detail}</div>
         </div>
       </div>
@@ -32,9 +48,12 @@ export function ChessEvent({ item }: { item: FeedItem }) {
         {outcome === "win" ? "W" : outcome === "loss" ? "L" : "D"}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">{item.title}</div>
+        <div className="flex items-center gap-2 font-semibold">
+          <span className="truncate">{item.title}</span>
+          <ModeBadge mode={p.timeClass} />
+        </div>
         <div className="truncate text-sm text-[var(--muted)]">
-          {word} by {resultWord(String(p.result ?? ""))} · {modeName(String(p.timeClass ?? ""))} · vs {p.opponentRating}
+          {word} by {resultWord(String(p.result ?? ""))} · vs {p.opponentRating}
         </div>
       </div>
       <div className="text-right">
