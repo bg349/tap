@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.7.0",
+    date: "2026-11-28",
+    title: "A streak for every app",
+    notes: [
+      "Each connected app now has its own streak, in its own colour: Last.fm, chess.com, Lichess, Letterboxd, Reddit, Duolingo and more.",
+      "Your overall Tap streak is still there on top.",
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-11-28",
     title: "A richer look",

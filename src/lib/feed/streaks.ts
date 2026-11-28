@@ -8,6 +8,8 @@ export interface StreakRow { source: string; occurred_at: string }
 
 export interface Streak {
   key: string;
+  /** Provider id for per-app streaks (matches the item source). */
+  source?: string;
   label: string;
   current: number;
   longest: number;
@@ -16,17 +18,6 @@ export interface Streak {
   /** Last 7 days, oldest first, true when active. */
   week: boolean[];
 }
-
-/** Sources that count as one "app" for streak purposes. */
-export const STREAK_GROUPS: { key: string; label: string; sources: string[] }[] = [
-  { key: "music", label: "Music", sources: ["lastfm", "spotify"] },
-  { key: "chess", label: "Chess", sources: ["chesscom", "lichess"] },
-  { key: "film", label: "Films", sources: ["letterboxd"] },
-  { key: "duolingo", label: "Duolingo", sources: ["duolingo"] },
-  { key: "reddit", label: "Reddit", sources: ["reddit"] },
-  { key: "twitch", label: "Twitch", sources: ["twitch"] },
-  { key: "games", label: "Gaming", sources: ["steam", "xbox"] },
-];
 
 export const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
 export const STREAK_WINDOW_DAYS = 120;
@@ -64,7 +55,10 @@ export function streakFromDays(days: Set<string>, today: string): { current: num
   return { current: cur, longest, activeToday, week };
 }
 
-/** One overall Tap streak plus a streak per app group that has any activity. */
+const LABELS: Record<string, string> = { lastfm: "Last.fm", chesscom: "chess.com", lichess: "Lichess", letterboxd: "Letterboxd", reddit: "Reddit", duolingo: "Duolingo", twitch: "Twitch", steam: "Steam", xbox: "Xbox", spotify: "Spotify" };
+const labelFor = (src: string) => LABELS[src] ?? src;
+
+/** One overall Tap streak plus a streak per connected app that has any activity. */
 export function buildStreaks(rows: StreakRow[], tz: string, now = Date.now()): { overall: Streak; apps: Streak[] } {
   const zone = isValidTz(tz) ? tz : "UTC";
   const today = dayKey(now, zone);
@@ -73,15 +67,13 @@ export function buildStreaks(rows: StreakRow[], tz: string, now = Date.now()): {
   for (const r of rows) {
     const day = dayKey(r.occurred_at, zone);
     all.add(day);
-    const g = STREAK_GROUPS.find((x) => x.sources.includes(r.source));
-    if (!g) continue;
-    let s = per.get(g.key);
-    if (!s) per.set(g.key, (s = new Set()));
+    let s = per.get(r.source);
+    if (!s) per.set(r.source, (s = new Set()));
     s.add(day);
   }
   const mk = (key: string, label: string, days: Set<string>): Streak => ({ key, label, ...streakFromDays(days, today) });
-  const apps = STREAK_GROUPS.filter((g) => per.has(g.key))
-    .map((g) => mk(g.key, g.label, per.get(g.key)!))
+  const apps = [...per.entries()]
+    .map(([src, days]) => ({ ...mk(src, labelFor(src), days), source: src }))
     .sort((a, b) => b.current - a.current || b.longest - a.longest);
   return { overall: mk("tap", "Tap", all), apps };
 }
