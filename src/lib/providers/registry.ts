@@ -10,10 +10,11 @@ import { github } from "./github";
 import { roblox } from "./roblox";
 import { duolingo } from "./duolingo";
 import type { Provider, UpcomingProvider } from "./types";
+import { isShelved } from "./shelved";
 
 /** Live integrations, in the order they appear on a profile. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox];
+export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox].filter((p) => !isShelved(p.id));
 
 /** Shown on the link screen as "coming soon". */
 export const upcoming: UpcomingProvider[] = [

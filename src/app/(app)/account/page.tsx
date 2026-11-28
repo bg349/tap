@@ -10,6 +10,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
 import { signOut } from "@/app/auth/actions";
 import { SteamCard } from "./SteamCard";
+import { isShelved } from "@/lib/providers/shelved";
 import { twitchEnabled } from "@/lib/providers/twitch/api";
 import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
 import { msConfigured } from "@/lib/providers/xbox/msauth";
@@ -110,8 +111,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     { id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", <ProviderIcon source="lastfm" className="size-7" />, "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") },
     { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<ProviderIcon source="letterboxd" className="size-7" />} /> },
     { id: "duolingo", name: "Duolingo", category: "Learning", node: vc("duolingo", <ProviderIcon source="duolingo" className="size-7" />, "Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public.") },
-    { id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", <ProviderIcon source="reddit" className="size-7" />, "Shows your Reddit posts and comments, and your karma.") },
-    { id: "github", name: "GitHub", category: "Dev", node: vc("github", <ProviderIcon source="github" className="size-7" />, "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") },
+    ...(isShelved("reddit") ? [] : [{ id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", <ProviderIcon source="reddit" className="size-7" />, "Shows your Reddit posts and comments, and your karma.") }]),
+    ...(isShelved("github") ? [] : [{ id: "github", name: "GitHub", category: "Dev", node: vc("github", <ProviderIcon source="github" className="size-7" />, "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") }]),
     { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
     ...(process.env.STEAM_API_KEY ? [{ id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> }] : []),
     ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", <ProviderIcon source="twitch" className="size-7" />, "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
@@ -136,7 +137,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <p className="mt-4 max-w-xl text-[var(--muted)]">
         Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile" className="underline underline-offset-4">Profile</Link>.
       </p>
-      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", "reddit", "github", "roblox", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
+      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
           To keep accounts safe, links now need a quick ownership check. Your existing links are saved, but stay hidden from friends until you verify them below.
         </p>

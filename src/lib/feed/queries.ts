@@ -1,4 +1,5 @@
 import "server-only";
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FeedItem } from "@/lib/providers/types";
 import { loadStreaks, viewerTz } from "./streaks-query";
@@ -31,7 +32,7 @@ export async function loadPosts(
 ): Promise<FeedPost[]> {
   let q = supabase
     .from("items")
-    .select("id,user_id,source,kind,title,detail,payload,occurred_at,profiles!items_user_id_fkey(handle,display_name,avatar_url)")
+    .select("id,user_id,source,kind,title,detail,payload,occurred_at,profiles!items_user_id_fkey(handle,display_name,avatar_url)").not("source", "in", SHELVED_IN)
     .order("occurred_at", { ascending: false })
     .limit(opts.limit ?? 40);
   if (opts.userId) q = q.eq("user_id", opts.userId);

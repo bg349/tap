@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -42,7 +43,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
   const since = new Date(now - STATS_DAYS * 86_400_000).toISOString();
   // RLS hides anything this viewer isn't allowed to see (paused apps, master pause, audience).
   const { data } = await supabase
-    .from("items").select("id,source,kind,title,detail,payload,occurred_at")
+    .from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
     .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(2000);
   const items = (data ?? []).map((r) => ({
     id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
@@ -89,7 +90,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
             <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} />
             <div className="flex items-center justify-between">
               <h2 className="font-semibold"><ProviderIcon source={s.source} className="size-5" /> {name}</h2>
-              <span className="text-xs text-[var(--muted)]">{s.total} items{s.streak > 1 ? ` · ${s.streak}-day streak 🔥` : ""}</span>
+              <span className="text-xs text-[var(--muted)]">{s.total} {s.unit ?? "items"}{s.streak > 1 ? ` · ${s.streak}-day streak 🔥` : ""}</span>
             </div>
             {s.facts.length > 0 && (
               <dl className="mt-3 grid grid-cols-3 gap-2">

@@ -36,8 +36,15 @@ export function groupPosts(posts: FeedPost[]): FeedEntry[] {
 
 const num = (v: unknown) => (typeof v === "number" ? v : undefined);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const names = (titles: string[], max = 3) =>
-  titles.length <= max ? titles.join(", ") : `${titles.slice(0, max).join(", ")} +${titles.length - max} more`;
+/** Strip (feat. …) / [From …] / "- Remastered" suffixes and truncate long titles. */
+export const tidy = (t: string, max = 28) => {
+  const s = t.replace(/\s*[([][^)\]]*[)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/\s+(feat|ft)\.?\s.*$/i, "").trim() || t.trim();
+  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+};
+const names = (titles: string[], max = 3) => {
+  const t = titles.map((x) => tidy(x));
+  return t.length <= max ? t.join(", ") : `${t.slice(0, max).join(", ")} +${t.length - max} more`;
+};
 const unique = (xs: string[]) => [...new Set(xs)];
 
 export interface GroupSummary {
@@ -108,7 +115,9 @@ export function summarize(posts: FeedPost[]): GroupSummary {
     case "lastfm":
     case "spotify": {
       const t = unique(posts.map((p) => p.title));
-      return { headline: `listened to ${plural(n, "track")}`, detail: names(t, 2) };
+      const artists = unique(posts.map((p) => (p.detail ?? "").split(" · ")[0].trim()).filter(Boolean));
+      const who = artists.length ? ` · ${names(artists, 2)}` : "";
+      return { headline: `listened to ${plural(n, "track")}`, detail: names(t, 2) + who };
     }
     case "xbox":
     case "steam": {

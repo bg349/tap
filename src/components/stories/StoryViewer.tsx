@@ -378,7 +378,7 @@ export function StoryViewer({
                       <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
                         <span className="block h-full rounded-full" style={{ width: `${Math.max(8, (b.n / max) * 100)}%`, background: THEME[b.key] ?? color }} />
                       </span>
-                      <span className="font-display w-7 shrink-0 text-right text-lg font-extrabold tabular-nums">{b.n}</span>
+                      <span className="font-display w-7 shrink-0 text-right text-lg font-extrabold tabular-nums">{b.n}</span>{b.unit && <span className="-ml-1 shrink-0 text-xs text-white/60">{b.unit}</span>}
                     </li>
                   );
                 })}
