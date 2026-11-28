@@ -2,8 +2,8 @@
 
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export type PushPrefs = { friend_request: boolean; friend_accepted: boolean; reaction: boolean; comment: boolean; join_in: boolean };
-const KEYS = ["friend_request", "friend_accepted", "reaction", "comment", "join_in"] as const;
+export type PushPrefs = { friend_request: boolean; friend_accepted: boolean; reaction: boolean; comment: boolean; join_in: boolean; tapcap: boolean };
+const KEYS = ["friend_request", "friend_accepted", "reaction", "comment", "join_in", "tapcap"] as const;
 
 export async function savePushSubscription(sub: { endpoint: string; p256dh: string; auth: string }, ua: string) {
   const user = await getUser();
@@ -28,4 +28,21 @@ export async function setPushPref(key: (typeof KEYS)[number], value: boolean) {
   if (!user || !KEYS.includes(key)) return;
   const supabase = await createClient();
   await supabase.from("push_prefs").upsert({ user_id: user.id, [key]: value, updated_at: new Date().toISOString() });
+}
+
+/** Hour (0-23, local) for the daily Tapcap, or null for Auto. */
+export async function setTapcapHour(hour: number | null) {
+  const user = await getUser();
+  if (!user) return;
+  if (hour !== null && (!Number.isInteger(hour) || hour < 0 || hour > 23)) return;
+  const supabase = await createClient();
+  await supabase.from("push_prefs").upsert({ user_id: user.id, tapcap_hour: hour, updated_at: new Date().toISOString() });
+}
+
+/** Remembers the browser's time zone so the daily Tapcap arrives at the right local time. */
+export async function saveTimeZone(tz: string) {
+  const user = await getUser();
+  if (!user || typeof tz !== "string" || tz.length > 64) return;
+  const supabase = await createClient();
+  await supabase.rpc("set_my_tz", { p_tz: tz });
 }

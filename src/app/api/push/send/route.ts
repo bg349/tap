@@ -8,7 +8,7 @@ import { joinInPhrase, tapBackPhrase } from "@/lib/notifications/join";
 export const maxDuration = 30;
 
 interface Target {
-  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back";
+  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back" | "tapcap";
   actor_name: string;
   emoji: string | null;
   item_title: string | null;
@@ -25,6 +25,7 @@ function message(t: Target): { title: string; body: string; url: string } {
     case "friend_request": return { title: "New friend request", body: `${who} wants to be friends.`, url: "/notifications" };
     case "friend_accepted": return { title: "Request accepted", body: `${who} accepted your friend request.`, url: "/notifications" };
     case "reaction": return { title: "New reaction", body: `${who} reacted ${t.emoji ?? ""} to ${what}.`, url: "/notifications" };
+    case "tapcap": return { title: "Your Tapcap is ready", body: "See your day in a card and share it with friends.", url: "/" };
     case "join_in": return { title: "Join in", body: `${who} ${joinInPhrase(t.detail)}.`, url: "/notifications" };
     case "join_back": return { title: "Tapped back", body: `${who} ${tapBackPhrase}`, url: "/notifications" };
     default: return { title: `${who} commented`, body: t.detail ? `“${t.detail.slice(0, 120)}”` : `on ${what}.`, url: "/notifications" };

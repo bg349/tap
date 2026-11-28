@@ -11,12 +11,9 @@ export interface ShareData {
 
 const SITE = "tap-rouge-five.vercel.app";
 
-/** Draws the recap onto a canvas and shares/downloads it as a PNG; no external service involved. */
-export function RecapShare({ data }: { data: ShareData }) {
-  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
-
-  async function go() {
-    setState("busy");
+/** Draws the card onto a canvas and shares/downloads it as a PNG; no external service involved. */
+export async function shareCard(data: ShareData): Promise<void> {
+  {
     const W = 1080, H = 1350;
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
@@ -48,8 +45,6 @@ export function RecapShare({ data }: { data: ShareData }) {
       try {
         if (navigator.canShare?.({ files: [file] })) {
           await navigator.share({ files: [file], title: "My Tapcap", text: `My Tapcap on Tap. Join me: https://${SITE}/invite/${data.handle}` });
-          setState("done");
-          setTimeout(() => setState("idle"), 1800);
           return;
         }
       } catch {
@@ -61,6 +56,15 @@ export function RecapShare({ data }: { data: ShareData }) {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
+  }
+
+}
+
+export function RecapShare({ data }: { data: ShareData }) {
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  async function go() {
+    setState("busy");
+    await shareCard(data);
     setState("done");
     setTimeout(() => setState("idle"), 1800);
   }

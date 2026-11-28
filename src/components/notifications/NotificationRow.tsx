@@ -10,7 +10,7 @@ import { ping } from "./NotificationsLive";
 
 export interface RowData {
   id: string;
-  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back";
+  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back" | "tapcap";
   read: boolean;
   ago: string;
   name: string;
@@ -28,7 +28,9 @@ export function NotificationRow({ n }: { n: RowData }) {
   const run = (fn: () => Promise<unknown>) => start(async () => { await fn(); ping(); });
 
   const text =
-    n.type === "friend_request" ? (
+    n.type === "tapcap" ? (
+      <>Your Tapcap is ready. <Link href="/" className="font-semibold text-[var(--brand)] hover:underline">See it and share →</Link></>
+    ) : n.type === "friend_request" ? (
       <>wants to be friends.</>
     ) : n.type === "friend_accepted" ? (
       <>accepted your friend request.</>
