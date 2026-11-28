@@ -7,6 +7,8 @@ export interface DayBucket { day: string; count: number }
 export interface SourceStats {
   source: string;
   total: number;
+  /** Label for total when it isn't plain items (e.g. unique Roblox games). */
+  unit?: string;
   lastDay: string | null;
   /** Consecutive days (ending today or yesterday) with at least one item from this source. */
   streak: number;
@@ -107,8 +109,13 @@ export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceSta
       s.topA = top(repos);
       s.facts.push({ label: "Commits", value: String(commits) }, { label: "Pull requests", value: String(prs) });
     } else if (source === "roblox") {
-      s.topA = list.slice(0, 5).map((i) => ({ name: i.title.replace(/^Earned “|”$/g, ""), count: 1 }));
-      s.facts.push({ label: "Badges", value: String(list.length) });
+      const gl = list.filter((i) => i.kind === "played" || i.kind === "playing");
+      const gm = new Map<string, Ranked>();
+      for (const i of gl) bump(gm, i.title.toLowerCase(), i.title);
+      s.topA = top(gm);
+      s.total = gm.size;
+      s.unit = "games";
+      s.facts.push({ label: "Games", value: String(gm.size) }, { label: "Badges", value: String(list.length - gl.length) });
     } else if (source === "twitch") {
       const streams = list.filter((i) => i.kind === "broadcast");
       const secs = streams.reduce((a, i) => a + (typeof i.payload.seconds === "number" ? i.payload.seconds : 0), 0);

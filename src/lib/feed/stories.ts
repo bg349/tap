@@ -19,7 +19,7 @@ export interface Slide {
   itemId?: string;
   /** Songs on this slide, playable as 30s previews. */
   /** How the day's updates split by app, biggest first (intro slide). */
-  breakdown?: { key: string; emoji: string; label: string; n: number }[];
+  breakdown?: { key: string; emoji: string; label: string; n: number; unit?: string }[];
   /** The most played song of the day, used as quiet background music. */
   anthem?: { title: string; artist: string; art?: string | null };
   tracks?: { title: string; artist: string; art?: string | null; link?: string | null }[];
@@ -45,11 +45,19 @@ const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
   roblox: { key: "roblox", emoji: "🧱", label: "Roblox" },
 };
 function breakdownOf(items: FeedItem[]): NonNullable<Slide["breakdown"]> {
-  const m = new Map<string, { key: string; emoji: string; label: string; n: number }>();
+  const m = new Map<string, { key: string; emoji: string; label: string; n: number; unit?: string }>();
+  const games = new Set<string>();
   for (const i of items) {
+    if (i.source === "roblox") {
+      // Roblox counts once per unique game played, not per session or badge.
+      if (i.kind !== "played" && i.kind !== "playing") continue;
+      const t = i.title.toLowerCase();
+      if (games.has(t)) continue;
+      games.add(t);
+    }
     const g = GROUPS[i.source] ?? { key: i.source, emoji: "✨", label: i.source.charAt(0).toUpperCase() + i.source.slice(1) };
     const cur = m.get(g.key);
-    if (cur) cur.n++; else m.set(g.key, { ...g, n: 1 });
+    if (cur) cur.n++; else m.set(g.key, { ...g, n: 1, unit: i.source === "roblox" ? "games" : undefined });
   }
   return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 }

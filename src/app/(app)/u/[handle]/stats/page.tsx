@@ -90,7 +90,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
             <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} />
             <div className="flex items-center justify-between">
               <h2 className="font-semibold"><ProviderIcon source={s.source} className="size-5" /> {name}</h2>
-              <span className="text-xs text-[var(--muted)]">{s.total} items{s.streak > 1 ? ` · ${s.streak}-day streak 🔥` : ""}</span>
+              <span className="text-xs text-[var(--muted)]">{s.total} {s.unit ?? "items"}{s.streak > 1 ? ` · ${s.streak}-day streak 🔥` : ""}</span>
             </div>
             {s.facts.length > 0 && (
               <dl className="mt-3 grid grid-cols-3 gap-2">
