@@ -97,6 +97,9 @@ export async function startPrivateSession(minutes: number) {
 export async function endPrivateSession() {
   const { supabase } = await me();
   await supabase.rpc("end_private_session");
+  revalidatePath("/", "layout");
+}
+
 /** Block: removes any friendship and hides you from each other. */
 export async function blockUser(userId: string) {
   const { supabase } = await me();
