@@ -7,6 +7,7 @@ import { StreakChip } from "@/components/streaks/Flame";
 import { Avatar } from "./Avatar";
 import { LIVE_MS } from "./activity";
 import { GroupToggle } from "./GroupToggle";
+import { GroupVisual } from "./GroupVisual";
 import { LivePill } from "./LivePill";
 import { DeleteItemButton } from "./DeleteItemButton";
 import { ReactionBar } from "./ReactionBar";
@@ -42,7 +43,7 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
         </div>
         {live && <LivePill />}
       </header>
-      <p className="mt-3 line-clamp-2 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--muted)]">{detail}</p>
+      <GroupVisual posts={posts} detail={detail} accent={accent} />
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
