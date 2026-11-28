@@ -7,6 +7,15 @@ import { Avatar } from "@/components/Avatar";
 const SLIDE_MS = 5500;
 
 /** Each app gets its own colour so a day reads like a reel of cards, not one repeated screen. */
+const GRAD: Record<string, string> = {
+  intro: "#ff6a1a,#ffb347",
+  music: "#e8344e,#7b2ff7",
+  chess: "#7fa650,#1f3d2b",
+  film: "#00c46a,#0a4d68",
+  reddit: "#ff4500,#7a1d00",
+  duo: "#58cc02,#0b6b3a",
+  streak: "#ff8a1f,#e02020",
+};
 const THEME: Record<string, string> = {
   intro: "#ff6a1a",
   music: "#e8344e",
@@ -17,11 +26,36 @@ const THEME: Record<string, string> = {
   streak: "#ff8a1f",
 };
 
+function Big({ text, reduced }: { text: string; reduced: boolean }) {
+  const m = text.match(/^(\d+)(.*)$/);
+  const target = m ? Number(m[1]) : 0;
+  const [val, setVal] = useState(reduced ? target : 0);
+  useEffect(() => {
+    if (!m || reduced) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / 800);
+      setVal(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [m, target, reduced]);
+  if (!m) return <span className="font-display text-6xl leading-none font-extrabold tracking-tight">{text}</span>;
+  return (
+    <span className="font-display flex flex-wrap items-baseline gap-x-3 gap-y-1 leading-none font-extrabold tracking-tight" aria-label={text}>
+      <span aria-hidden className="text-[5.5rem] tabular-nums drop-shadow-[0_4px_30px_rgba(255,255,255,0.25)]">{val}</span>
+      <span aria-hidden className="text-3xl text-white/85">{m[2].trim()}</span>
+    </span>
+  );
+}
+
 function Equalizer({ color }: { color: string }) {
   return (
-    <div className="flex h-16 items-end gap-1.5" aria-hidden>
+    <div className="flex h-20 items-end gap-1.5" aria-hidden>
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-        <span key={i} className="story-eq w-2 rounded-full" style={{ background: color, animationDelay: `${i * 0.13}s`, height: `${30 + ((i * 37) % 60)}%` }} />
+        <span key={i} className="story-eq w-2.5 rounded-full" style={{ background: color, animationDelay: `${i * 0.13}s`, height: `${30 + ((i * 37) % 60)}%` }} />
       ))}
     </div>
   );
@@ -30,12 +64,12 @@ function Equalizer({ color }: { color: string }) {
 function MiniBoard({ net }: { net?: number }) {
   return (
     <div className="flex items-center gap-4" aria-hidden>
-      <div className="relative size-24 overflow-hidden rounded-lg shadow-lg ring-2 ring-white/15" style={{ background: "repeating-conic-gradient(#b7c08a 0 25%, #4f6d3a 0 50%) 0 0 / 25% 25%" }}>
+      <div className="relative size-28 overflow-hidden rounded-xl shadow-lg ring-2 ring-white/15" style={{ background: "repeating-conic-gradient(#b7c08a 0 25%, #4f6d3a 0 50%) 0 0 / 25% 25%" }}>
         <span className="absolute text-3xl" style={{ left: "52%", top: "14%" }}>♞</span>
         <span className="absolute text-3xl text-black/80" style={{ left: "13%", top: "52%" }}>♚</span>
       </div>
       {net ? (
-        <span className={`rounded-full px-3 py-1.5 text-lg font-bold ${net > 0 ? "bg-emerald-400/20 text-emerald-300" : "bg-rose-400/20 text-rose-300"}`}>
+        <span className={`font-display rounded-full px-4 py-2 text-2xl font-extrabold ${net > 0 ? "bg-emerald-400/20 text-emerald-300" : "bg-rose-400/20 text-rose-300"}`}>
           {net > 0 ? "▲" : "▼"} {Math.abs(net)}
         </span>
       ) : null}
@@ -45,7 +79,7 @@ function MiniBoard({ net }: { net?: number }) {
 
 function Stars({ value }: { value: number }) {
   return (
-    <div className="flex gap-1 text-3xl text-[#00e054]" aria-label={`${value} out of 5`}>
+    <div className="flex gap-1.5 text-4xl text-[#00e054] drop-shadow-[0_0_14px_#00e05488]" aria-label={`${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <span key={n} className={value >= n - 0.25 ? "" : value >= n - 0.75 ? "opacity-60" : "opacity-20"}>★</span>
       ))}
@@ -55,10 +89,17 @@ function Stars({ value }: { value: number }) {
 
 function Visual({ slide, color }: { slide: Slide; color: string }) {
   switch (slide.id) {
-    case "music": return <Equalizer color={color} />;
+    case "music": return (
+      <div className="flex items-center gap-4" aria-hidden>
+        <div className="story-float relative flex size-24 items-center justify-center rounded-2xl shadow-[0_12px_40px_-8px_#e8344e99] [--r:-4deg]" style={{ background: "linear-gradient(135deg,#e8344e,#7b2ff7)" }}>
+          <span className="story-spin flex size-16 items-center justify-center rounded-full border-4 border-black/40 bg-black/70 text-xl text-white/80">♪</span>
+        </div>
+        <Equalizer color={color} />
+      </div>
+    );
     case "chess": return <MiniBoard net={slide.net} />;
     case "film": return slide.stars ? <Stars value={slide.stars} /> : null;
-    case "streak": return <span className="story-flame text-7xl" aria-hidden>🔥</span>;
+    case "streak": return <span className="story-flame text-8xl drop-shadow-[0_0_30px_#ff8a1faa]" aria-hidden>🔥</span>;
     case "intro": return (
       <div className="flex gap-2" aria-hidden>
         <span className="story-pulse size-3 rounded-full" style={{ background: color }} />
@@ -187,7 +228,8 @@ export function StoryViewer({
         onPointerCancel={() => { down.current = null; setPaused(false); setDragY(0); }}
       >
         {/* Per-app glow and the orange Tap shape. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 transition-colors duration-500" style={{ background: `radial-gradient(120% 60% at 70% 30%, ${color}33, transparent 70%)` }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 transition-colors duration-500" style={{ background: `radial-gradient(110% 55% at 75% 25%, ${color}55, transparent 70%), linear-gradient(180deg, transparent 40%, ${(GRAD[slide.id] ?? GRAD.intro).split(",")[1]}44)` }} />
+        <div aria-hidden className="story-grain pointer-events-none absolute inset-0" />
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-72 rotate-12 rounded-[3rem] bg-[var(--brand)] opacity-20 blur-sm" />
         <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-56 -rotate-12 rounded-[2.5rem] border-[10px] border-[var(--brand)]/25" />
 
@@ -197,7 +239,7 @@ export function StoryViewer({
               <span className="block rounded-2xl border-2 border-[#0e0d12] overflow-hidden"><Avatar name={story.name} src={story.avatarUrl} size={34} /></span>
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-sm font-semibold">{story.name}</span>
+              <span className="font-display truncate text-base font-bold">{story.name}</span>
               <span className="text-[11px] tracking-wide text-white/55 uppercase">Day reel · today</span>
             </span>
           </Link>
@@ -227,15 +269,15 @@ export function StoryViewer({
             ))}
           </div>
 
-          <div key={`${si}-${pi}`} className={`story-slide story-from-${dir} relative flex flex-1 flex-col justify-center gap-4 rounded-3xl border border-white/10 bg-white/[0.04] p-6`}>
-            <span className="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-black uppercase" style={{ background: color }}>
+          <div key={`${si}-${pi}`} className={`story-slide story-from-${dir} relative flex flex-1 flex-col justify-center gap-4 overflow-hidden rounded-3xl border border-white/15 p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)]`} style={{ background: `linear-gradient(155deg, ${(GRAD[slide.id] ?? GRAD.intro).split(",")[0]}40, rgb(255 255 255 / 0.04) 55%)` }}>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 font-display text-xs font-extrabold tracking-[0.2em] text-black uppercase" style={{ background: color }}>
               {slide.label}
             </span>
             <Visual slide={slide} color={color} />
-            <span className="text-5xl leading-[1.05] font-extrabold tracking-tight">{slide.big}</span>
-            {slide.sub && <span className="text-lg text-white/70">{slide.sub}</span>}
+            <Big key={`${si}-${pi}`} text={slide.big} reduced={reduced} />
+            {slide.sub && <span className="font-display text-xl font-bold text-white/80">{slide.sub}</span>}
             {slide.lines && slide.lines.length > 0 && (
-              <ul className="flex flex-col gap-2 text-sm text-white/90">
+              <ul className="flex flex-wrap gap-2 text-sm font-medium text-white">
                 {slide.lines.map((l) => (<Row key={l} color={color}>{l}</Row>))}
               </ul>
             )}
@@ -250,8 +292,8 @@ export function StoryViewer({
 
 function Row({ color, children }: { color: string; children: ReactNode }) {
   return (
-    <li className="flex items-center gap-2.5 truncate">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-sm" style={{ background: color }} />
+    <li className="flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-black/30 py-1.5 pr-3.5 pl-2.5">
+      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: color }} />
       <span className="truncate">{children}</span>
     </li>
   );

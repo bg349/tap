@@ -7,10 +7,11 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
-    version: "1.5.1",
+    version: "1.5.2",
     date: "2026-11-28",
-    title: "Day reel",
+    title: "Day reel, bolder",
     notes: [
+      "Bolder look: a new display font, glowing per-app gradients and numbers that count up.",
       "Recaps are now a day reel: a vertical timeline with a colourful card for each app.",
       "Swipe up for the next moment, sideways for the next person. Music pulses, chess shows a board, streaks burn.",
       "Circles with something new glow orange and show how many moments await.",

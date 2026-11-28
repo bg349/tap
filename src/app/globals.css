@@ -36,6 +36,7 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display), var(--font-geist-sans);
 }
 
 body {
@@ -252,3 +253,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 @media (prefers-reduced-motion: reduce) {
   .story-card, .story-slide, .story-eq, .story-flame, .story-pulse, .story-halo { animation: none; }
 }
+
+@keyframes story-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-8px) rotate(var(--r, 0deg)); } }
+@keyframes story-spin { to { transform: rotate(360deg); } }
+.story-float { animation: story-float 4s ease-in-out infinite; }
+.story-spin { animation: story-spin 6s linear infinite; }
+.story-grain { background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px); background-size: 4px 4px; }
+@media (prefers-reduced-motion: reduce) { .story-float, .story-spin { animation: none; } }
