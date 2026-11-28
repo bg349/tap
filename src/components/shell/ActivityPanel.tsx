@@ -280,11 +280,15 @@ function Section({ title, count, open }: { title: string; count: number; open: b
 function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; self?: boolean }) {
   const first = e.lines[0];
   const extra = e.lines.length - 1;
+  const [tip, setTip] = useState<{ top: number; right: number } | null>(null);
+  const show = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setTip({ top: Math.min(Math.max(8, r.top), window.innerHeight - 120), right: window.innerWidth - r.left + 8 });
+  };
   return (
-    <li className="relative">
+    <li className="relative" onMouseEnter={(ev) => show(ev.currentTarget)} onMouseLeave={() => setTip(null)}>
       <Link
         href={`/u/${e.friend.handle}`}
-        title={open ? undefined : `${e.friend.displayName}${first ? ` · ${first.text}` : ""}`}
         className={`flex items-center gap-3 px-[14px] py-2 transition-colors hover:bg-[var(--surface-2)] ${e.live || self ? "" : "opacity-60"}`}
       >
         <span className="relative shrink-0">
@@ -325,6 +329,26 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
           </span>
         )}
       </Link>
+      {tip && e.lines.length > 0 && (
+        <div
+          role="tooltip"
+          style={{ position: "fixed", top: tip.top, right: tip.right }}
+          className="pointer-events-none z-50 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs shadow-xl"
+        >
+          <p className="mb-1.5 text-sm font-semibold">{e.friend.displayName}</p>
+          <ul className="space-y-1.5">
+            {e.lines.map((l, i) => (
+              <li key={i} className="flex items-start gap-2 break-words leading-snug">
+                <ProviderIcon source={l.source} className="mt-0.5 size-3.5 shrink-0" />
+                <span className="min-w-0">
+                  {l.text}
+                  <span className="text-[var(--muted)]"> · {e.live ? ago(l.at, now) : `last active ${ago(l.at, now)}`}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </li>
   );
 }
