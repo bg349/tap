@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { Slide, Story } from "@/lib/feed/stories";
 import { Avatar } from "@/components/Avatar";
 import { PlayButton } from "@/components/player/PlayButton";
+import { usePlayer } from "@/components/player/PlayerProvider";
 import { toggleReaction } from "@/lib/social/actions";
 import { addComment } from "@/lib/social/comments";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -205,7 +206,9 @@ export function StoryViewer({
   const story = stories[si];
   const slide = story.slides[pi];
   const anthem = story.slides.find((x) => x.anthem)?.anthem;
-  const hasSong = useAnthem(anthem, muted, typing);
+  const { status: pv } = usePlayer();
+  // A tapped preview takes over: the background song fades out and returns when the preview ends or stops.
+  const hasSong = useAnthem(anthem, muted, typing || pv === "playing" || pv === "loading");
   const color = THEME[slide.id] ?? THEME.intro;
   const down = useRef<{ x: number; y: number } | null>(null);
 
