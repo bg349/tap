@@ -3,6 +3,6 @@
 do $$ declare d text; begin
   select pg_get_functiondef('public.start_verification(text,text)'::regprocedure) into d;
   if position('duolingo' in d) = 0 then
-    execute replace(d, '''lichess'')', '''lichess'',''duolingo'')');
+    execute replace(d, 'not in (''chesscom''', 'not in (''duolingo'',''chesscom''');
   end if;
 end $$;
