@@ -31,6 +31,7 @@ interface Line {
   text: string;
   at: string;
   track?: { artist: string; title: string };
+  image?: string;
 }
 interface Entry {
   friend: Friend;
@@ -183,7 +184,7 @@ export function ActivityPanel() {
       for (const r of pool) {
         if (seen.has(r.source)) continue;
         seen.add(r.source);
-        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
+        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, image: r.source === "roblox" && typeof r.payload?.image === "string" ? r.payload.image : undefined, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
       }
       return { friend, lines, live: recent.length > 0 };
     };
@@ -306,7 +307,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
               <span className="block truncate text-xs text-[var(--muted)]">
                 {e.live ? (
                   <>
-                    <ProviderIcon source={first.source} className="size-3.5" />{" "}
+                    <ProviderIcon source={first.source} image={first.image} className="size-3.5" />{" "}
                     {first.text} · {ago(first.at, now)}
                   </>
                 ) : (
@@ -315,7 +316,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
               </span>
             ) : first ? (
               <span className="block truncate text-xs text-[var(--muted)]">
-                <ProviderIcon source={first.source} className="size-3.5" />{" "}
+                <ProviderIcon source={first.source} image={first.image} className="size-3.5" />{" "}
                 {e.live ? first.text : `Last active ${ago(first.at, now)}`}
                 {e.live && <> · {ago(first.at, now)}</>}
               </span>
@@ -324,7 +325,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
             )}
             {e.live && extra > 0 && (
               <span className="block truncate text-xs text-[var(--muted)]">
-                {e.lines.slice(1).map((l, i) => (<span key={i}>{i > 0 && " · "}<ProviderIcon source={l.source} className="size-3.5" /> {l.text}</span>))}
+                {e.lines.slice(1).map((l, i) => (<span key={i}>{i > 0 && " · "}<ProviderIcon source={l.source} image={l.image} className="size-3.5" /> {l.text}</span>))}
               </span>
             )}
           </span>
@@ -345,7 +346,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
           <ul className="space-y-1.5">
             {e.lines.map((l, i) => (
               <li key={i} className="flex items-start gap-2 break-words leading-snug">
-                <ProviderIcon source={l.source} className="mt-0.5 size-3.5 shrink-0" />
+                <ProviderIcon source={l.source} image={l.image} className="mt-0.5 size-3.5 shrink-0" />
                 <span className="min-w-0">
                   {l.text}
                   <span className="text-[var(--muted)]"> · {e.live ? ago(l.at, now) : `last active ${ago(l.at, now)}`}</span>

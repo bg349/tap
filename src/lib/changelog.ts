@@ -7,6 +7,14 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.24.0",
+    date: "2026-11-29",
+    title: "Roblox game icons",
+    notes: [
+      "Roblox sessions now show the game's own icon instead of a generic block, in your feed, Live now and the friends panel.",
+    ],
+  },
+  {
     version: "1.23.0",
     date: "2026-11-29",
     title: "Tapcap archive",

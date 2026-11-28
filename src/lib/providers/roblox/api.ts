@@ -167,7 +167,7 @@ export async function fetchRobloxSessions(badges: RobloxBadge[]): Promise<Roblox
  * ROBLOX_SECURITY_COOKIE (a throwaway Roblox account's .ROBLOSECURITY) in the environment.
  * Without it, or if Roblox refuses, the state is "unknown" (which never ends a session).
  */
-export type RobloxPresence = { state: "playing"; game: string; key: string; url?: string } | { state: "offline" } | { state: "unknown" };
+export type RobloxPresence = { state: "playing"; game: string; key: string; url?: string; universeId?: number; placeId?: number } | { state: "offline" } | { state: "unknown" };
 
 export async function fetchRobloxPresence(userId: number): Promise<RobloxPresence> {
   const cookie = process.env.ROBLOX_SECURITY_COOKIE;
@@ -179,9 +179,31 @@ export async function fetchRobloxPresence(userId: number): Promise<RobloxPresenc
       body: JSON.stringify({ userIds: [userId] }),
     });
     if (!res.ok) return { state: "unknown" };
-    const p = ((await res.json().catch(() => null)) as { userPresences?: { userPresenceType?: number; lastLocation?: string; rootPlaceId?: number | null }[] } | null)?.userPresences?.[0];
+    const p = ((await res.json().catch(() => null)) as { userPresences?: { userPresenceType?: number; lastLocation?: string; rootPlaceId?: number | null; universeId?: number | null }[] } | null)?.userPresences?.[0];
     if (!p) return { state: "unknown" };
     if (p.userPresenceType !== 2 || !p.lastLocation) return { state: "offline" }; // 2 = in a game
-    return { state: "playing", game: p.lastLocation, key: String(p.rootPlaceId ?? p.lastLocation), url: p.rootPlaceId ? `https://www.roblox.com/games/${p.rootPlaceId}` : undefined };
+    return { state: "playing", game: p.lastLocation, key: String(p.rootPlaceId ?? p.lastLocation), url: p.rootPlaceId ? `https://www.roblox.com/games/${p.rootPlaceId}` : undefined, universeId: p.universeId ?? undefined, placeId: p.rootPlaceId ?? undefined };
   } catch { return { state: "unknown" }; }
+}
+
+/** A game's own icon (square), looked up by universe id, or by place id when presence gave no universe. Null if unavailable. */
+const iconCache = new Map<string, string | null>();
+export async function fetchGameIcon(universeId?: number, placeId?: number): Promise<string | null> {
+  const k = `${universeId ?? ""}:${placeId ?? ""}`;
+  if (iconCache.has(k)) return iconCache.get(k) ?? null;
+  let out: string | null = null;
+  try {
+    let uid = universeId;
+    if (!uid && placeId) {
+      const r = await rb(`https://apis.${DOMAIN}/universes/v1/places/${placeId}/universe`);
+      uid = r.ok ? ((await r.json().catch(() => null)) as { universeId?: number } | null)?.universeId ?? undefined : undefined;
+    }
+    if (uid) {
+      const r = await rb(`${host("thumbnails")}/v1/games/icons?universeIds=${uid}&size=150x150&format=Png`);
+      const u = r.ok ? ((await r.json().catch(() => null)) as { data?: { imageUrl?: string }[] } | null)?.data?.[0]?.imageUrl : undefined;
+      if (u?.startsWith("https://")) out = u;
+    }
+  } catch { /* icons are optional */ }
+  if (out) iconCache.set(k, out);
+  return out;
 }

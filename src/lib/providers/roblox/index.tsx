@@ -1,7 +1,7 @@
 import type { FeedEvent, PriorItem, Provider, SyncContext } from "../types";
 import { LiveSince } from "@/components/feed/LiveSince";
 import { fmtDuration } from "@/lib/feed/duration";
-import { fetchRobloxBadges, fetchRobloxPresence, idFor, type RobloxPresence, fetchRobloxProfile, fetchRobloxSessions, type RobloxProfile } from "./api";
+import { fetchRobloxBadges, fetchRobloxPresence, idFor, type RobloxPresence, fetchRobloxProfile, fetchRobloxSessions, fetchGameIcon, type RobloxProfile } from "./api";
 
 const WINDOW_DAYS = 30;
 
@@ -19,7 +19,7 @@ function closeEvent(open: PriorItem): FeedEvent {
     kind: "played",
     title: open.title,
     detail: ms < 60_000 ? "Quick session" : `Played for ${fmtDuration(ms)}`,
-    payload: { url: open.payload.url, start, end, minutes: Math.round(ms / 60_000) },
+    payload: { url: open.payload.url, image: open.payload.image, start, end, minutes: Math.round(ms / 60_000) },
     occurredAt: open.occurred_at,
   };
 }
@@ -30,7 +30,7 @@ function closeEvent(open: PriorItem): FeedEvent {
  * checks (or a game switch), and is then stored with its real length. Start time is accurate to
  * about the sync interval. An "unknown" answer (Roblox refused, no cookie) changes nothing.
  */
-export function trackSession(live: RobloxPresence, open: PriorItem | null, now: number): FeedEvent[] {
+export function trackSession(live: RobloxPresence, open: PriorItem | null, now: number, icon?: string | null): FeedEvent[] {
   const openOk = open && typeof open.payload.start === "number" ? open : null;
   if (live.state === "unknown") return [];
   const lastSeen = openOk ? new Date(openOk.occurred_at).getTime() : 0;
@@ -49,7 +49,7 @@ export function trackSession(live: RobloxPresence, open: PriorItem | null, now: 
     kind: "playing",
     title: live.game,
     detail: "Playing now on Roblox",
-    payload: { url: live.url, key: live.key, start, misses: 0 },
+    payload: { url: live.url, key: live.key, start, misses: 0, image: icon ?? (sameGame ? openOk.payload.image : undefined) },
     occurredAt: new Date(now).toISOString(),
   });
   return out;
@@ -120,7 +120,10 @@ export const roblox: Provider<RobloxProfile> = {
         occurredAt: new Date(s.end).toISOString(),
       });
     }
-    events.push(...trackSession(live, ctx?.recent.find((r) => r.kind === "playing") ?? null, Date.now()));
+    const openRow = ctx?.recent.find((r) => r.kind === "playing") ?? null;
+    // Reuse the stored icon while the same game continues; only look it up when it is missing.
+    const icon = live.state === "playing" && !(openRow && openRow.payload.key === live.key && openRow.payload.image) ? await fetchGameIcon(live.universeId, live.placeId) : null;
+    events.push(...trackSession(live, openRow, Date.now(), icon));
     if (badgeErr && live.state !== "playing") throw badgeErr;
     return events;
   },

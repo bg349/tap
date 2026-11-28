@@ -42,7 +42,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
                   <span className="block truncate text-sm font-semibold">{p.author.displayName}</span>
                   {p.title && <span className="block truncate text-xs font-medium">{p.title}</span>}
                   <span className="block truncate text-xs opacity-70">
-                    <ProviderIcon source={p.source} className="size-4" /> {getProvider(p.source)?.name ?? p.source} · {p.source === "roblox" && p.kind === "playing" && typeof p.payload.start === "number" ? (
+                    <ProviderIcon source={p.source} image={p.source === "roblox" && typeof p.payload?.image === "string" ? p.payload.image : null} className="size-4" /> {getProvider(p.source)?.name ?? p.source} · {p.source === "roblox" && p.kind === "playing" && typeof p.payload.start === "number" ? (
                       <>Playing {p.title} for <LiveSince start={p.payload.start} /></>
                     ) : (
                       <>{verbFor(p.source, p.kind)} · {timeAgo(p.occurredAt, now)}</>
