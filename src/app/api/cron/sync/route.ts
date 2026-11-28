@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getProvider } from "@/lib/providers/registry";
+import type { PriorItem } from "@/lib/providers/types";
 
 export const maxDuration = 60;
 
@@ -45,8 +46,13 @@ export async function GET(req: NextRequest) {
       try {
         const provider = getProvider(d.source);
         if (!provider) continue;
+        let recent: PriorItem[] = [];
+        if (provider.wantsContext) {
+          const { data: ctx } = await db.rpc("play_context", { p_secret: secret, target: d.user_id, p_source: d.source });
+          if (Array.isArray(ctx)) recent = ctx as PriorItem[];
+        }
         const events = await Promise.race([
-          provider.fetchEvents(d.external_username),
+          provider.fetchEvents(d.external_username, { recent }),
           new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), PER_ACCOUNT_MS)),
         ]);
         const { data: n, error: e } = await db.rpc("cron_ingest", {

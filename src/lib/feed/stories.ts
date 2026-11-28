@@ -1,3 +1,4 @@
+import { playMinutes } from "./duration";
 import type { FeedItem } from "@/lib/providers/types";
 import { buildRecap } from "./recap";
 import { dayKey, isValidTz } from "./streaks";
@@ -128,7 +129,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   const rb = todays.filter((i) => i.source === "roblox");
   const rbPlay = rb.filter((i) => i.kind === "played" || i.kind === "playing");
   if (rbPlay.length) {
-    const mins = rbPlay.reduce((a, i) => a + (typeof i.payload.minutes === "number" ? i.payload.minutes : 0), 0);
+    const mins = rbPlay.reduce((a, i) => a + playMinutes(i.payload, i.occurredAt), 0);
     const games = [...new Set(rbPlay.map((i) => i.title))];
     slides.push({
       id: "roblox", emoji: "🧱", label: "Roblox", big: games.length === 1 ? games[0] : plural(games.length, "game"),

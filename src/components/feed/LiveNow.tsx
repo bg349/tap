@@ -5,6 +5,7 @@ import { getProvider } from "@/lib/providers/registry";
 import { Avatar } from "./Avatar";
 import { LIVE_MS, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
+import { LiveSince } from "./LiveSince";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** Friends with activity in the last 15 minutes, one tile each (latest post). */
@@ -35,7 +36,11 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-sm font-semibold">{p.author.displayName}</span>
                   <span className="block truncate text-xs opacity-70">
-                    <ProviderIcon source={p.source} className="size-4" /> {getProvider(p.source)?.name ?? p.source} · {verbFor(p.source, p.kind)} · {timeAgo(p.occurredAt, now)}
+                    <ProviderIcon source={p.source} className="size-4" /> {getProvider(p.source)?.name ?? p.source} · {p.source === "roblox" && p.kind === "playing" && typeof p.payload.start === "number" ? (
+                      <>Playing {p.title} for <LiveSince start={p.payload.start} /></>
+                    ) : (
+                      <>{verbFor(p.source, p.kind)} · {timeAgo(p.occurredAt, now)}</>
+                    )}
                   </span>
                 </span>
               </Link>

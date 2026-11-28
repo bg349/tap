@@ -54,6 +54,16 @@ export interface FeedEvent {
   occurredAt: string;
 }
 
+/** A stored item handed back to a provider that asked for context. */
+export interface PriorItem {
+  external_id: string;
+  kind: string;
+  title: string;
+  payload: Record<string, unknown>;
+  occurred_at: string;
+}
+export interface SyncContext { recent: PriorItem[] }
+
 /** A stored event as the feed shows it. */
 export interface FeedItem {
   id: string;
@@ -80,7 +90,9 @@ export interface Provider<TData = unknown> {
   normalizeAccount(input: string): string;
   fetchAccount(account: string): Promise<ProviderResult<TData>>;
   /** Recent activity for the feed. Throw if the service is unreachable so the sync is retried; return [] for "nothing / no such account". */
-  fetchEvents(account: string): Promise<FeedEvent[]>;
+  fetchEvents(account: string, ctx?: SyncContext): Promise<FeedEvent[]>;
+  /** Set when fetchEvents wants the account's recent stored items (to carry state between syncs). */
+  wantsContext?: boolean;
   /** Renders one feed row for an event this provider produced. */
   renderEvent(item: FeedItem): ReactNode;
   /** Renders this provider's section of the profile card. */

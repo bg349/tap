@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.18.0",
+    date: "2026-11-28",
+    title: "Roblox play time",
+    notes: [
+      "Roblox now shows how long you've been playing, like Discord: \"Playing Adopt Me for 23 min\", counting up live in Live now, the friends panel and the feed.",
+      "When you leave the game it turns into \"Played for 1h 12m\", and that real time feeds your daily story.",
+    ],
+  },
+  {
     version: "1.17.3",
     date: "2026-11-28",
     title: "Roblox live status",

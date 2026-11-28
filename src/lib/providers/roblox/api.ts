@@ -165,20 +165,23 @@ export async function fetchRobloxSessions(badges: RobloxBadge[]): Promise<Roblox
 /**
  * Live "playing now". Roblox only answers presence for a signed-in caller, so this needs
  * ROBLOX_SECURITY_COOKIE (a throwaway Roblox account's .ROBLOSECURITY) in the environment.
- * Without it, or if Roblox refuses, returns null and the feed just skips live status.
+ * Without it, or if Roblox refuses, the state is "unknown" (which never ends a session).
  */
-export async function fetchRobloxPresence(userId: number): Promise<{ game: string; url?: string } | null> {
+export type RobloxPresence = { state: "playing"; game: string; key: string; url?: string } | { state: "offline" } | { state: "unknown" };
+
+export async function fetchRobloxPresence(userId: number): Promise<RobloxPresence> {
   const cookie = process.env.ROBLOX_SECURITY_COOKIE;
-  if (!cookie) return null;
+  if (!cookie) return { state: "unknown" };
   try {
     const res = await rb(`${host("presence")}/v1/presence/users`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: `.ROBLOSECURITY=${cookie}` },
       body: JSON.stringify({ userIds: [userId] }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { state: "unknown" };
     const p = ((await res.json().catch(() => null)) as { userPresences?: { userPresenceType?: number; lastLocation?: string; rootPlaceId?: number | null }[] } | null)?.userPresences?.[0];
-    if (p?.userPresenceType !== 2 || !p.lastLocation) return null; // 2 = in a game
-    return { game: p.lastLocation, url: p.rootPlaceId ? `https://www.roblox.com/games/${p.rootPlaceId}` : undefined };
-  } catch { return null; }
+    if (!p) return { state: "unknown" };
+    if (p.userPresenceType !== 2 || !p.lastLocation) return { state: "offline" }; // 2 = in a game
+    return { state: "playing", game: p.lastLocation, key: String(p.rootPlaceId ?? p.lastLocation), url: p.rootPlaceId ? `https://www.roblox.com/games/${p.rootPlaceId}` : undefined };
+  } catch { return { state: "unknown" }; }
 }

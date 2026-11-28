@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/feed/Avatar";
 import { LIVE_MS } from "@/components/feed/activity";
 import { timeAgo } from "@/lib/feed/time";
+import { fmtDuration } from "@/lib/feed/duration";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 interface Friend {
@@ -20,6 +21,7 @@ interface Row {
   kind: string;
   title: string;
   detail: string | null;
+  payload?: Record<string, unknown> | null;
   occurred_at: string;
 }
 interface Line {
@@ -38,7 +40,7 @@ const NAMES: Record<string, string> = { chesscom: "chess.com", lastfm: "Last.fm"
 const DAY = 24 * 60 * 60_000;
 
 /** "Playing Counter-Strike 2", "Listening to X · Y", "Played a bullet game on chess.com". */
-function describe(r: Row): string {
+function describe(r: Row, now: number): string {
   const name = NAMES[r.source] ?? r.source;
   switch (r.source) {
     case "steam":
@@ -50,7 +52,11 @@ function describe(r: Row): string {
     case "twitch":
       return r.kind === "live" ? `Streaming ${r.title}` : r.kind === "clip" ? `Clipped ${r.title}` : `Streamed ${r.title}`;
     case "roblox":
-      return r.kind === "playing" ? `Playing ${r.title}` : r.kind === "played" ? `Played ${r.title}` : r.title;
+      if (r.kind === "playing") {
+        const start = r.payload?.start;
+        return typeof start === "number" ? `Playing ${r.title} for ${fmtDuration(now - start)}` : `Playing ${r.title}`;
+      }
+      return r.kind === "played" ? `Played ${r.title}${r.detail?.startsWith("Played for ") ? ` for ${r.detail.slice(11)}` : ""}` : r.title;
     case "github":
       return r.title;
     case "reddit":
@@ -116,7 +122,7 @@ export function ActivityPanel() {
         supabase.from("profiles").select("id,handle,display_name,avatar_url").in("id", [me, ...ids]),
         supabase
           .from("items")
-          .select("user_id,source,kind,title,detail,occurred_at")
+          .select("user_id,source,kind,title,detail,payload,occurred_at")
           .in("user_id", [me, ...ids])
           .gte("occurred_at", since)
           .order("occurred_at", { ascending: false })
@@ -146,7 +152,7 @@ export function ActivityPanel() {
     };
     const channel = supabase
       .channel("activity-panel")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "items" }, schedule)
+      .on("postgres_changes", { event: "*", schema: "public", table: "items" }, schedule)
       .subscribe();
     const poll = setInterval(() => void load(), 60_000);
     const tick = setInterval(() => setNow(Date.now()), 30_000);
@@ -175,7 +181,7 @@ export function ActivityPanel() {
       for (const r of pool) {
         if (seen.has(r.source)) continue;
         seen.add(r.source);
-        lines.push({ source: r.source, text: describe(r), at: r.occurred_at, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
+        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
       }
       return { friend, lines, live: recent.length > 0 };
     };
