@@ -30,7 +30,7 @@ export function RecapCard({ recap, range, handle, name }: { recap: RecapData; ra
   return (
     <section className="mt-8">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-[var(--muted)]">Recap</h2>
+        <h2 className="text-sm font-medium text-[var(--muted)]">Recap · <Link href={`/u/${handle}/stats`} className="text-[var(--brand)] underline-offset-4 hover:underline">Full stats →</Link></h2>
         <div className="flex items-center gap-1 rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">
           {(["week", "month"] as const).map((r) => (
             <Link
