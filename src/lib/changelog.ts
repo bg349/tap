@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.18.2",
+    date: "2026-11-28",
+    title: "Story counts match",
+    notes: ["The song count on your story's first card now matches the Music page. Live \"now playing\" blips no longer count as extra songs."],
+  },
+  {
     version: "1.18.1",
     date: "2026-11-28",
     title: "Right song on stories",

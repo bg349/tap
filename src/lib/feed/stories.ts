@@ -63,11 +63,13 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   const todays = items.filter((i) => dayKey(i.occurredAt, zone) === today);
   if (!todays.length) return [];
   const r = buildRecap(todays);
+  // Live "now playing" rows aren't plays; count only real scrobbles so the totals match the Music page.
+  const counted = todays.filter((i) => !(i.source === "lastfm" && i.kind !== "track"));
   const idOf = (pred: (i: FeedItem) => boolean) =>
     todays.filter(pred).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]?.id;
   const count = (pred: (i: FeedItem) => boolean) => todays.filter(pred).length;
   const slides: Slide[] = [
-    { id: "intro", emoji: "✨", label: "Today", big: plural(r.total, "update"), sub: `across ${plural(r.sources.length, "app")}`, breakdown: breakdownOf(todays) },
+    { id: "intro", emoji: "✨", label: "Today", big: plural(counted.length, "update"), sub: `across ${plural(r.sources.length, "app")}`, breakdown: breakdownOf(counted) },
   ];
   if (r.songs) {
     const seen = new Set<string>();

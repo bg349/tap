@@ -61,6 +61,7 @@ export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceSta
       const r = buildRecap(list);
       s.topA = r.topArtists.length ? top(new Map(r.topArtists.map((a) => [a.name, a]))) : [];
       s.topB = r.topTracks;
+      s.total = r.songs;
       s.facts.push({ label: "Songs", value: String(r.songs) });
       s.facts.push({ label: "Distinct artists", value: String(new Set(list.map((i) => String(i.payload.artist ?? i.detail ?? "").toLowerCase()).filter(Boolean)).size) });
     } else if (source === "chesscom" || source === "lichess") {
