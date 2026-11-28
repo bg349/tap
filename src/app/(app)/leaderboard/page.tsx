@@ -17,7 +17,7 @@ export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
         <Logo />
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <h1 className="mt-10 text-3xl font-semibold tracking-tight">Leaderboard</h1>
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Leaderboard</h1>
       <p className="mt-1 text-sm text-[var(--muted)]">You and your friends, ranked. Only what each person shares with you counts.</p>
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />
@@ -65,7 +65,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
           </Link>
         ))}
       </div>
-      <div className="mt-3 flex items-center gap-1 self-start rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">
+      <div className="mt-3 flex items-center gap-1 self-start rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs font-medium shadow-[var(--shadow)]">
         {LB_RANGES.map((r) => (
           <Link
             key={r.id}

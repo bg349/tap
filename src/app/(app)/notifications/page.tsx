@@ -72,8 +72,8 @@ async function Notifications() {
           if (!rows) return null;
           return (
             <section key={b}>
-              <h2 className="mt-8 mb-2 text-sm font-medium text-[var(--muted)]">{b}</h2>
-              <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+              <h2 className="eyebrow mt-8 mb-2">{b}</h2>
+              <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)]">
                 {rows.map((r) => <NotificationRow key={r.id} n={r} />)}
               </ul>
             </section>

@@ -20,7 +20,7 @@ export default function FriendsPage(props: PageProps<"/friends">) {
         <Logo />
         <Link href="/account" className="text-sm font-medium underline-offset-4 hover:underline">Your account</Link>
       </header>
-      <h1 className="mt-10 text-3xl font-semibold tracking-tight">Friends</h1>
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Friends</h1>
       <Suspense fallback={<div className={`${card} mt-6 h-40 animate-pulse`} />}>
         <Friends searchParams={props.searchParams} />
       </Suspense>
@@ -43,7 +43,7 @@ function PersonRow({ person, children }: { person: Person; children?: React.Reac
   );
 }
 
-const sectionTitle = "mt-8 text-sm font-medium text-[var(--muted)]";
+const sectionTitle = "eyebrow mt-8";
 
 async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["searchParams"] }) {
   const user = await getUser();

@@ -91,7 +91,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
         <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} />
       )}
 
-      <h2 className="mt-8 text-sm font-medium text-[var(--muted)]">Recent activity</h2>
+      <h2 className="eyebrow mt-8">Recent activity</h2>
       {posts.length === 0 ? (
         <div className={`${card} mt-3 text-center`}>
           <div className="text-3xl" aria-hidden>{relation.state === "friends" || relation.state === "self" ? "🌙" : "🔒"}</div>

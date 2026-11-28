@@ -10,7 +10,7 @@ export async function PeopleYouMayKnow({ limit = 6, title = "People you may know
   if (people.length === 0) return null;
   return (
     <section>
-      <h2 className="mt-8 text-sm font-medium text-[var(--muted)]">{title}</h2>
+      <h2 className="eyebrow mt-8">{title}</h2>
       <ul className="mt-1 divide-y divide-[var(--border)]">
         {people.map((p) => (
           <li key={p.id} className="flex items-center gap-3 py-3">

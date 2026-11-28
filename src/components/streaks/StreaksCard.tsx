@@ -18,7 +18,7 @@ export function StreaksCard({ overall, apps }: { overall: Streak; apps: Streak[]
   const alive = overall.current > 0;
   return (
     <section className="mt-8">
-      <h2 className="text-sm font-medium text-[var(--muted)]">Streaks</h2>
+      <h2 className="eyebrow">Streaks</h2>
       <div className="rise mt-3 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow)]">
         <div className="flex items-center gap-4">
           <div className={`grid size-14 place-items-center rounded-2xl ${alive ? "bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]" : "bg-[var(--surface-2)]"} ${mile ? "streak-burst" : ""}`}>

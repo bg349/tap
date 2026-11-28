@@ -55,10 +55,10 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
 
   return (
     <>
-      <div className="mt-10 flex items-end justify-between gap-3">
+      <div className="mt-6 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← @{p.handle}</Link>
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{p.display_name}&apos;s stats</h1>
+          <h1 className="truncate text-3xl font-semibold tracking-tight">{p.display_name}&apos;s stats</h1>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
       </section>
 
       <section className={`${card} rise mt-4`} style={{ animationDelay: "100ms" }}>
-        <div className="mb-3 text-sm font-medium text-[var(--muted)]">Activity, last {STATS_DAYS} days</div>
+        <div className="eyebrow mb-3">Activity, last {STATS_DAYS} days</div>
         <Bars values={series.map((d) => d.count)} labels={series.map((d) => d.day)} />
       </section>
 

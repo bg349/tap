@@ -41,7 +41,7 @@ export function NotificationRow({ n }: { n: RowData }) {
     );
 
   return (
-    <li className={`flex items-start gap-3 px-4 py-3.5 ${n.read ? "" : "bg-[var(--brand)]/[0.06]"} ${busy ? "opacity-60" : ""}`}>
+    <li className={`flex items-start gap-3 border-l-[3px] px-4 py-3.5 transition-colors ${n.read ? "border-transparent" : "border-[var(--brand)] bg-[var(--brand)]/[0.06]"} ${busy ? "opacity-60" : ""}`}>
       <Link href={`/u/${n.handle}`} className="shrink-0" onClick={() => !n.read && run(() => markNotificationRead(n.id))}>
         <Avatar name={n.name} src={n.avatarUrl} />
       </Link>
