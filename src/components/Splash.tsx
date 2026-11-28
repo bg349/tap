@@ -10,7 +10,7 @@ export function SplashHide() {
     const wait = Math.max(0, 450 - shown); // brief minimum so the logo registers, no long delays
     const t = setTimeout(() => {
       el.classList.add("tap-splash-out");
-      setTimeout(() => el.remove(), 400);
+      setTimeout(() => { el.style.display = "none"; }, 400);
     }, wait);
     return () => clearTimeout(t);
   }, []);
