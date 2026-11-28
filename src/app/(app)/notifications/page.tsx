@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AutoMarkRead } from "@/components/notifications/AutoMarkRead";
 import { NotificationRow, type RowData } from "@/components/notifications/NotificationRow";
 import { NotificationsLive } from "@/components/notifications/NotificationsLive";
 import { card } from "@/components/ui";
@@ -34,7 +35,8 @@ async function Notifications() {
   const user = await getUser();
   if (!user) redirect("/login");
   const supabase = await createClient();
-  const list = await loadNotifications(supabase);
+  // Answered friend requests no longer need to linger.
+  const list = (await loadNotifications(supabase)).filter((n) => n.type !== "friend_request" || n.pendingFriendshipId);
   const now = currentTime();
   const unread = list.filter((n) => !n.read).length;
 
@@ -51,6 +53,7 @@ async function Notifications() {
   return (
     <>
       <NotificationsLive />
+      <AutoMarkRead unread={unread} />
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Notifications</h1>
         {unread > 0 && <MarkAll />}
