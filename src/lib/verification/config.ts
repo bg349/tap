@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo";
 
 export interface CodeService {
   name: string;
@@ -72,6 +72,18 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
       "Open lichess.org/account/profile and sign in.",
       "Paste the code into the Biography box (you can put it after your text). Click Save.",
       "Come back here and press “Check now”.",
+    ],
+  },
+  duolingo: {
+    name: "Duolingo",
+    accountLabel: "Your Duolingo username",
+    placeholder: "e.g. luis",
+    field: "Bio",
+    editUrl: "https://www.duolingo.com/settings/account",
+    steps: [
+      "Open duolingo.com in a browser and sign in, then go to Settings → Profile.",
+      "Paste the code into the Bio box (you can put it after your text). Click Save changes.",
+      "Make sure your profile is public, then come back here and press “Check now”.",
     ],
   },
 };

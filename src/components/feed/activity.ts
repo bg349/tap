@@ -6,10 +6,11 @@ const VERBS: Record<string, Record<string, string>> = {
   spotify: { listening: "is listening to", track: "played" },
   strava: { run: "completed a run", ride: "completed a ride", activity: "finished a workout" },
   lichess: { game: "finished a game", playing: "is playing a game" },
+  duolingo: { practice: "practiced a language" },
   xbox: { playing: "is playing", played: "played" },
   steam: { playing: "is playing", played: "played", achievement: "unlocked an achievement" },
 };
-const ICONS: Record<string, string> = { chesscom: "♟", lichess: "♞", lastfm: "♪", spotify: "♪", strava: "↗", steam: "🎮", xbox: "🎮", letterboxd: "🎬" };
+const ICONS: Record<string, string> = { chesscom: "♟", lichess: "♞", duolingo: "🦉", lastfm: "♪", spotify: "♪", strava: "↗", steam: "🎮", xbox: "🎮", letterboxd: "🎬" };
 
 export function verbFor(source: string, kind: string) {
   return VERBS[source]?.[kind] ?? "did something";

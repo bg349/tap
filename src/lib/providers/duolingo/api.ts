@@ -1,0 +1,62 @@
+import "server-only";
+
+/** Duolingo's public profile endpoint: no key needed. DUOLINGO_API_BASE can point at a mock for testing. */
+const BASE = process.env.DUOLINGO_API_BASE ?? "https://www.duolingo.com/2017-06-30";
+const UA = "Mozilla/5.0 (compatible; Tap/0.1; +https://github.com/bg349/tap)";
+const FIELDS = "username,name,bio,streak,totalXp,picture,creationDate,courses,streakData,currentCourseId";
+
+export interface DuolingoCourse {
+  title: string;
+  xp: number;
+}
+
+export interface DuolingoProfile {
+  username: string;
+  name: string;
+  bio: string;
+  streak: number;
+  totalXp: number;
+  avatar: string | null;
+  createdAt: number | null; // unix seconds
+  courses: DuolingoCourse[];
+  /** YYYY-MM-DD (UTC-ish) of the most recent day the streak was extended. */
+  lastPracticeDate: string | null;
+  url: string;
+}
+
+/** Public profile, or null if there's no such account. Throws if Duolingo can't be reached. */
+export async function fetchDuolingoProfile(username: string): Promise<DuolingoProfile | null> {
+  const res = await fetch(`${BASE}/users?username=${encodeURIComponent(username)}&fields=${FIELDS}`, {
+    headers: { Accept: "application/json", "User-Agent": UA },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Duolingo returned ${res.status}`);
+  const body = (await res.json()) as { users?: Record<string, unknown>[] };
+  const u = body.users?.[0] as
+    | {
+        username?: string; name?: string; bio?: string; streak?: number; totalXp?: number; picture?: string;
+        creationDate?: number;
+        courses?: { title?: string; xp?: number }[];
+        streakData?: { currentStreak?: { endDate?: string } | null };
+      }
+    | undefined;
+  if (!u?.username) return null;
+  const pic = typeof u.picture === "string" && u.picture ? u.picture : null;
+  return {
+    username: u.username,
+    name: u.name || u.username,
+    bio: u.bio ?? "",
+    streak: u.streak ?? 0,
+    totalXp: u.totalXp ?? 0,
+    avatar: pic ? `${pic.startsWith("//") ? "https:" : ""}${pic}/xlarge` : null,
+    createdAt: u.creationDate ?? null,
+    courses: (u.courses ?? [])
+      .filter((c) => c.title)
+      .map((c) => ({ title: c.title as string, xp: c.xp ?? 0 }))
+      .sort((a, b) => b.xp - a.xp),
+    lastPracticeDate: u.streakData?.currentStreak?.endDate ?? null,
+    url: `https://www.duolingo.com/profile/${u.username}`,
+  };
+}
