@@ -2,7 +2,8 @@ import type { FeedPost } from "@/lib/feed/queries";
 import { tidy } from "@/lib/feed/group";
 
 const artOf = (p: FeedPost): string | null => {
-  const v = p.payload.imageUrl ?? p.payload.poster ?? p.payload.image;
+  const pl = (p.payload ?? {}) as Record<string, unknown>;
+  const v = pl.imageUrl ?? pl.poster ?? pl.image;
   return typeof v === "string" && v.startsWith("http") ? v : null;
 };
 const POSTER = new Set(["letterboxd"]);
@@ -15,7 +16,7 @@ function Tile({ src, label, w, h, accent, className = "" }: { src: string | null
       className={`relative inline-block shrink-0 overflow-hidden rounded-lg bg-[var(--surface-3,var(--surface))] ${className}`}
       style={{ width: w, height: h, background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 55%, #000), color-mix(in srgb, ${accent} 20%, #000))` }}
     >
-      <span aria-hidden className="absolute inset-0 grid place-items-center text-sm font-bold text-white/70">{label.trim().charAt(0).toUpperCase()}</span>
+      <span aria-hidden className="absolute inset-0 grid place-items-center text-sm font-bold text-white/70">{(label ?? "").trim().charAt(0).toUpperCase()}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="" width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
     </span>
@@ -35,7 +36,7 @@ export function GroupVisual({ posts, detail, accent }: { posts: FeedPost[]; deta
         <div className="mt-3 rounded-2xl bg-[var(--surface-2)] px-4 py-3">
           <div className="flex flex-wrap gap-1.5" aria-hidden>
             {games.slice(-14).map((g) => {
-              const [c, l] = pip(g.payload.outcome);
+              const [c, l] = pip(g.payload?.outcome);
               return <span key={g.id} className={`grid size-7 place-items-center rounded-lg text-xs font-bold text-white ${c}`}>{l}</span>;
             })}
           </div>
@@ -84,8 +85,8 @@ export function GroupVisual({ posts, detail, accent }: { posts: FeedPost[]; deta
             <li key={p.id} className="flex items-center gap-2.5">
               <Tile src={artOf(p)} label={p.title} w={32} h={poster ? 44 : 32} accent={accent} className="!rounded-md" />
               <div className="min-w-0 leading-tight">
-                <p className="truncate text-sm font-medium">{tidy(p.title, 40)}</p>
-                {p.detail && <p className="truncate text-xs text-[var(--muted)]">{p.detail.split(" · ")[0]}</p>}
+                <p className="truncate text-sm font-medium">{tidy(p.title ?? "", 40)}</p>
+                {p.detail && <p className="truncate text-xs text-[var(--muted)]">{String(p.detail).split(" · ")[0]}</p>}
               </div>
             </li>
           ))}
