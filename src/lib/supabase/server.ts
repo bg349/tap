@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export function supabaseConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,6 +14,8 @@ export function supabaseConfig() {
 
 /** A Supabase client bound to the current request's auth cookies. */
 export async function createClient() {
+  // Auth reads the clock; opt out of prerendering so it never runs at build time.
+  await connection();
   const cookieStore = await cookies();
   const { url, key } = supabaseConfig();
   return createServerClient(url, key, {
