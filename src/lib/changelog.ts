@@ -7,6 +7,17 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.14.0",
+    date: "2026-11-28",
+    title: "Richer day reels",
+    notes: [
+      "React with an emoji or send a quick reply right from a friend's story.",
+      "Song slides now play 30-second previews.",
+      "New GitHub and Roblox slides, plus a trophy slide on streak milestones.",
+      "A slim progress bar along the top shows how long each slide has left.",
+    ],
+  },
+  {
     version: "1.13.0",
     date: "2026-11-28",
     title: "Play songs right in Tap",

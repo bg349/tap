@@ -14,6 +14,10 @@ export interface Slide {
   net?: number;
   stars?: number;
   days?: number;
+  /** A real item behind this slide, so viewers can react or reply to it. */
+  itemId?: string;
+  /** Songs on this slide, playable as 30s previews. */
+  tracks?: { title: string; artist: string; art?: string | null; link?: string | null }[];
 }
 export interface Story {
   userId: string;
@@ -34,11 +38,27 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   const todays = items.filter((i) => dayKey(i.occurredAt, zone) === today);
   if (!todays.length) return [];
   const r = buildRecap(todays);
+  const idOf = (pred: (i: FeedItem) => boolean) =>
+    todays.filter(pred).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]?.id;
+  const count = (pred: (i: FeedItem) => boolean) => todays.filter(pred).length;
   const slides: Slide[] = [
     { id: "intro", emoji: "✨", label: "Today", big: plural(r.total, "update"), sub: `across ${plural(r.sources.length, "app")}` },
   ];
   if (r.songs) {
+    const seen = new Set<string>();
+    const tracks = todays
+      .filter((i) => i.source === "lastfm")
+      .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+      .flatMap((i) => {
+        const p = i.payload as Record<string, string | null>;
+        const key = `${i.detail}|${i.title}`.toLowerCase();
+        if (!i.title || seen.has(key)) return [];
+        seen.add(key);
+        return [{ title: i.title, artist: i.detail ?? "", art: p.imageUrl, link: p.url }];
+      })
+      .slice(0, 3);
     slides.push({
+      tracks, itemId: idOf((i) => i.source === "lastfm"),
       id: "music", emoji: "🎧", label: "Listening", big: plural(r.songs, "song"),
       sub: r.topArtists[0] ? `Most played: ${r.topArtists[0].name}` : undefined,
       lines: r.topTracks.slice(0, 3).map((t) => (t.sub ? `${t.name} · ${t.sub}` : t.name)),
@@ -49,6 +69,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     slides.push({
       id: "chess", emoji: "♟️", label: "Chess", big: plural(c.games, "game"),
       sub: `${c.wins}W · ${c.losses}L · ${c.draws}D`,
+      itemId: idOf((i) => i.source === "chesscom" || i.source === "lichess"),
       wld: [c.wins, c.losses, c.draws], net: c.netRating,
       lines: [c.netRating ? `${c.netRating > 0 ? "+" : ""}${c.netRating} rating today` : "", c.bestRating ? `Peak ${c.bestRating}` : ""].filter(Boolean),
     });
@@ -56,16 +77,38 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   if (r.films.count) {
     slides.push({
       id: "film", emoji: "🎬", label: "Films", big: plural(r.films.count, "film"),
-      sub: r.films.avgRating ? `Average ${r.films.avgRating}★` : undefined, lines: r.films.titles, stars: r.films.avgRating ?? undefined,
+      sub: r.films.avgRating ? `Average ${r.films.avgRating}★` : undefined, lines: r.films.titles, itemId: idOf((i) => i.source === "letterboxd"), stars: r.films.avgRating ?? undefined,
     });
   }
   if (r.reddit) {
-    slides.push({ id: "reddit", emoji: "💬", label: "Reddit", big: plural(r.reddit.posts + r.reddit.comments, "contribution"), sub: `${plural(r.reddit.posts, "post")} · ${plural(r.reddit.comments, "comment")}` });
+    slides.push({ id: "reddit", emoji: "💬", label: "Reddit", big: plural(r.reddit.posts + r.reddit.comments, "contribution"), sub: `${plural(r.reddit.posts, "post")} · ${plural(r.reddit.comments, "comment")}`, itemId: idOf((i) => i.source === "reddit") });
   }
   if (r.duolingo) {
-    slides.push({ id: "duo", emoji: "🦉", label: "Duolingo", big: plural(r.duolingo.sessions, "lesson"), sub: r.duolingo.streak ? `${r.duolingo.streak}-day streak` : undefined });
+    slides.push({ id: "duo", emoji: "🦉", label: "Duolingo", big: plural(r.duolingo.sessions, "lesson"), sub: r.duolingo.streak ? `${r.duolingo.streak}-day streak` : undefined, itemId: idOf((i) => i.source === "duolingo") });
   }
-  if (streak >= 2) slides.push({ id: "streak", emoji: "🔥", label: "Streak", big: `${streak} days`, sub: "active on Tap in a row", days: streak });
+  const gh = todays.filter((i) => i.source === "github");
+  if (gh.length) {
+    const pushes = gh.filter((i) => i.kind === "push").reduce((n, i) => n + (Number((i.payload as { count?: unknown }).count) || 1), 0);
+    const prs = count((i) => i.source === "github" && i.kind === "pr");
+    const repos = new Set(gh.map((i) => /\b(?:in|to|of)\s+(\S+\/\S+)|^(?:Starred|Forked|Created)\s+(\S+)/.exec(i.title)?.slice(1).find(Boolean)).filter(Boolean));
+    slides.push({
+      id: "github", emoji: "👩‍💻", label: "GitHub",
+      big: pushes ? plural(pushes, "commit") : plural(gh.length, "contribution"),
+      sub: [prs ? plural(prs, "pull request") : "", repos.size ? `in ${plural(repos.size, "repo")}` : ""].filter(Boolean).join(" · ") || undefined,
+      lines: gh.slice(0, 3).map((i) => i.detail || i.title), itemId: idOf((i) => i.source === "github"),
+    });
+  }
+  const rb = todays.filter((i) => i.source === "roblox");
+  if (rb.length) {
+    slides.push({
+      id: "roblox", emoji: "🏅", label: "Roblox", big: plural(rb.length, "badge"), sub: "earned today",
+      lines: rb.slice(0, 3).map((i) => i.title.replace(/^Earned [“"]?|[”"]$/g, "")), itemId: idOf((i) => i.source === "roblox"),
+    });
+  }
+  if (streak >= 2) {
+    const milestone = [7, 14, 30, 50, 100, 200, 365].includes(streak);
+    slides.push({ id: "streak", emoji: milestone ? "🏆" : "🔥", label: milestone ? "Milestone" : "Streak", big: `${streak} days`, sub: milestone ? `${streak} days in a row, what a run` : "active on Tap in a row", days: streak });
+  }
   return slides;
 }
 

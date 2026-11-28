@@ -3,6 +3,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Slide, Story } from "@/lib/feed/stories";
 import { Avatar } from "@/components/Avatar";
+import { PlayButton } from "@/components/player/PlayButton";
+import { toggleReaction } from "@/lib/social/actions";
+import { addComment } from "@/lib/social/comments";
+
+const QUICK = ["🔥", "👏", "😮", "❤️", "😂"];
 
 const SLIDE_MS = 5500;
 
@@ -15,6 +20,8 @@ const GRAD: Record<string, string> = {
   reddit: "#ff4500,#7a1d00",
   duo: "#58cc02,#0b6b3a",
   streak: "#ff8a1f,#e02020",
+  github: "#6e5bd6,#161b22",
+  roblox: "#e2231a,#3a0d0d",
 };
 const THEME: Record<string, string> = {
   intro: "#ff6a1a",
@@ -24,6 +31,8 @@ const THEME: Record<string, string> = {
   reddit: "#ff4500",
   duo: "#58cc02",
   streak: "#ff8a1f",
+  github: "#8b7bf0",
+  roblox: "#e2231a",
 };
 
 function Big({ text, reduced }: { text: string; reduced: boolean }) {
@@ -241,7 +250,10 @@ export function StoryViewer({
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-72 rotate-12 rounded-[3rem] bg-[var(--brand)] opacity-20 blur-sm" />
         <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-56 -rotate-12 rounded-[2.5rem] border-[10px] border-[var(--brand)]/25" />
 
-        <div className="relative flex items-center gap-2.5 px-4 pt-4">
+        <div aria-hidden className="relative mx-4 mt-3 h-1 overflow-hidden rounded-full bg-white/15">
+          <span className="block h-full rounded-full" style={{ width: `${(reduced ? 1 : progress) * 100}%`, background: color }} />
+        </div>
+        <div className="relative flex items-center gap-2.5 px-4 pt-3">
           <Link href={href} onPointerDown={stop} onPointerUp={stop} onClick={onClose} className="flex min-w-0 items-center gap-2.5">
             <span className="rounded-2xl p-[2px]" style={{ background: color }}>
               <span className="block rounded-2xl border-2 border-[#0e0d12] overflow-hidden"><Avatar name={story.name} src={story.avatarUrl} size={34} /></span>
@@ -289,7 +301,17 @@ export function StoryViewer({
             <Visual slide={slide} color={color} />
             <Big key={`${si}-${pi}`} text={slide.big} reduced={reduced} />
             {slide.sub && <span className="font-display text-xl font-bold text-white/80">{slide.sub}</span>}
-            {slide.lines && slide.lines.length > 0 && (
+            {slide.tracks && slide.tracks.length > 0 && (
+              <ul className="flex flex-col gap-2" onPointerDown={stop} onPointerUp={stop}>
+                {slide.tracks.map((t) => (
+                  <li key={`${t.artist}|${t.title}`} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-black/30 py-1.5 pr-2 pl-3">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{t.title}{t.artist ? <span className="text-white/55"> · {t.artist}</span> : null}</span>
+                    <PlayButton track={t} size={30} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!slide.tracks && slide.lines && slide.lines.length > 0 && (
               <ul className="flex flex-wrap gap-2 text-sm font-medium text-white">
                 {slide.lines.map((l) => (<Row key={l} color={color}>{l}</Row>))}
               </ul>
@@ -297,8 +319,39 @@ export function StoryViewer({
           </div>
         </div>
 
+        {story.userId !== "__me__" && slide.itemId && (
+          <Reply key={slide.itemId} itemId={slide.itemId} onFocusChange={setPaused} stop={stop} />
+        )}
         <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap, click or swipe up for the next moment · sideways for the next person · hold to pause</p>
       </div>
+    </div>
+  );
+}
+
+function Reply({ itemId, onFocusChange, stop }: { itemId: string; onFocusChange: (p: boolean) => void; stop: (e: React.PointerEvent) => void }) {
+  const [text, setText] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const flash = (m: string) => { setNote(m); setTimeout(() => setNote(null), 1800); };
+  return (
+    <div className="relative flex flex-col gap-2 px-4 pb-2" onPointerDown={stop} onPointerUp={stop}>
+      <div className="flex items-center justify-center gap-2">
+        {QUICK.map((e) => (
+          <button key={e} type="button" onClick={() => { void toggleReaction(itemId, e); flash(`Sent ${e}`); }} className="grid size-10 place-items-center rounded-full bg-white/10 text-xl transition-transform hover:scale-110 active:scale-95" aria-label={`React ${e}`}>{e}</button>
+        ))}
+      </div>
+      <form
+        className="flex gap-2"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          if (!text.trim()) return;
+          const r = await addComment(itemId, text);
+          if (r.error) flash(r.error); else { setText(""); flash("Reply sent"); }
+        }}
+      >
+        <input value={text} onChange={(e) => setText(e.target.value)} onFocus={() => onFocusChange(true)} onBlur={() => onFocusChange(false)} maxLength={500} placeholder="Send a quick reply…" className="min-w-0 flex-1 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none" />
+        <button type="submit" disabled={!text.trim()} className="rounded-full bg-white px-4 text-sm font-semibold text-black disabled:opacity-40">Send</button>
+      </form>
+      {note && <p role="status" className="text-center text-xs text-white/70">{note}</p>}
     </div>
   );
 }
