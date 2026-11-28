@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.8.0",
+    date: "2026-11-28",
+    title: "Remove posts, go private",
+    notes: [
+      "Tap the bin on any of your own posts to remove it for good. It won't come back on the next sync.",
+      "New private sessions: pause all sharing for 30 minutes, an hour, a few hours or until tomorrow. A countdown shows, and it ends by itself.",
+      "Anything that happens during a private session stays hidden afterwards.",
+    ],
+  },
+  {
     version: "1.7.0",
     date: "2026-11-28",
     title: "A streak for every app",

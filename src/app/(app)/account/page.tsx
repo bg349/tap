@@ -1,3 +1,4 @@
+import { PrivateSession } from "@/components/privacy/PrivateSession";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -114,6 +115,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       )}
 
       <MasterPause paused={masterPaused} />
+      <PrivateSession variant="card" />
 
       <VerifyCard
         masterPaused={masterPaused}

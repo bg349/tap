@@ -8,6 +8,7 @@ import { LIVE_MS, iconFor, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { ReactionBar } from "./ReactionBar";
 import { Comments } from "./Comments";
+import { DeleteItemButton } from "./DeleteItemButton";
 
 /** One activity post: who, what they did, when, the provider's own rendering, and reactions. */
 export function PostCard({ post, now, index = 0, isMe = false, viewerId = "" }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string }) {
@@ -41,6 +42,7 @@ export function PostCard({ post, now, index = 0, isMe = false, viewerId = "" }: 
           </div>
         </div>
         {live && <LivePill />}
+        {isMe && <DeleteItemButton itemId={post.id} />}
       </header>
       <div className="mt-3">
         {provider ? (

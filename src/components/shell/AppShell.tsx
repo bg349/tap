@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { MeChip } from "./MeChip";
+import { PrivateSession } from "@/components/privacy/PrivateSession";
 import { Logo } from "@/components/Logo";
 import { ActivityPanel } from "./ActivityPanel";
 import { MusicPulse } from "./MusicPulse";
@@ -21,6 +22,9 @@ export function AppShell({ children, wide }: { children: React.ReactNode; wide?:
         <SidebarLinks />
         <div className="mt-auto">
           <Suspense fallback={null}>
+            <PrivateSession variant="side" />
+          </Suspense>
+          <Suspense fallback={null}>
             <MeChip />
           </Suspense>
         </div>
@@ -34,6 +38,9 @@ export function AppShell({ children, wide }: { children: React.ReactNode; wide?:
       <div className="flex min-w-0 flex-1 flex-col lg:pr-16">
         <header className="sticky top-0 z-20 flex h-14 items-center border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 backdrop-blur md:hidden">
           <Logo />
+          <Suspense fallback={null}>
+            <PrivateSession variant="top" />
+          </Suspense>
           <Suspense fallback={null}>
             <MeChip compact />
           </Suspense>

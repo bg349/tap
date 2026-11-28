@@ -8,6 +8,7 @@ import { Avatar } from "./Avatar";
 import { LIVE_MS, iconFor } from "./activity";
 import { GroupToggle } from "./GroupToggle";
 import { LivePill } from "./LivePill";
+import { DeleteItemButton } from "./DeleteItemButton";
 import { ReactionBar } from "./ReactionBar";
 
 /** Several same-service posts by one person, collapsed into one card that expands to the originals. */
@@ -49,7 +50,10 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
       <GroupToggle count={posts.length}>
         {posts.map((p) => (
           <div key={p.id} className="rounded-xl border border-[var(--border)] px-3 py-2">
-            <p className="mb-1 text-[11px] text-[var(--muted)]">{timeAgo(p.occurredAt, now)}</p>
+            <div className="mb-1 flex items-center justify-between text-[11px] text-[var(--muted)]">
+              <p>{timeAgo(p.occurredAt, now)}</p>
+              {isMe && <DeleteItemButton itemId={p.id} />}
+            </div>
             {provider ? provider.renderEvent(p) : <div className="rounded-xl bg-[var(--surface-2)] p-2 text-sm font-semibold">{p.title}</div>}
           </div>
         ))}

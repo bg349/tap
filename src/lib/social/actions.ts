@@ -77,3 +77,25 @@ export async function setAllPaused(paused: boolean) {
   await supabase.from("profiles").update({ sharing_paused: Boolean(paused) }).eq("id", user.id);
   revalidatePath("/", "layout");
 }
+
+/** Permanently remove one of my own activity items. A tombstone stops sync from re-adding it. */
+export async function deleteMyItem(itemId: string) {
+  const { supabase } = await me();
+  await supabase.rpc("delete_my_item", { p_item: itemId });
+  revalidatePath("/", "layout");
+}
+
+/** Start a private session: sharing is paused for N minutes and anything during it stays hidden. */
+export async function startPrivateSession(minutes: number) {
+  const { supabase } = await me();
+  const m = Math.floor(Number(minutes));
+  if (!Number.isFinite(m) || m < 1 || m > 10080) return;
+  await supabase.rpc("start_private_session", { p_minutes: m });
+  revalidatePath("/", "layout");
+}
+
+export async function endPrivateSession() {
+  const { supabase } = await me();
+  await supabase.rpc("end_private_session");
+  revalidatePath("/", "layout");
+}
