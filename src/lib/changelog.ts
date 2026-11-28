@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.16.1",
+    date: "2026-11-28",
+    title: "Tidier live panel",
+    notes: ["Removed the play button from the live activity panel on the right. Song previews still play in the feed and stories."],
+  },
+  {
     version: "1.16.0",
     date: "2026-11-28",
     title: "Richer day reels",
