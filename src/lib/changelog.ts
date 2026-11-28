@@ -1,0 +1,26 @@
+/**
+ * Release notes. To ship a new "What's new" popup, add an entry to the TOP of this list
+ * (newest first) with a new version — nothing else needs to change.
+ * The popup shows once per person for each new top version.
+ */
+export type Release = { version: string; date: string; title: string; notes: string[] };
+
+export const RELEASES: Release[] = [
+  {
+    version: "1.4.0",
+    date: "2026-11-28",
+    title: "Push notifications, recaps & a fresh look",
+    notes: [
+      "Push notifications: get pinged when friends go live or react (turn on in Account).",
+      "Weekly Recap and Stats: see how your week looked at a glance.",
+      "Streaks and friends leaderboards for every app, by week, month or all-time.",
+      "New links: Lichess, Reddit and Duolingo, plus Twitch live status.",
+      "Pause or disconnect any app whenever you like, and Report anything that looks off.",
+      "Cleaner design across the whole app, with smoother motion.",
+    ],
+  },
+];
+
+export const LATEST = RELEASES[0];
+export const VERSION_KEY = "tap_seen_version";
+export const OPEN_EVENT = "tap:whats-new";

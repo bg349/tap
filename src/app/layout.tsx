@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WhatsNew } from "@/components/WhatsNew";
 import { RegisterSW } from "@/components/RegisterSW";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">{children}
         <SiteFooter />
         <RegisterSW />
+        <WhatsNew />
       </body>
     </html>
   );

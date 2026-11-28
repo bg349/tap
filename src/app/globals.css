@@ -218,3 +218,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 }
 /* Small screens: slightly tighter card padding and rounder bottom-bar clearance. */
 @media (max-width: 480px) { .rise.rounded-3xl { border-radius: 1.5rem; } }
+
+/* What's-new popup */
+@keyframes tap-wn-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tap-wn-in { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes tap-wn-item { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+.whatsnew-backdrop { animation: tap-wn-fade 0.25s ease-out both; }
+.whatsnew-card { animation: tap-wn-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.whatsnew-item { animation: tap-wn-item 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .whatsnew-backdrop, .whatsnew-card, .whatsnew-item { animation: none; }
+}

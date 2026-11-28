@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VersionLabel } from "@/components/WhatsNew";
 
 export function SiteFooter() {
   return (
@@ -10,6 +11,7 @@ export function SiteFooter() {
         <Link href="/terms" className="underline-offset-4 hover:underline">
           Terms
         </Link>
+        <VersionLabel />
       </nav>
     </footer>
   );
