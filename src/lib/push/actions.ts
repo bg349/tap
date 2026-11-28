@@ -1,0 +1,31 @@
+"use server";
+
+import { createClient, getUser } from "@/lib/supabase/server";
+
+export type PushPrefs = { friend_request: boolean; friend_accepted: boolean; reaction: boolean; comment: boolean };
+const KEYS = ["friend_request", "friend_accepted", "reaction", "comment"] as const;
+
+export async function savePushSubscription(sub: { endpoint: string; p256dh: string; auth: string }, ua: string) {
+  const user = await getUser();
+  if (!user) return { ok: false as const, error: "Sign in first." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("push_subscribe", {
+    p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth, p_ua: ua.slice(0, 200),
+  });
+  if (error) return { ok: false as const, error: error.message.includes("too many") ? "Too many devices already." : "Couldn't turn notifications on." };
+  return { ok: true as const };
+}
+
+export async function removePushSubscription(endpoint: string) {
+  const user = await getUser();
+  if (!user) return;
+  const supabase = await createClient();
+  await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", user.id);
+}
+
+export async function setPushPref(key: (typeof KEYS)[number], value: boolean) {
+  const user = await getUser();
+  if (!user || !KEYS.includes(key)) return;
+  const supabase = await createClient();
+  await supabase.from("push_prefs").upsert({ user_id: user.id, [key]: value, updated_at: new Date().toISOString() });
+}

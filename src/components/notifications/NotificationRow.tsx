@@ -9,13 +9,14 @@ import { ping } from "./NotificationsLive";
 
 export interface RowData {
   id: string;
-  type: "friend_request" | "friend_accepted" | "reaction";
+  type: "friend_request" | "friend_accepted" | "reaction" | "comment";
   read: boolean;
   ago: string;
   name: string;
   avatarUrl?: string | null;
   handle: string;
   emoji: string | null;
+  detail?: string | null;
   itemTitle: string | null;
   pendingFriendshipId: string | null;
 }
@@ -29,6 +30,10 @@ export function NotificationRow({ n }: { n: RowData }) {
       <>wants to be friends.</>
     ) : n.type === "friend_accepted" ? (
       <>accepted your friend request.</>
+    ) : n.type === "comment" ? (
+      <>
+        commented{n.detail ? <> “{n.detail}”</> : ""} on {n.itemTitle ? <>“{n.itemTitle}”</> : "your activity"}.
+      </>
     ) : (
       <>
         reacted {n.emoji} to {n.itemTitle ? <>“{n.itemTitle}”</> : "your activity"}.

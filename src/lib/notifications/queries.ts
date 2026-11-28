@@ -3,11 +3,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface NotificationView {
   id: string;
-  type: "friend_request" | "friend_accepted" | "reaction";
+  type: "friend_request" | "friend_accepted" | "reaction" | "comment";
   read: boolean;
   createdAt: string;
   actor: { handle: string; displayName: string; avatarUrl: string | null };
   emoji: string | null;
+  detail: string | null;
   itemTitle: string | null;
   /** For friend requests: the request is still waiting for an answer. */
   pendingFriendshipId: string | null;
@@ -20,6 +21,7 @@ interface Row {
   friendship_id: string | null;
   item_id: string | null;
   emoji: string | null;
+  detail: string | null;
   read_at: string | null;
   created_at: string;
 }
@@ -28,7 +30,7 @@ interface Row {
 export async function loadNotifications(supabase: SupabaseClient, limit = 60): Promise<NotificationView[]> {
   const { data, error } = await supabase
     .from("notifications")
-    .select("id,type,actor_id,friendship_id,item_id,emoji,read_at,created_at")
+    .select("id,type,actor_id,friendship_id,item_id,emoji,detail,read_at,created_at")
     .order("created_at", { ascending: false })
     .limit(limit)
     .returns<Row[]>();
@@ -56,6 +58,7 @@ export async function loadNotifications(supabase: SupabaseClient, limit = 60): P
       createdAt: r.created_at,
       actor: { handle: a.handle as string, displayName: a.display_name as string, avatarUrl: (a.avatar_url as string | null) ?? null },
       emoji: r.emoji,
+      detail: r.detail,
       itemTitle: r.item_id ? (byItem.get(r.item_id) ?? null) : null,
       pendingFriendshipId: r.friendship_id && stillPending.has(r.friendship_id) ? r.friendship_id : null,
     }];

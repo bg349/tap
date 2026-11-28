@@ -14,6 +14,8 @@ import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
 import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
 import { DataPrivacy } from "./DataPrivacy";
+import { ensureVapid } from "@/lib/push/vapid";
+import { PushSettings } from "./PushSettings";
 import { MasterPause } from "./PauseControls";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
@@ -72,6 +74,21 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     .returns<Row[]>();
   const { data: prof } = await supabase.from("profiles").select("sharing_paused").eq("id", user.id).maybeSingle();
   const masterPaused = Boolean(prof?.sharing_paused);
+  const { data: pp } = await supabase
+    .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", user.id).maybeSingle();
+  let vapidKey = "";
+  try {
+    const { data: pk } = await supabase.rpc("push_public_key");
+    vapidKey = (pk as string | null) ?? "";
+    if (!vapidKey && process.env.CRON_SECRET) {
+      const v = await ensureVapid(supabase, process.env.CRON_SECRET);
+      vapidKey = v?.public_key ?? "";
+    }
+  } catch {}
+  const pushPrefs = {
+    friend_request: pp?.friend_request ?? true, friend_accepted: pp?.friend_accepted ?? true,
+    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true,
+  };
   const by = new Map((data ?? []).map((r) => [r.source, r]));
   const view = (s: string) => toView(by.get(s));
   // An old link with no code and no verification still needs proving: show it as "needs verification".
@@ -144,6 +161,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
           blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."
         />
       )}
+
+      <PushSettings initial={pushPrefs} vapidKey={vapidKey} />
 
       <DataPrivacy />
 
