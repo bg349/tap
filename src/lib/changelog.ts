@@ -7,6 +7,14 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.17.3",
+    date: "2026-11-28",
+    title: "Roblox live status",
+    notes: [
+      "\"Playing now\" on Roblox stays in Live now for as long as you're in a game, and no longer disappears if the badge lookup hiccups.",
+    ],
+  },
+  {
     version: "1.17.2",
     date: "2026-11-28",
     title: "Pinned panel no longer covers the page",

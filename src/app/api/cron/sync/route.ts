@@ -65,7 +65,8 @@ export async function GET(req: NextRequest) {
         if (e) throw e;
         stats.ok++;
         stats.newItems += typeof n === "number" ? n : 0;
-      } catch {
+      } catch (err) {
+        console.error("sync failed", d.source, err instanceof Error ? err.message : String(err));
         stats.failed++;
         await db.rpc("cron_mark_failed", { p_secret: secret, target: d.user_id, p_source: d.source });
       }

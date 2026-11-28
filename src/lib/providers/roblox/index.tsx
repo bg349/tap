@@ -40,7 +40,9 @@ export const roblox: Provider<RobloxProfile> = {
     const uid = await idFor(username);
     if (!uid) return [];
     const since = Date.now() - WINDOW_DAYS * 86_400_000;
-    const badges = (await fetchRobloxBadges(uid)).filter((b) => b.at >= since);
+    // Live status must not depend on badges: if the badge lookup fails, still report "playing now".
+    let badgeErr: unknown = null;
+    const badges = await fetchRobloxBadges(uid).then((l) => l.filter((b) => b.at >= since)).catch((e) => { badgeErr = e; return []; });
     const events: FeedEvent[] = badges.map((b) => ({
       externalId: `rb-${b.id}`,
       kind: "badge",
@@ -64,8 +66,9 @@ export const roblox: Provider<RobloxProfile> = {
     }
     if (live) {
       const now = new Date().toISOString();
-      events.push({ externalId: `rb-live-${live.game}-${now.slice(0, 13)}`, kind: "playing", title: live.game, detail: "Playing now on Roblox", payload: { url: live.url }, occurredAt: now });
+      events.push({ externalId: `rb-live-${live.game}-${Math.floor(Date.now() / 600_000)}`, kind: "playing", title: live.game, detail: "Playing now on Roblox", payload: { url: live.url }, occurredAt: now });
     }
+    if (badgeErr && !live) throw badgeErr;
     return events;
   },
 
