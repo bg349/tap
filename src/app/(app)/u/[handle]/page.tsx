@@ -16,7 +16,8 @@ import { RANGE_DAYS, buildRecap, type RecapRange } from "@/lib/feed/recap";
 import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
 import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
-import { relationTo } from "@/lib/social/queries";
+import { SafetyMenu } from "@/components/social/SafetyMenu";
+import { isMuted, relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Profile · Tap" };
@@ -45,10 +46,15 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   const { data: p } = await supabase
     .from("profiles").select("id,handle,display_name,bio,avatar_url").eq("handle", handle.toLowerCase()).maybeSingle();
   if (!p) notFound();
+  if (p.id !== user.id) {
+    const { data: blocked } = await supabase.rpc("blocked_either", { p_user: p.id });
+    if (blocked) notFound();
+  }
 
   const since = new Date(currentTime() - RANGE_DAYS[range] * 86_400_000).toISOString();
-  const [relation, posts, recapRows] = await Promise.all([
+  const [relation, muted, posts, recapRows] = await Promise.all([
     relationTo(supabase, user.id, p.id),
+    isMuted(supabase, user.id, p.id),
     loadPosts(supabase, user.id, { userId: p.id, limit: 20 }),
     // RLS already hides paused apps, paused sharing and audience-restricted items from this viewer.
     supabase
@@ -83,7 +89,12 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
         )}
       </section>
       {p.bio && <p className="mt-4">{p.bio}</p>}
-      {relation.state !== "self" && <div className="mt-2"><ReportButton userId={p.id} /></div>}
+      {relation.state !== "self" && (
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          <ReportButton userId={p.id} />
+          <SafetyMenu userId={p.id} name={p.display_name} muted={muted} />
+        </div>
+      )}
 
       {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} />}
 

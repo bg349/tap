@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.10.0",
+    date: "2026-11-28",
+    title: "Block and mute",
+    notes: [
+      "Mute someone from their profile to hide their activity from you. They're never told.",
+      "Block someone to end any friendship and disappear from each other: no profile, search, feed or notifications.",
+      "Manage both lists any time under Account → Blocked & muted.",
+    ],
+  },
+  {
     version: "1.9.0",
     date: "2026-11-28",
     title: "GitHub and Roblox",

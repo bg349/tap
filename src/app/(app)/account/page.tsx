@@ -195,6 +195,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/friends" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Friends</Link>
         <Link href="/profile" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Profile</Link>
+        <Link href="/account/blocked" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Blocked &amp; muted</Link>
       </div>
 
       {chess.status === "verified" && chess.account && (

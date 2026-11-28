@@ -97,5 +97,29 @@ export async function startPrivateSession(minutes: number) {
 export async function endPrivateSession() {
   const { supabase } = await me();
   await supabase.rpc("end_private_session");
+/** Block: removes any friendship and hides you from each other. */
+export async function blockUser(userId: string) {
+  const { supabase } = await me();
+  await supabase.rpc("block_user", { p_user: userId });
+  revalidatePath("/", "layout");
+  redirect("/friends");
+}
+
+export async function unblockUser(userId: string) {
+  const { user, supabase } = await me();
+  await supabase.from("blocks").delete().eq("blocker", user.id).eq("blocked", userId);
+  revalidatePath("/", "layout");
+}
+
+/** Mute: hide their activity from your feed. They are never told. */
+export async function muteUser(userId: string) {
+  const { supabase } = await me();
+  await supabase.rpc("mute_user", { p_user: userId });
+  revalidatePath("/", "layout");
+}
+
+export async function unmuteUser(userId: string) {
+  const { user, supabase } = await me();
+  await supabase.from("mutes").delete().eq("muter", user.id).eq("muted", userId);
   revalidatePath("/", "layout");
 }
