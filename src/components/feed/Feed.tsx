@@ -1,5 +1,6 @@
 import { currentTime } from "@/lib/feed/time";
 import Link from "next/link";
+import { EmptyArt } from "@/components/EmptyArt";
 import { card } from "@/components/ui";
 import { loadPosts } from "@/lib/feed/queries";
 import { syncFeed } from "@/lib/feed/sync";
@@ -49,13 +50,8 @@ export async function Feed({ userId }: { userId: string }) {
       <div className="flex flex-col gap-4">
         <LiveFeed knownIds={[]} />
         <div className={`${card} relative overflow-hidden text-center`}>
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-8 size-24 -translate-x-1/2">
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="absolute inset-0 rounded-full border-2 border-[var(--brand)]" style={{ animation: `tap-ripple 3s ease-out ${i}s infinite` }} />
-            ))}
-          </div>
-          <div className="relative mx-auto mt-8 grid size-24 place-items-center text-3xl" aria-hidden>{none ? "👋" : "🌙"}</div>
-          <p className="mt-3 text-xl font-semibold tracking-tight">{none ? "It's quiet in here" : "Nothing live yet"}</p>
+          <EmptyArt glyph={none ? "👋" : "🌙"} />
+          <p className="mt-3 font-display text-2xl font-extrabold tracking-tight">{none ? "It's quiet in here" : "Nothing live yet"}</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">
             {none
               ? "Tap is better with friends. Invite someone and you'll see what they're up to the moment they do it."

@@ -1,9 +1,24 @@
 import Link from "next/link";
+import { Icon } from "@/components/shell/Icon";
+
+export function PageHead({ icon, title, sub, children }: { icon: string; title: string; sub?: string; children?: React.ReactNode }) {
+  return (
+    <div className="mt-6">
+      <div className="page-head">
+        <span className="tile"><Icon name={icon} className="size-6" /></span>
+        <h1>{title}</h1>
+        {children && <div className="ml-auto">{children}</div>}
+      </div>
+      {sub && <p className="page-sub">{sub}</p>}
+    </div>
+  );
+}
 
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="var(--brand)" />
+      <defs><linearGradient id="tapg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffa03c" /><stop offset="0.6" stopColor="#ff5a36" /><stop offset="1" stopColor="#ff3d7f" /></linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="url(#tapg)" />
       <circle cx="32" cy="32" r="7" fill="#fff" />
       <circle cx="32" cy="32" r="15" fill="none" stroke="#fff" strokeWidth="4" opacity=".8" />
       <circle cx="32" cy="32" r="23" fill="none" stroke="#fff" strokeWidth="3" opacity=".4" />
@@ -13,9 +28,9 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" aria-label="Tap home" className="inline-flex items-center gap-2.5 font-semibold tracking-tight">
+    <Link href="/" aria-label="Tap home" className="inline-flex items-center gap-2.5 font-display font-extrabold tracking-tight">
       <LogoMark />
-      <span className="text-xl lowercase">tap</span>
+      <span className="text-2xl lowercase">tap</span>
     </Link>
   );
 }

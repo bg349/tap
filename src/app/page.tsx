@@ -22,7 +22,8 @@ function Landing() {
   const [primary] = providers;
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-6 sm:py-8">
+      <main className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-6 sm:py-8">
+        <span className="rings static -right-40 top-10 hidden w-[44rem] md:block" aria-hidden><i /><i /><i /></span>
         <header className="flex items-center justify-between">
           <Logo />
           <Suspense fallback={<GuestNav />}>
@@ -35,26 +36,26 @@ function Landing() {
 
         <section className="mt-12 grid items-center gap-12 md:mt-20 md:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold tracking-wide uppercase">
-              Your friends, in one feed
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold shadow-[var(--shadow)]">
+              <span className="live-dot" aria-hidden /> Your friends, live in one feed
             </span>
-            <h1 className="mt-5 text-5xl leading-[0.98] font-semibold tracking-tight sm:text-7xl">
-              See what your friends are <span className="text-[var(--brand)]">up to</span>, all in one place.
+            <h1 className="hero-title mt-5 text-5xl leading-[0.95] sm:text-7xl">
+              See what your friends are up to, all in one place.
             </h1>
             <p className="mt-5 max-w-md text-lg text-[var(--muted)]">
               Tap links the accounts you already have. Games played, songs scrobbled and films watched land in one feed. It updates whenever you open Tap.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/signup" className="h-12 rounded-full bg-[var(--brand)] px-7 text-base leading-[3rem] font-semibold text-[var(--brand-ink)] shadow-[var(--shadow)] transition-transform hover:scale-[1.03]">
+              <Link href="/signup" className="h-14 rounded-full bg-[var(--brand)] px-8 text-base leading-[3.5rem] font-bold text-[var(--brand-ink)] glow-brand">
                 Get started free
               </Link>
-              <Link href="/login" className="h-12 rounded-full border border-[var(--border)] px-6 text-base leading-[2.9rem] font-medium">
+              <Link href="/login" className="h-14 rounded-full border border-[var(--border)] bg-[var(--surface)] px-7 text-base leading-[3.4rem] font-medium">
                 Sign in
               </Link>
             </div>
             <ul className="mt-8 flex flex-wrap gap-2" aria-label="Supported services">
               {providers.map((p) => (
-                <li key={p.id} className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm">
+                <li key={p.id} className="chip-app inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm" style={{ "--c": `color-mix(in srgb, ${p.accent} 55%, transparent)` } as React.CSSProperties}>
                   <ProviderDot color={p.accent} small />
                   {p.name}
                 </li>
@@ -71,18 +72,19 @@ function Landing() {
             ["2", "Add your friends", "Add friends by handle and choose which of your accounts they can see. Each one starts as only you."],
             ["3", "Watch it happen", "Games, songs and films from your friends gather in one calm feed, refreshed whenever you open Tap."],
           ].map(([n, t, d]) => (
-            <div key={n} className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
-              <div className="grid size-9 place-items-center rounded-full bg-[var(--fg)] text-sm font-bold text-[var(--bg)]">{n}</div>
-              <h2 className="mt-4 text-lg font-semibold tracking-tight">{t}</h2>
+            <div key={n} className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow)]">
+              <span aria-hidden className="font-display pointer-events-none absolute -right-2 -top-6 text-[7rem] leading-none font-extrabold text-[var(--brand)] opacity-[0.09]">{n}</span>
+              <div className="font-display grid size-11 place-items-center rounded-2xl text-lg font-extrabold text-white grad-brand glow-brand">{n}</div>
+              <h2 className="font-display mt-4 text-xl font-bold tracking-tight">{t}</h2>
               <p className="mt-1 text-sm text-[var(--muted)]">{d}</p>
             </div>
           ))}
         </section>
 
-        <section className="mt-12 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+        <section className="mt-12 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow)] sm:p-8">
           <form action="/profile" method="get" className="grid items-center gap-5 md:grid-cols-[1fr_1.2fr]">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight">Just want a profile card?</h2>
+              <h2 className="font-display text-2xl font-bold tracking-tight">Just want a profile card?</h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 Paste a {primary.accountLabel} and get a shareable card. No account needed.
               </p>
@@ -119,18 +121,18 @@ function Preview() {
   ];
   return (
     <div className="relative mx-auto w-full max-w-sm" aria-hidden>
-      <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-[color-mix(in_srgb,var(--brand)_16%,transparent)] blur-2xl" />
-      <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--bg)] p-3 shadow-[var(--shadow)] md:rotate-2">
+      <div className="absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(circle_at_30%_20%,color-mix(in_srgb,var(--brand)_35%,transparent),transparent_60%),radial-gradient(circle_at_80%_90%,color-mix(in_srgb,var(--brand-3)_25%,transparent),transparent_60%)] blur-2xl" />
+      <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--bg)]/80 p-3 shadow-[var(--shadow-lift)] backdrop-blur md:rotate-2">
         <div className="mb-3 flex items-center justify-between rounded-2xl bg-[var(--fg)] px-4 py-3 text-[var(--bg)]">
-          <span className="text-sm font-semibold">Sample feed</span>
+          <span className="font-display text-base font-bold">Sample feed</span>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-[var(--brand)]">Example</span>
         </div>
         <div className="flex flex-col gap-3">
           {rows.map((r, i) => (
-            <div key={r.n} className="rise relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3" style={{ animationDelay: `${i * 120}ms` }}>
+            <div key={r.n} className="rise relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3" style={{ animationDelay: `${i * 120}ms`, backgroundImage: `radial-gradient(14rem 6rem at 100% 0%, color-mix(in srgb, ${r.c} 18%, transparent), transparent 70%)` }}>
               <span className="absolute inset-x-0 top-0 h-1" style={{ background: r.live ? "var(--brand)" : r.c, opacity: r.live ? 1 : 0.5 }} />
               <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-full text-sm font-semibold text-white" style={{ background: r.c }}>{r.n[0]}</span>
+                <span className="font-display grid size-9 place-items-center rounded-full text-sm font-bold text-white" style={{ background: `linear-gradient(140deg, ${r.c}, color-mix(in srgb, ${r.c} 55%, #2a1040))` }}>{r.n[0]}</span>
                 <div className="min-w-0 flex-1 text-sm leading-tight"><b>{r.n}</b> <span className="text-[var(--muted)]">{r.icon} · {r.when}</span></div>
                 
               </div>

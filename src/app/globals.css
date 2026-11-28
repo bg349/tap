@@ -1,35 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f3f1ec;
-  --fg: #17161a;
-  --muted: #6d6a73;
+  --bg: #f7f2f6;
+  --fg: #1e1030;
+  --muted: #6f6582;
   --surface: #ffffff;
-  --surface-2: #f6f5f2;
-  --border: #e4e1da;
+  --surface-2: #f4eef4;
+  --border: #e9dfea;
   --brand: #ff5a36;
+  --brand-2: #ff9a3c;
+  --brand-3: #ff3d7f;
   --brand-ink: #ffffff;
   --win: #3f9b5a;
   --loss: #d4473f;
   --draw: #c9c5bc;
   --draw-text: #8d8980;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 40px -12px rgb(30 20 10 / 0.18);
+  --grad-brand: linear-gradient(135deg, #ff9a3c 0%, #ff5a36 55%, #ff3d7f 120%);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(60 20 70 / 0.06), 0 14px 36px -14px rgb(90 30 90 / 0.22);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(60 20 70 / 0.06), 0 26px 50px -18px rgb(255 90 54 / 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f0e12;
-    --fg: #f2f0f5;
-    --muted: #9893a1;
-    --surface: #18171c;
-    --surface-2: #211f26;
-    --border: #2d2a33;
+    --bg: #110a1b;
+    --fg: #f5f0fa;
+    --muted: #a396b3;
+    --surface: #1a1227;
+    --surface-2: #251a35;
+    --border: #33264a;
     --brand: #ff6a48;
     --win: #5cb874;
     --loss: #e5625a;
     --draw: #4a4652;
     --draw-text: #a9a4b2;
-    --shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3), 0 20px 50px -20px rgb(0 0 0 / 0.7);
+    --shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.35), 0 22px 50px -22px rgb(0 0 0 / 0.8);
+    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 28px 54px -20px rgb(255 90 54 / 0.4);
   }
 }
 
@@ -260,3 +265,105 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 .story-spin { animation: story-spin 6s linear infinite; }
 .story-grain { background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px); background-size: 4px 4px; }
 @media (prefers-reduced-motion: reduce) { .story-float, .story-spin { animation: none; } }
+
+/* ===== Design system v2: Tap's live-ripple identity =====
+   Orange-led gradient on aubergine ink, Bricolage Grotesque for display, layered surfaces and glows. */
+.font-display, h1, h2.display { font-family: var(--font-display), var(--font-geist-sans), sans-serif; }
+h1 { font-weight: 800; letter-spacing: -0.035em; }
+body {
+  background-image:
+    radial-gradient(46rem 26rem at 92% -8%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
+    radial-gradient(38rem 24rem at -8% 8%, color-mix(in srgb, var(--brand-3) 9%, transparent), transparent 70%),
+    radial-gradient(44rem 26rem at 50% 118%, color-mix(in srgb, var(--brand-2) 11%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  body { background-image:
+    radial-gradient(46rem 26rem at 92% -8%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%),
+    radial-gradient(38rem 24rem at -8% 8%, color-mix(in srgb, var(--brand-3) 14%, transparent), transparent 70%),
+    radial-gradient(44rem 26rem at 50% 118%, color-mix(in srgb, #6a3cff 14%, transparent), transparent 70%); }
+}
+
+/* Section headers: a small ripple glyph instead of a bare grey label. */
+.eyebrow {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; text-transform: none; color: var(--fg);
+}
+.eyebrow::before {
+  content: ""; flex: none; width: 0.8rem; height: 0.8rem; border-radius: 9999px;
+  background: radial-gradient(circle, var(--brand) 0 28%, transparent 30% 48%, color-mix(in srgb, var(--brand) 55%, transparent) 50% 62%, transparent 64%);
+}
+
+/* Cards: layered surface with a warm top-light, softer lift on hover. */
+.bg-\[var\(--surface\)\] {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, transparent), transparent 42%);
+}
+.bg-\[var\(--surface-2\)\] { background-image: linear-gradient(180deg, color-mix(in srgb, var(--fg) 2%, transparent), transparent); }
+@media (hover: hover) {
+  article.rise:hover { box-shadow: var(--shadow-lift); }
+}
+
+/* Post cards pick up the app's own colour. */
+.post-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(22rem 9rem at 100% 0%, color-mix(in srgb, var(--accent, transparent) 15%, transparent), transparent 70%);
+}
+.post-card > * { position: relative; z-index: 1; }
+.post-card > span[aria-hidden]:first-child { position: absolute; }
+.app-badge {
+  display: inline-grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 0.4rem;
+  font-size: 0.65rem; line-height: 1; color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 4px 10px -3px var(--accent);
+}
+
+/* Avatars: soft ring and depth. */
+.avatar-ring { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 14px -6px rgb(40 10 60 / 0.4); }
+
+/* Layout shell. */
+aside.shell-side {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--brand) 5%, var(--surface)) 130%);
+  backdrop-filter: blur(14px);
+}
+aside a[aria-current="page"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 16%, transparent), color-mix(in srgb, var(--brand) 4%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+nav.tabbar {
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.5) inset, 0 18px 40px -10px rgb(60 15 80 / 0.45);
+}
+nav.tabbar a[aria-current="page"] { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--brand) 60%, transparent)); }
+
+/* Page titles: icon tile + display type. */
+.page-head { display: flex; align-items: center; gap: 0.85rem; }
+.page-head .tile {
+  display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 1rem; flex: none; color: #fff;
+  background: var(--grad-brand); box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--brand) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+.page-head h1 { font-size: 2rem; line-height: 1; margin: 0; }
+.page-sub { margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); max-width: 32rem; }
+
+/* Gradient + glow primitives. */
+.grad-brand { background: var(--grad-brand); }
+.glow-brand { box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--brand) 70%, transparent); }
+.rings { position: absolute; pointer-events: none; aspect-ratio: 1; }
+.rings i { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid color-mix(in srgb, var(--brand) 40%, transparent); animation: tap-ripple 5s ease-out infinite; }
+.rings i:nth-child(2) { animation-delay: 1.6s; } .rings i:nth-child(3) { animation-delay: 3.2s; }
+.rings.static i { animation: none; opacity: 0.5; }
+.rings.static i:nth-child(2) { inset: -22%; opacity: 0.32; } .rings.static i:nth-child(3) { inset: -48%; opacity: 0.16; }
+@keyframes tap-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-7px) rotate(var(--r, 0deg)); } }
+.float { animation: tap-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float, .rings i { animation: none; } }
+
+/* Empty states */
+.empty-art { position: relative; margin: 0.5rem auto 0; width: 8.5rem; height: 8.5rem; display: grid; place-items: center; }
+.empty-art .core {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 1.4rem;
+  background: var(--grad-brand); color: #fff; font-size: 1.8rem; box-shadow: 0 16px 30px -10px color-mix(in srgb, var(--brand) 75%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+.empty-art .dot { position: absolute; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow); font-size: 0.85rem; border: 1px solid var(--border); }
+
+/* Landing */
+.hero-title { font-family: var(--font-display), var(--font-geist-sans), sans-serif; font-weight: 800; letter-spacing: -0.045em; }
+.chip-app { box-shadow: 0 0 0 1px var(--border), 0 6px 16px -8px var(--c); }

@@ -7,6 +7,17 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.6.0",
+    date: "2026-11-28",
+    title: "A richer look",
+    notes: [
+      "A whole new look: a bolder display font, deeper plum tones and glowing orange gradients.",
+      "Every post now carries its app's colour and badge, and avatars get their own colourful tile.",
+      "Friendlier empty pages with a little ripple illustration, plus titles with icons on Friends, Leaderboard and Notifications.",
+      "The bottom bar on phones now floats.",
+    ],
+  },
+  {
     version: "1.5.2",
     date: "2026-11-28",
     title: "Day reel, bolder",

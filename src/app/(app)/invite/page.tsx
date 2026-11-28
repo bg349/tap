@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/home/Avatar";
-import { Logo } from "@/components/Logo";
+import { PageHead, Logo } from "@/components/Logo";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
 import { ShareActions } from "@/components/social/ShareActions";
 import { card } from "@/components/ui";
@@ -20,7 +20,7 @@ export default function InvitePage() {
         <Logo />
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Invite friends</h1>
+      <PageHead icon="friends" title="Invite friends" />
       <Suspense fallback={<div className={`${card} mt-6 h-80 animate-pulse`} />}>
         <Invite />
       </Suspense>

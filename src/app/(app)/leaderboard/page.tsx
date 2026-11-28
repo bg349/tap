@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Logo } from "@/components/Logo";
+import { PageHead, Logo } from "@/components/Logo";
 import { Board } from "@/components/leaderboard/Board";
 import { card } from "@/components/ui";
 import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
@@ -17,8 +17,7 @@ export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
         <Logo />
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Leaderboard</h1>
-      <p className="mt-1 text-sm text-[var(--muted)]">You and your friends, ranked. Only what each person shares with you counts.</p>
+      <PageHead icon="leaderboard" title="Leaderboard" sub="You and your friends, ranked. Only what each person shares with you counts." />
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />
       </Suspense>

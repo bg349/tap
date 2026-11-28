@@ -14,7 +14,7 @@ export function AppShell({ children, wide }: { children: React.ReactNode; wide?:
     <UnreadProvider>
     <TzCookie />
     <div className="flex min-h-screen flex-1">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-[var(--border)] px-4 py-6 md:flex">
+      <aside className="shell-side sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-[var(--border)] px-4 py-6 md:flex">
         <div className="px-3">
           <Logo />
         </div>

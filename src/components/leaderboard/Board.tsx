@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyArt } from "@/components/EmptyArt";
 import { Avatar } from "@/components/feed/Avatar";
 import { card } from "@/components/ui";
 import type { LbRow } from "@/lib/social/leaderboard";
@@ -12,8 +13,8 @@ export function Board({ rows, unit, emoji, friendCount }: { rows: LbRow[]; unit:
   if (!scored.length) {
     return (
       <div className={`${card} rise mt-6 text-center`}>
-        <div className="text-4xl" aria-hidden>{emoji}</div>
-        <p className="mt-2 font-semibold">Nobody on the board yet</p>
+        <EmptyArt glyph={emoji} dots={["🥇", "🔥", "⭐"]} />
+        <p className="mt-2 font-display text-lg font-bold">Nobody on the board yet</p>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {friendCount ? "Nothing shared in this window. Try a longer range." : "Add friends to start the competition."}
         </p>

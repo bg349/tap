@@ -2,6 +2,16 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 
+const TONES = [
+  ["#ff9a3c", "#ff4a2b"], ["#ff5a8a", "#c42bd0"], ["#7c5cff", "#3b82ff"],
+  ["#14b8a6", "#2563eb"], ["#f59e0b", "#ef4444"], ["#ec4899", "#f97316"],
+];
+function tone(name: string) {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return TONES[h % TONES.length];
+}
+
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
@@ -45,8 +55,8 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`inline-grid aspect-square shrink-0 place-items-center rounded-full bg-gradient-to-br from-[var(--brand)] to-[#ff8a3d] leading-none font-semibold text-white select-none ${className}`}
-      style={{ ...box, fontSize: Math.max(10, Math.round(size * 0.38)) }}
+      className={`font-display inline-grid aspect-square shrink-0 place-items-center rounded-full leading-none font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] select-none ${className}`}
+      style={{ ...box, fontSize: Math.max(10, Math.round(size * 0.4)), background: `linear-gradient(140deg, ${tone(name)[0]}, ${tone(name)[1]})` }}
     >
       {initials(name)}
     </span>

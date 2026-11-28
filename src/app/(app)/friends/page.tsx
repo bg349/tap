@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/feed/Avatar";
 import { FriendButton } from "@/components/feed/FriendButton";
-import { Logo } from "@/components/Logo";
+import { PageHead, Logo } from "@/components/Logo";
+import { EmptyArt } from "@/components/EmptyArt";
 import { card, input } from "@/components/ui";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
 import { acceptFriendRequest, removeFriendship } from "@/lib/social/actions";
@@ -20,7 +21,7 @@ export default function FriendsPage(props: PageProps<"/friends">) {
         <Logo />
         <Link href="/account" className="text-sm font-medium underline-offset-4 hover:underline">Your account</Link>
       </header>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Friends</h1>
+      <PageHead icon="friends" title="Friends" sub="Find people by username. Once they accept, you see what each other share." />
       <Suspense fallback={<div className={`${card} mt-6 h-40 animate-pulse`} />}>
         <Friends searchParams={props.searchParams} />
       </Suspense>
@@ -125,8 +126,8 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
         <h2 className={sectionTitle}>Your friends · {friends.length}</h2>
         {friends.length === 0 ? (
           <div className={`${card} mt-3 text-center`}>
-            <div className="text-3xl" aria-hidden>👋</div>
-            <p className="mt-2 font-semibold">No friends yet</p>
+            <EmptyArt glyph="👋" />
+            <p className="mt-2 font-display text-lg font-bold">No friends yet</p>
             <p className="mt-1 text-sm text-[var(--muted)]">Search for a friend&apos;s username above to send a request. Once they accept, you&apos;ll see each other&apos;s activity.</p>
           </div>
         ) : (

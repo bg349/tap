@@ -50,7 +50,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="tabbar fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom))] z-30 rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto flex max-w-xl items-stretch justify-around">
         {navItems.map((item) => {

@@ -20,13 +20,13 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
   return (
     <article
       data-live={live || undefined}
-      className="rise relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] sm:p-5"
-      style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
+      className="post-card rise relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] sm:p-5"
+      style={{ animationDelay: `${Math.min(index, 8) * 70}ms`, "--accent": accent } as React.CSSProperties}
     >
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: live ? "var(--brand)" : accent, opacity: live ? 1 : 0.55 }} />
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: live ? "var(--grad-brand)" : `linear-gradient(90deg, ${accent}, color-mix(in srgb, ${accent} 20%, transparent))` }} />
       <header className="flex items-center gap-3">
         <Link href={`/u/${newest.author.handle}`} aria-label={newest.author.displayName}>
-          <Avatar name={newest.author.displayName} src={newest.author.avatarUrl} />
+          <Avatar name={newest.author.displayName} src={newest.author.avatarUrl} size={44} className="avatar-ring" />
         </Link>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[15px]">
@@ -34,7 +34,7 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
             <span className="text-[var(--muted)]">{headline}</span>
           </p>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-            <span className="grid size-4 place-items-center rounded-full text-[9px] leading-none text-white" style={{ background: accent }} aria-hidden>
+             <span className="app-badge" aria-hidden>
               {iconFor(newest.source)}
             </span>
             {provider?.name ?? newest.source} · {timeAgo(newest.occurredAt, now)}
