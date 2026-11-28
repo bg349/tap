@@ -1,3 +1,4 @@
+import { PlayButton } from "@/components/player/PlayButton";
 import type { FeedItem } from "../types";
 
 /** One Last.fm row in the feed: a track playing now or one just scrobbled. */
@@ -16,6 +17,7 @@ export function LastfmEvent({ item }: { item: FeedItem }) {
         <div className="truncate font-semibold">{item.title}</div>
         <div className="truncate text-sm text-[var(--muted)]">{[item.detail, p.album].filter(Boolean).join(" · ")}</div>
       </div>
+      <PlayButton track={{ title: item.title ?? "", artist: item.detail ?? "", art: p.imageUrl, link: p.url }} size={36} />
       {live && (
         <span aria-label="Playing now" className="flex h-5 items-end gap-0.5">
           {[0, 1, 2].map((i) => (
@@ -25,11 +27,5 @@ export function LastfmEvent({ item }: { item: FeedItem }) {
       )}
     </div>
   );
-  return p.url ? (
-    <a href={p.url} target="_blank" rel="noreferrer" className="block transition-opacity hover:opacity-90">
-      {body}
-    </a>
-  ) : (
-    body
-  );
+  return body;
 }

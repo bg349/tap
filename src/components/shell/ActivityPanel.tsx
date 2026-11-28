@@ -3,6 +3,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PlayButton } from "@/components/player/PlayButton";
 import { Avatar } from "@/components/feed/Avatar";
 import { LIVE_MS, iconFor } from "@/components/feed/activity";
 import { timeAgo } from "@/lib/feed/time";
@@ -25,6 +26,7 @@ interface Line {
   source: string;
   text: string;
   at: string;
+  track?: { artist: string; title: string };
 }
 interface Entry {
   friend: Friend;
@@ -172,7 +174,7 @@ export function ActivityPanel() {
       for (const r of pool) {
         if (seen.has(r.source)) continue;
         seen.add(r.source);
-        lines.push({ source: r.source, text: describe(r), at: r.occurred_at });
+        lines.push({ source: r.source, text: describe(r), at: r.occurred_at, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
       }
       return { friend, lines, live: recent.length > 0 };
     };
@@ -266,12 +268,13 @@ function Section({ title, count, open }: { title: string; count: number; open: b
 function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; self?: boolean }) {
   const first = e.lines[0];
   const extra = e.lines.length - 1;
+  const tr = open ? e.lines.find((l) => l.track)?.track : undefined;
   return (
-    <li>
+    <li className="relative">
       <Link
         href={`/u/${e.friend.handle}`}
         title={open ? undefined : `${e.friend.displayName}${first ? ` · ${first.text}` : ""}`}
-        className={`flex items-center gap-3 px-[14px] py-2 transition-colors hover:bg-[var(--surface-2)] ${e.live || self ? "" : "opacity-60"}`}
+        className={`flex items-center gap-3 px-[14px] py-2 transition-colors hover:bg-[var(--surface-2)] ${tr ? "pr-12" : ""} ${e.live || self ? "" : "opacity-60"}`}
       >
         <span className="relative shrink-0">
           <Avatar name={e.friend.displayName} src={e.friend.avatarUrl} size={36} />
@@ -311,6 +314,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
           </span>
         )}
       </Link>
+      {tr && <PlayButton track={tr} size={28} className="absolute top-1/2 right-3 -translate-y-1/2" />}
     </li>
   );
 }

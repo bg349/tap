@@ -1,3 +1,4 @@
+import { PlayerProvider } from "@/components/player/PlayerProvider";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
@@ -45,10 +46,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}
+      <body className="flex min-h-full flex-col font-sans"><PlayerProvider>{children}
         <SiteFooter />
         <RegisterSW />
-        <WhatsNew />
+        <WhatsNew /></PlayerProvider>
       </body>
     </html>
   );

@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.13.0",
+    date: "2026-11-28",
+    title: "Play songs right in Tap",
+    notes: [
+      "Tap the play button on any song to hear a 30-second preview without leaving the site.",
+      "A small player stays at the bottom while you browse, with pause and a seek bar.",
+      "Full songs need a streaming account and licensing, so there is an Open link when you want the whole track.",
+    ],
+  },
+  {
     version: "1.12.0",
     date: "2026-11-28",
     title: "React with any emoji",
