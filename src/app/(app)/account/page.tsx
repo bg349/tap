@@ -10,6 +10,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
 import { signOut } from "@/app/auth/actions";
 import { SteamCard } from "./SteamCard";
+import { twitchEnabled } from "@/lib/providers/twitch/api";
 import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
 import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
@@ -106,7 +107,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <p className="mt-4 text-[var(--muted)]">
         Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile" className="underline underline-offset-4">Profile</Link>.
       </p>
-      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", "reddit", ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
+      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", "reddit", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
           To keep accounts safe, links now need a quick ownership check. Your existing links are saved, but stay hidden from friends until you verify them below.
         </p>
@@ -150,6 +151,15 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#ff4500] text-sm font-bold text-white">r/</span>}
         blurb="Shows your Reddit posts and comments, and your karma."
       />
+      {twitchEnabled() && (
+        <VerifyCard
+          masterPaused={masterPaused}
+          source="twitch"
+          view={view("twitch")}
+          icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#9146ff] text-sm font-bold text-white">▶</span>}
+          blurb="Shows when you go live, your stream titles, past broadcasts and clips."
+        />
+      )}
       {xboxEnabled() && (
         <VerifyCard
           masterPaused={masterPaused}

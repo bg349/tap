@@ -94,6 +94,11 @@ export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceSta
       }
       s.topA = top(subs);
       s.facts.push({ label: "Posts", value: String(posts) }, { label: "Comments", value: String(comments) });
+    } else if (source === "twitch") {
+      const streams = list.filter((i) => i.kind === "broadcast");
+      const secs = streams.reduce((a, i) => a + (typeof i.payload.seconds === "number" ? i.payload.seconds : 0), 0);
+      s.facts.push({ label: "Streams", value: String(streams.length) }, { label: "Clips", value: String(list.filter((i) => i.kind === "clip").length) });
+      if (secs) s.facts.push({ label: "Hours streamed", value: String(Math.round(secs / 360) / 10) });
     } else if (source === "duolingo") {
       const st = list.map((i) => i.payload.streak).filter((x): x is number => typeof x === "number");
       if (st.length) s.facts.push({ label: "Streak", value: `${Math.max(...st)} days` });

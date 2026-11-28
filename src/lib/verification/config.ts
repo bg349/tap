@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch";
 
 export interface CodeService {
   name: string;
@@ -83,6 +83,18 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open reddit.com/settings/profile and sign in.",
       "Paste the code into the “About description” box. Click Save.",
+      "Come back here and press “Check now”.",
+    ],
+  },
+  twitch: {
+    name: "Twitch",
+    accountLabel: "Your Twitch username",
+    placeholder: "e.g. shroud",
+    field: "About (bio)",
+    editUrl: "https://dashboard.twitch.tv/settings/channel",
+    steps: [
+      "Open dashboard.twitch.tv/settings/channel and sign in (or Twitch → profile picture → Creator Dashboard → Settings → Channel).",
+      "Paste the code into the “About” / bio box under your profile. Click Save Changes.",
       "Come back here and press “Check now”.",
     ],
   },

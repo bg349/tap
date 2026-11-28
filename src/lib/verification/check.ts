@@ -3,6 +3,7 @@ import type { CodeSource } from "./config";
 import { conversationText, lookupGamertag } from "@/lib/providers/xbox/api";
 import { fetchLichessProfile } from "@/lib/providers/lichess/api";
 import { fetchRedditProfile } from "@/lib/providers/reddit/api";
+import { fetchTwitchProfile } from "@/lib/providers/twitch/api";
 import { fetchDuolingoProfile } from "@/lib/providers/duolingo/api";
 
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
@@ -49,6 +50,11 @@ export async function findCode(source: CodeSource, account: string, code: string
       const p = await fetchRedditProfile(account);
       if (!p) return "no_such_account";
       return hasCode(p.about, code) ? "found" : "missing";
+    }
+    if (source === "twitch") {
+      const p = await fetchTwitchProfile(account);
+      if (!p) return "no_such_account";
+      return hasCode(p.bio, code) ? "found" : "missing";
     }
     if (source === "duolingo") {
       const p = await fetchDuolingoProfile(account);

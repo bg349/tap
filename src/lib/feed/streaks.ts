@@ -24,6 +24,7 @@ export const STREAK_GROUPS: { key: string; label: string; sources: string[] }[] 
   { key: "film", label: "Films", sources: ["letterboxd"] },
   { key: "duolingo", label: "Duolingo", sources: ["duolingo"] },
   { key: "reddit", label: "Reddit", sources: ["reddit"] },
+  { key: "twitch", label: "Twitch", sources: ["twitch"] },
   { key: "games", label: "Gaming", sources: ["steam", "xbox"] },
 ];
 

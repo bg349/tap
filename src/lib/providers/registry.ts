@@ -5,12 +5,13 @@ import { letterboxd } from "./letterboxd";
 import { xbox } from "./xbox";
 import { lichess } from "./lichess";
 import { reddit } from "./reddit";
+import { twitch } from "./twitch";
 import { duolingo } from "./duolingo";
 import type { Provider, UpcomingProvider } from "./types";
 
 /** Live integrations, in the order they appear on a profile. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit];
+export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch];
 
 /** Shown on the link screen as "coming soon". */
 export const upcoming: UpcomingProvider[] = [

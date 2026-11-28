@@ -70,6 +70,13 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       if (ms.length) detail += ` · ${ms[0].title}`;
       return { headline: `played ${plural(games.length || n, "game")}`, detail };
     }
+    case "twitch": {
+      const live = posts.some((p) => p.kind === "live");
+      const vods = posts.filter((p) => p.kind === "broadcast").length;
+      const clips = posts.filter((p) => p.kind === "clip").length;
+      const parts = [live ? "live now" : "", vods ? plural(vods, "stream") : "", clips ? plural(clips, "clip") : ""].filter(Boolean);
+      return { headline: live ? "is live on Twitch" : "was on Twitch", detail: parts.join(", ") };
+    }
     case "reddit": {
       const np = posts.filter((p) => p.kind === "post").length;
       const nc = n - np;
