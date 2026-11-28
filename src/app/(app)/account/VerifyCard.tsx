@@ -73,7 +73,7 @@ function Unlink({ source }: { source: string }) {
 }
 
 /** One card per service. Walks through: Not linked → Pending verification → Verified / Failed. */
-export function VerifyCard({ source, view, icon, blurb, masterPaused = false, tap }: { tap?: string | null; source: CodeSource; view: LinkView; icon: ReactNode; blurb?: string; masterPaused?: boolean }) {
+export function VerifyCard({ source, view, icon, blurb, masterPaused = false, signIn }: { signIn?: { href: string; result?: string }; source: CodeSource; view: LinkView; icon: ReactNode; blurb?: string; masterPaused?: boolean }) {
   const svc = CODE_SERVICES[source];
   const [startState, startAction, starting] = useActionState(startVerification, undefined);
   const [checkState, checkAction, checking] = useActionState(checkVerification, undefined);
@@ -93,6 +93,18 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, ta
           Linked to <span className="font-medium">{view.account}</span>. Ownership confirmed.
         </p>
       ) : (
+        signIn ? (
+          <div className="mt-5">
+            <p className="text-sm text-[var(--muted)]">Press the button, sign in on Microsoft&apos;s own page, and approve. Tap only learns your gamertag and never sees your password.</p>
+            <a href={signIn.href} className={`${button} mt-4 inline-flex items-center`}>{view.account ? "Verify with Microsoft" : "Sign in with Microsoft"}</a>
+            {signIn.result === "ok" && <p className="mt-3 text-sm text-[var(--win)]">Xbox verified.</p>}
+            {signIn.result && signIn.result !== "ok" && (
+              <p role="alert" className="mt-3 text-sm text-[var(--loss)]">
+                {signIn.result === "taken" ? "Another Tap account has already verified that gamertag." : signIn.result === "state" ? "That sign-in expired. Please try again." : "Microsoft couldn't confirm the sign-in. Please try again."}
+              </p>
+            )}
+          </div>
+        ) : (
         <>
           <form action={startAction} className="mt-5">
             <input type="hidden" name="source" value={source} />
@@ -120,7 +132,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, ta
               <div className="text-sm font-medium">Prove it&apos;s you: put this code in your {svc.name} {svc.field}</div>
               <CopyCode code={view.code} />
               <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-[var(--muted)]">
-                {svc.steps.map((s) => <li key={s}>{s.replaceAll("{TAP}", tap ? `“${tap}”` : "Tap's Xbox account")}</li>)}
+                {svc.steps.map((s) => <li key={s}>{s}</li>)}
               </ol>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a href={svc.editUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-xl border border-[var(--border)] px-4 text-sm font-medium">
@@ -141,6 +153,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, ta
             <p role="alert" className="mt-3 text-sm text-[var(--loss)]">That code expired. Press “Get a new code” to try again.</p>
           )}
         </>
+        )
       )}
 
       {verified && (

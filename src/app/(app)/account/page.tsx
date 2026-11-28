@@ -10,14 +10,14 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
 import { signOut } from "@/app/auth/actions";
 import { SteamCard } from "./SteamCard";
-import { ownerGamertag } from "@/lib/providers/xbox/api";
+import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
 import { DataPrivacy } from "./DataPrivacy";
 import { MasterPause } from "./PauseControls";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
-export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string }> }) {
+export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -57,10 +57,10 @@ function toView(row: Row | undefined): LinkView {
   };
 }
 
-async function Account({ searchParams }: { searchParams: Promise<{ steam?: string }> }) {
+async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { steam: steamResult } = await searchParams;
+  const { steam: steamResult, xbox: xboxResult } = await searchParams;
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -136,7 +136,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         <VerifyCard
           masterPaused={masterPaused}
           source="xbox"
-          tap={await ownerGamertag()}
+          signIn={msConfigured() ? { href: "/api/xbox/start", result: xboxResult } : undefined}
           view={view("xbox")}
           icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#107c10] text-sm font-bold text-white">X</span>}
           blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."
