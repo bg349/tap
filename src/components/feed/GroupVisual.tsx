@@ -7,10 +7,14 @@ const artOf = (p: FeedPost): string | null => {
   return typeof v === "string" && v.startsWith("http") ? v : null;
 };
 const POSTER = new Set(["letterboxd"]);
-const MAX_COVERS = 6;
+const MAX_COVERS = 16;
+const MUSIC = new Set(["lastfm", "spotify"]);
+const NOUN: Record<string, string> = { letterboxd: "films", roblox: "games", steam: "games", xbox: "games", reddit: "posts", github: "actions", strava: "activities" };
+export const artistOf = (p: FeedPost) => String((p.payload as Record<string, unknown> | null)?.artist ?? p.detail ?? "").split(" · ")[0].trim();
+const AVG_TRACK_MIN = 3.5;
 
 /** Art tile with a tinted fallback so a missing/slow image never shifts the layout. */
-function Tile({ src, label, w, h, accent, className = "" }: { src: string | null; label: string; w: number; h: number; accent: string; className?: string }) {
+export function Tile({ src, label, w, h, accent, className = "" }: { src: string | null; label: string; w: number; h: number; accent: string; className?: string }) {
   return (
     <span
       className={`relative inline-block shrink-0 overflow-hidden rounded-lg bg-[var(--surface-3,var(--surface))] ${className}`}
@@ -24,7 +28,7 @@ function Tile({ src, label, w, h, accent, className = "" }: { src: string | null
 }
 
 /** Rich body for a collapsed group: art strip + "+N", mini rows, or result pips. Falls back to the text summary. */
-export function GroupVisual({ posts, detail, accent }: { posts: FeedPost[]; detail: string; accent: string }) {
+export function GroupVisual({ posts, detail, accent, live = false }: { posts: FeedPost[]; detail: string; accent: string; live?: boolean }) {
   const source = posts[0].source;
   const isChess = source === "chesscom" || source === "lichess";
 
@@ -46,51 +50,76 @@ export function GroupVisual({ posts, detail, accent }: { posts: FeedPost[]; deta
     }
   }
 
-  // Unique art, newest first.
-  const seen = new Set<string>();
-  const arts = posts.filter((p) => {
+  // Unique art (newest first), excluding the hero, for the scroll strip.
+  const hero = artOf(posts[0]);
+  const seen = new Set<string>(hero ? [hero] : []);
+  const rest = posts.slice(1).filter((p) => {
     const a = artOf(p);
     if (!a || seen.has(a)) return false;
     seen.add(a);
     return true;
   });
-  if (!arts.length) return <p className="mt-3 line-clamp-2 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--muted)]">{detail}</p>;
+  if (!hero && !rest.length) return <p className="mt-3 line-clamp-2 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--muted)]">{detail}</p>;
 
+  const music = MUSIC.has(source);
   const poster = POSTER.has(source);
-  const [w, h] = poster ? [46, 68] : [60, 60];
-  const shown = arts.slice(0, MAX_COVERS);
-  const more = Math.max(0, posts.length - shown.length);
-  const rows = posts.slice(0, 2);
-  const hero = artOf(posts[0]);
+  const top = posts[0];
+  const [hw, hh] = poster ? [72, 108] : [96, 96];
+  const chips: string[] = [];
+  if (music) {
+    const counts = new Map<string, number>();
+    for (const p of posts) {
+      const a = artistOf(p);
+      if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
+    }
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    if (ranked.length) chips.push(`${ranked.length} ${ranked.length === 1 ? "artist" : "artists"}`);
+    if (ranked[0] && ranked[0][1] > 1) chips.push(`Top: ${tidy(ranked[0][0], 22)} ×${ranked[0][1]}`);
+    const mins = Math.round(posts.length * AVG_TRACK_MIN);
+    chips.push(`~${mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`}`);
+  } else {
+    chips.push(`${posts.length} ${NOUN[source] ?? "items"}`);
+  }
+  const sub = music ? artistOf(top) : String(top.detail ?? "").split(" · ")[0];
 
   return (
-    <div className="relative mt-3 overflow-hidden rounded-2xl bg-[var(--surface-2)]">
+    <div className="relative isolate mt-3 overflow-hidden rounded-2xl bg-[var(--surface-2)]">
       {hero && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={hero} alt="" aria-hidden loading="lazy" decoding="async" referrerPolicy="no-referrer" className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-25 blur-2xl" />
+        <img src={hero} alt="" aria-hidden loading="lazy" decoding="async" referrerPolicy="no-referrer" className="pointer-events-none absolute inset-0 -z-10 size-full scale-150 object-cover opacity-70 blur-3xl saturate-150" />
       )}
-      <div className="relative p-3">
-        <div className="flex items-center" style={{ minHeight: h }}>
-          <div className="flex items-center">
-            {shown.map((p, i) => (
-              <Tile key={p.id} src={artOf(p)} label={p.title} w={w} h={h} accent={accent} className={`ring-2 ring-[var(--surface-2)] shadow-lg ${i ? "-ml-4" : ""}`} />
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/25 via-black/35 to-black/60" />
+      <div className="px-4 pb-3.5 pt-4">
+        <div className="flex items-center gap-4">
+          <Tile src={hero} label={top.title} w={hw} h={hh} accent={accent} className="!rounded-xl shadow-2xl ring-1 ring-white/15" />
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70">
+              {live && (
+                <span aria-hidden className="eq"><i /><i /><i /><i /></span>
+              )}
+              {live ? (music ? "Playing now" : "Live now") : "Latest"}
+            </p>
+            <p className="mt-1 line-clamp-2 text-lg font-bold leading-snug text-white">{tidy(top.title ?? "", 60)}</p>
+            {sub && <p className="mt-0.5 truncate text-sm text-white/70">{sub}</p>}
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {chips.map((c) => (
+            <span key={c} className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">{c}</span>
+          ))}
+        </div>
+        {rest.length > 0 && (
+          <div
+            className="no-scrollbar -mx-4 mt-3 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 pb-0.5"
+            style={{ maskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)" }}
+          >
+            {rest.slice(0, MAX_COVERS).map((p) => (
+              <span key={p.id} title={`${p.title}${artistOf(p) ? ` · ${artistOf(p)}` : ""}`} className="block snap-start">
+                <Tile src={artOf(p)} label={p.title} w={poster ? 44 : 56} h={poster ? 66 : 56} accent={accent} className="!rounded-lg shadow-md ring-1 ring-white/10" />
+              </span>
             ))}
           </div>
-          {more > 0 && (
-            <span className="ml-2 rounded-full bg-black/35 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">+{more} more</span>
-          )}
-        </div>
-        <ul className="mt-3 space-y-1.5">
-          {rows.map((p) => (
-            <li key={p.id} className="flex items-center gap-2.5">
-              <Tile src={artOf(p)} label={p.title} w={32} h={poster ? 44 : 32} accent={accent} className="!rounded-md" />
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-sm font-medium">{tidy(p.title ?? "", 40)}</p>
-                {p.detail && <p className="truncate text-xs text-[var(--muted)]">{String(p.detail).split(" · ")[0]}</p>}
-              </div>
-            </li>
-          ))}
-        </ul>
+        )}
       </div>
     </div>
   );

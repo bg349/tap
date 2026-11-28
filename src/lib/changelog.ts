@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.25.0",
+    date: "2026-11-29",
+    title: "A better music card",
+    notes: [
+      "Listening cards now lead with the track playing right now: big cover art, a glowing backdrop pulled from the art, and a live equalizer.",
+      "See your artists, your most-played artist and roughly how long you listened at a glance, with a smooth strip of covers to scroll.",
+      "\"Show all\" opens a clean track list with cover art. Film and game cards got the same look.",
+    ],
+  },
+  {
     version: "1.24.0",
     date: "2026-11-29",
     title: "Roblox game icons",

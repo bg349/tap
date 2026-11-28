@@ -7,7 +7,7 @@ import { StreakChip } from "@/components/streaks/Flame";
 import { Avatar } from "./Avatar";
 import { LIVE_MS } from "./activity";
 import { GroupToggle } from "./GroupToggle";
-import { GroupVisual } from "./GroupVisual";
+import { GroupVisual, Tile, artistOf } from "./GroupVisual";
 import { LivePill } from "./LivePill";
 import { DeleteItemButton } from "./DeleteItemButton";
 import { ReactionBar } from "./ReactionBar";
@@ -20,6 +20,11 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
   const accent = provider?.accent ?? "var(--draw)";
   const live = now - new Date(newest.occurredAt).getTime() < LIVE_MS;
   const { headline, detail } = summarize(posts);
+  const music = newest.source === "lastfm" || newest.source === "spotify";
+  const artOfPost = (p: FeedPost): string | null => {
+    const v = (p.payload as Record<string, unknown> | null)?.imageUrl;
+    return typeof v === "string" && v.startsWith("http") ? v : null;
+  };
   return (
     <article
       data-live={live || undefined}
@@ -43,12 +48,22 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
         </div>
         {live && <LivePill />}
       </header>
-      <GroupVisual posts={posts} detail={detail} accent={accent} />
+      <GroupVisual posts={posts} detail={detail} accent={accent} live={live} />
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
-      <GroupToggle count={posts.length}>
-        {posts.map((p) => (
+      <GroupToggle count={posts.length} noun={music ? "tracks" : undefined} flat={music}>
+        {posts.map((p) => music ? (
+          <div key={p.id} className="flex items-center gap-3 rounded-xl px-1 py-1">
+            <Tile src={artOfPost(p)} label={p.title} w={44} h={44} accent={accent} />
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-sm font-semibold">{p.title}</p>
+              <p className="truncate text-xs text-[var(--muted)]">{artistOf(p)}</p>
+            </div>
+            <span className="shrink-0 text-[11px] tabular-nums text-[var(--muted)]">{timeAgo(p.occurredAt, now)}</span>
+            {isMe && <DeleteItemButton itemId={p.id} />}
+          </div>
+        ) : (
           <div key={p.id} className="rounded-xl border border-[var(--border)] px-3 py-2">
             <div className="mb-1 flex items-center justify-between text-[11px] text-[var(--muted)]">
               <p>{timeAgo(p.occurredAt, now)}</p>
