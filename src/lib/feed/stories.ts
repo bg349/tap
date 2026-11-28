@@ -82,10 +82,22 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
         return [{ title: i.title, artist: i.detail ?? "", art: p.imageUrl, link: p.url }];
       })
       .slice(0, 3);
-    const top = r.topTracks[0];
-    const topArt = top ? todays.map((i) => i.payload as Record<string, string | null>).find((p) => p.imageUrl && String(p.track ?? "").toLowerCase() === top.name.toLowerCase())?.imageUrl : null;
+    // Anthem = the most-played track today; ties go to the most recently played (never alphabetical).
+    const plays = new Map<string, { title: string; artist: string; n: number; last: string; art: string | null }>();
+    for (const i of todays) {
+      if (i.source !== "lastfm" || i.kind !== "track") continue;
+      const p = i.payload as Record<string, string | null>;
+      const artist = String(p.artist ?? i.detail ?? "").trim();
+      const title = String(p.track ?? i.title ?? "").trim();
+      if (!artist || !title) continue;
+      const k = `${artist}|${title}`.toLowerCase();
+      const cur = plays.get(k);
+      if (cur) { cur.n++; if (i.occurredAt > cur.last) cur.last = i.occurredAt; cur.art ??= p.imageUrl ?? null; }
+      else plays.set(k, { title, artist, n: 1, last: i.occurredAt, art: p.imageUrl ?? null });
+    }
+    const top = [...plays.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last))[0];
     slides.push({
-      anthem: top?.sub ? { title: top.name, artist: top.sub, art: topArt } : undefined,
+      anthem: top ? { title: top.title, artist: top.artist, art: top.art } : undefined,
       tracks, itemId: idOf((i) => i.source === "lastfm"),
       id: "music", emoji: "🎧", label: "Listening", big: plural(r.songs, "song"),
       sub: r.topArtists[0] ? `Most played: ${r.topArtists[0].name}` : undefined,

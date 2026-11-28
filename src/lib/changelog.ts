@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.18.1",
+    date: "2026-11-28",
+    title: "Right song on stories",
+    notes: [
+      "The background song on a story is now your actual most-played song of the day (ties go to the latest), not just the first alphabetically.",
+      "Song previews must now match the exact title and artist. No more covers, remixes or karaoke versions: if there's no exact match, the story stays quiet.",
+    ],
+  },
+  {
     version: "1.18.0",
     date: "2026-11-28",
     title: "Roblox play time",
