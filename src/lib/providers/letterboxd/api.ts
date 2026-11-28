@@ -52,6 +52,8 @@ export function parseFeed(xml: string): Film[] {
     const pub = tag(item, "pubDate");
     const when = new Date(pub ?? (watched ? `${watched}T12:00:00Z` : NaN));
     if (Number.isNaN(when.getTime())) continue;
+    // The one-time ownership code (TAP-XXXX-XXXX) is posted as a review; it is proof, not a real watch.
+    if (/TAP-?[A-Z2-9]{4}-?[A-Z2-9]{4}/i.test(text)) continue;
     films.push({
       id: guid,
       title,
