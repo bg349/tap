@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox";
 
 export interface CodeService {
   name: string;
@@ -96,6 +96,30 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
       "Open dashboard.twitch.tv/settings/channel and sign in (or Twitch → profile picture → Creator Dashboard → Settings → Channel).",
       "Paste the code into the “About” / bio box under your profile. Click Save Changes.",
       "Come back here and press “Check now”.",
+    ],
+  },
+  github: {
+    name: "GitHub",
+    accountLabel: "Your GitHub username",
+    placeholder: "e.g. torvalds",
+    field: "Bio",
+    editUrl: "https://github.com/settings/profile",
+    steps: [
+      "Open github.com/settings/profile and sign in.",
+      "Paste the code into the Bio box (you can put it after your text). Click Update profile.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
+    ],
+  },
+  roblox: {
+    name: "Roblox",
+    accountLabel: "Your Roblox username",
+    placeholder: "e.g. Builderman",
+    field: "About (description)",
+    editUrl: "https://www.roblox.com/my/account#!/info",
+    steps: [
+      "Open roblox.com/my/account and sign in.",
+      "Under Personal, paste the code into the “About” / description box. Click Save.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   duolingo: {

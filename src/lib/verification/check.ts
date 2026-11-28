@@ -4,6 +4,8 @@ import { conversationText, lookupGamertag } from "@/lib/providers/xbox/api";
 import { fetchLichessProfile } from "@/lib/providers/lichess/api";
 import { fetchRedditProfile } from "@/lib/providers/reddit/api";
 import { fetchTwitchProfile } from "@/lib/providers/twitch/api";
+import { fetchGithubProfile } from "@/lib/providers/github/api";
+import { fetchRobloxProfile } from "@/lib/providers/roblox/api";
 import { fetchDuolingoProfile } from "@/lib/providers/duolingo/api";
 
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
@@ -55,6 +57,16 @@ export async function findCode(source: CodeSource, account: string, code: string
       const p = await fetchTwitchProfile(account);
       if (!p) return "no_such_account";
       return hasCode(p.bio, code) ? "found" : "missing";
+    }
+    if (source === "github") {
+      const p = await fetchGithubProfile(account);
+      if (!p) return "no_such_account";
+      return hasCode(`${p.bio} ${p.name}`, code) ? "found" : "missing";
+    }
+    if (source === "roblox") {
+      const p = await fetchRobloxProfile(account);
+      if (!p) return "no_such_account";
+      return hasCode(p.description, code) ? "found" : "missing";
     }
     if (source === "duolingo") {
       const p = await fetchDuolingoProfile(account);

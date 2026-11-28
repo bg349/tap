@@ -77,6 +77,17 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       const parts = [live ? "live now" : "", vods ? plural(vods, "stream") : "", clips ? plural(clips, "clip") : ""].filter(Boolean);
       return { headline: live ? "is live on Twitch" : "was on Twitch", detail: parts.join(", ") };
     }
+    case "github": {
+      const pushes = posts.filter((p) => p.kind === "push").reduce((a, p) => a + (num(p.payload.count) ?? 1), 0);
+      const prs = posts.filter((p) => p.kind === "pr").length;
+      const repos = unique(posts.map((p) => String(p.payload.repo ?? "")).filter(Boolean));
+      const parts = [pushes ? plural(pushes, "commit") : "", prs ? plural(prs, "pull request") : ""].filter(Boolean);
+      return { headline: "was coding on GitHub", detail: (parts.join(", ") || plural(n, "action")) + (repos.length ? ` · ${names(repos, 2)}` : "") };
+    }
+    case "roblox": {
+      const t = unique(posts.map((p) => p.title.replace(/^Earned “|”$/g, "")));
+      return { headline: `earned ${plural(n, "Roblox badge")}`, detail: names(t, 2) };
+    }
     case "reddit": {
       const np = posts.filter((p) => p.kind === "post").length;
       const nc = n - np;

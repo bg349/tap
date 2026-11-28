@@ -108,7 +108,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <p className="mt-4 text-[var(--muted)]">
         Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile" className="underline underline-offset-4">Profile</Link>.
       </p>
-      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", "reddit", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
+      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", "reddit", "github", "roblox", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
           To keep accounts safe, links now need a quick ownership check. Your existing links are saved, but stay hidden from friends until you verify them below.
         </p>
@@ -152,6 +152,20 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         view={view("reddit")}
         icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#ff4500] text-sm font-bold text-white">r/</span>}
         blurb="Shows your Reddit posts and comments, and your karma."
+      />
+      <VerifyCard
+        masterPaused={masterPaused}
+        source="github"
+        view={view("github")}
+        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#24292f] text-sm font-bold text-white">⌨</span>}
+        blurb="Shows your commits, pull requests, reviews and stars, and how long your coding streak is."
+      />
+      <VerifyCard
+        masterPaused={masterPaused}
+        source="roblox"
+        view={view("roblox")}
+        icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#e2231a] text-sm text-white">🧱</span>}
+        blurb="Shows the badges you earn in Roblox games. Your Roblox profile needs to be public."
       />
       {twitchEnabled() && (
         <VerifyCard

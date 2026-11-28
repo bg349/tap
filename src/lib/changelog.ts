@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.9.0",
+    date: "2026-11-28",
+    title: "GitHub and Roblox",
+    notes: [
+      "New links: GitHub (commits, pull requests, stars) and Roblox (badges you earn).",
+      "Both get their own streaks, stats and spots in your day reel.",
+    ],
+  },
+  {
     version: "1.8.0",
     date: "2026-11-28",
     title: "Remove posts, go private",

@@ -32,7 +32,7 @@ interface Entry {
   live: boolean;
 }
 
-const NAMES: Record<string, string> = { chesscom: "chess.com", lastfm: "Last.fm", letterboxd: "Letterboxd", steam: "Steam", xbox: "Xbox", lichess: "Lichess", reddit: "Reddit", twitch: "Twitch", duolingo: "Duolingo", spotify: "Spotify", strava: "Strava" };
+const NAMES: Record<string, string> = { chesscom: "chess.com", lastfm: "Last.fm", letterboxd: "Letterboxd", steam: "Steam", xbox: "Xbox", lichess: "Lichess", reddit: "Reddit", twitch: "Twitch", github: "GitHub", roblox: "Roblox", duolingo: "Duolingo", spotify: "Spotify", strava: "Strava" };
 const DAY = 24 * 60 * 60_000;
 
 /** "Playing Counter-Strike 2", "Listening to X · Y", "Played a bullet game on chess.com". */
@@ -47,6 +47,9 @@ function describe(r: Row): string {
       return `Listening to ${r.title}${r.detail ? ` · ${r.detail}` : ""}`;
     case "twitch":
       return r.kind === "live" ? `Streaming ${r.title}` : r.kind === "clip" ? `Clipped ${r.title}` : `Streamed ${r.title}`;
+    case "github":
+    case "roblox":
+      return r.title;
     case "reddit":
       return r.kind === "comment" ? `${r.title}${r.detail ? ` · ${r.detail.split(" · ")[0]}` : ""}` : `Posted ${r.title}`;
     case "lichess":

@@ -94,6 +94,20 @@ export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceSta
       }
       s.topA = top(subs);
       s.facts.push({ label: "Posts", value: String(posts) }, { label: "Comments", value: String(comments) });
+    } else if (source === "github") {
+      const repos = new Map<string, Ranked>();
+      let commits = 0, prs = 0;
+      for (const i of list) {
+        if (i.kind === "push") commits += typeof i.payload.count === "number" ? i.payload.count : 1;
+        if (i.kind === "pr") prs++;
+        const r = i.payload.repo;
+        if (typeof r === "string") bump(repos, r, r);
+      }
+      s.topA = top(repos);
+      s.facts.push({ label: "Commits", value: String(commits) }, { label: "Pull requests", value: String(prs) });
+    } else if (source === "roblox") {
+      s.topA = list.slice(0, 5).map((i) => ({ name: i.title.replace(/^Earned “|”$/g, ""), count: 1 }));
+      s.facts.push({ label: "Badges", value: String(list.length) });
     } else if (source === "twitch") {
       const streams = list.filter((i) => i.kind === "broadcast");
       const secs = streams.reduce((a, i) => a + (typeof i.payload.seconds === "number" ? i.payload.seconds : 0), 0);
