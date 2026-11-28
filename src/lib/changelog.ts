@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.11.0",
+    date: "2026-11-28",
+    title: "A tidier Link accounts page",
+    notes: [
+      "Search your apps by name and filter by category: Music, Gaming, Chess & board, Film & TV and more.",
+      "Apps now sit in a grid, three across on desktop, instead of one long list.",
+      "Newly linked apps now share with friends by default. You can still switch any app to Only me.",
+    ],
+  },
+  {
     version: "1.10.0",
     date: "2026-11-28",
     title: "Block and mute",

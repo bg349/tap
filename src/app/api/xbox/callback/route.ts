@@ -42,5 +42,6 @@ export async function GET(req: NextRequest) {
     p_secret: secret, p_user: user.id, p_source: "xbox", p_account: gamertag, p_code: oneTime,
   });
   if (error) return back("failed");
+  if (data === "ok") await supabase.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", "xbox").eq("audience", "only-me");
   return back(data === "taken" ? "taken" : data === "ok" ? "ok" : "failed");
 }

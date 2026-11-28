@@ -17,7 +17,7 @@ export function StatusBadge({ status }: { status: LinkView["status"] }) {
   } as const;
   const [text, cls] = map[status];
   return (
-    <span className={`ml-auto inline-flex items-center gap-1.5 text-sm font-medium ${cls}`}>
+    <span className={`ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs font-medium sm:text-sm ${cls}`}>
       {status === "verified" && (
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       )}
@@ -80,10 +80,10 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
   const pending = view.status === "pending";
   const verified = view.status === "verified";
   return (
-    <section className={`${card} mt-6`}>
+    <section className={`${card} h-full !p-5`}>
       <div className="flex items-center gap-3">
         {icon}
-        <div className="font-semibold">{svc.name}</div>
+        <div className="min-w-0 truncate font-semibold">{svc.name}</div>
         <StatusBadge status={view.status} />
       </div>
       {blurb && <p className="mt-3 text-sm text-[var(--muted)]">{blurb}</p>}
@@ -109,7 +109,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
           <form action={startAction} className="mt-5">
             <input type="hidden" name="source" value={source} />
             <label htmlFor={`acct-${source}`} className={label}>{svc.accountLabel}</label>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-2 flex flex-col gap-2">
               <input
                 id={`acct-${source}`}
                 name="account"
