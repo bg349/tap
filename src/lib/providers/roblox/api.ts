@@ -26,7 +26,7 @@ async function rb(url: string, init?: RequestInit): Promise<Response> {
   return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), ...init, headers: { "User-Agent": UA, Accept: "application/json", ...(init?.headers ?? {}) } });
 }
 
-async function idFor(username: string): Promise<number | null> {
+export async function idFor(username: string): Promise<number | null> {
   const res = await rb(`${host("users")}/v1/usernames/users`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

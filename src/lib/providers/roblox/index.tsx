@@ -1,7 +1,7 @@
 import type { FeedEvent, Provider } from "../types";
-import { fetchRobloxBadges, fetchRobloxPresence, fetchRobloxProfile, fetchRobloxSessions, type RobloxProfile } from "./api";
+import { fetchRobloxBadges, fetchRobloxPresence, idFor, fetchRobloxProfile, fetchRobloxSessions, type RobloxProfile } from "./api";
 
-const WINDOW_DAYS = 14;
+const WINDOW_DAYS = 30;
 
 export const roblox: Provider<RobloxProfile> = {
   id: "roblox",
@@ -35,10 +35,12 @@ export const roblox: Provider<RobloxProfile> = {
   },
 
   async fetchEvents(username): Promise<FeedEvent[]> {
-    const p = await fetchRobloxProfile(username);
-    if (!p) return [];
+    // Only the id is needed here; the full profile (avatar, friends) cost 4 extra calls and
+    // pushed the sync past its time limit, so it kept failing and backing off.
+    const uid = await idFor(username);
+    if (!uid) return [];
     const since = Date.now() - WINDOW_DAYS * 86_400_000;
-    const badges = (await fetchRobloxBadges(p.id)).filter((b) => b.at >= since);
+    const badges = (await fetchRobloxBadges(uid)).filter((b) => b.at >= since);
     const events: FeedEvent[] = badges.map((b) => ({
       externalId: `rb-${b.id}`,
       kind: "badge",
@@ -48,7 +50,7 @@ export const roblox: Provider<RobloxProfile> = {
       occurredAt: new Date(b.at).toISOString(),
     }));
     // Game sessions and live status are best effort: a failure here must not lose the badges.
-    const [sessions, live] = await Promise.all([fetchRobloxSessions(badges).catch(() => []), fetchRobloxPresence(p.id)]);
+    const [sessions, live] = await Promise.all([Promise.race([fetchRobloxSessions(badges.slice(0, 12)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("slow")), 4000))]).catch(() => []), fetchRobloxPresence(uid)]);
     for (const s of sessions) {
       const mins = Math.round((s.end - s.start) / 60_000);
       events.push({

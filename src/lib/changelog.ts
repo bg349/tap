@@ -7,6 +7,14 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.17.1",
+    date: "2026-11-28",
+    title: "Roblox activity fix",
+    notes: [
+      "Roblox syncing was timing out and never showing anything. It's now much lighter and looks back 30 days for earned badges and games.",
+    ],
+  },
+  {
     version: "1.17.0",
     date: "2026-11-28",
     title: "Real app logos",
