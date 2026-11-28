@@ -42,10 +42,10 @@ export function RecapShare({ data }: { data: ShareData }) {
 
     const blob: Blob | null = await new Promise((r) => c.toBlob(r, "image/png"));
     if (blob) {
-      const file = new File([blob], `tap-recap-${data.handle}.png`, { type: "image/png" });
+      const file = new File([blob], `tapcap-${data.handle}.png`, { type: "image/png" });
       try {
         if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: "My Tap recap" });
+          await navigator.share({ files: [file], title: "My Tapcap" });
           setState("done");
           setTimeout(() => setState("idle"), 1800);
           return;

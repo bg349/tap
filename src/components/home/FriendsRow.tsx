@@ -76,7 +76,7 @@ export function FriendsRow({
               </>
             );
             return story ? (
-              <button type="button" onClick={() => setOpen(idx!)} aria-label="View your daily recap" className="flex w-16 flex-col items-center gap-1.5">
+              <button type="button" onClick={() => setOpen(idx!)} aria-label="View your Tapcap" className="flex w-16 flex-col items-center gap-1.5">
                 {inner}
               </button>
             ) : (
@@ -113,7 +113,7 @@ export function FriendsRow({
           return (
             <li key={f.id} className="shrink-0">
               {story ? (
-                <button type="button" onClick={() => setOpen(idx!)} aria-label={`View ${f.name}'s daily recap`} className="flex w-16 flex-col items-center gap-1.5">
+                <button type="button" onClick={() => setOpen(idx!)} aria-label={`View ${f.name}'s Tapcap`} className="flex w-16 flex-col items-center gap-1.5">
                   {body}
                 </button>
               ) : (

@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.19.0",
+    date: "2026-11-28",
+    title: "Say hello to Tapcap",
+    notes: ["The daily recap now has a name: Tapcap (tap + recap). Tap a friend's circle at the top of the feed to watch their Tapcap, and share yours from your profile."],
+  },
+  {
     version: "1.18.3",
     date: "2026-11-28",
     title: "Emoji picker fixed",

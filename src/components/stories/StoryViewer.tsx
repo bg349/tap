@@ -323,7 +323,7 @@ export function StoryViewer({
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="font-display truncate text-base font-bold">{story.name}</span>
-              <span className="text-[11px] tracking-wide text-white/55 uppercase">Day reel · today</span>
+              <span className="text-[11px] tracking-wide text-white/55 uppercase">Tapcap · today</span>
             </span>
           </Link>
           {anthem && (
