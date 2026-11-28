@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.22.0",
+    date: "2026-11-29",
+    title: "Your daily Tapcap",
+    notes: [
+      "Each evening you get \"Your Tapcap is ready\" with your day in one card, as long as you were active.",
+      "It arrives at your best time: Auto picks around your busiest hour (6 to 10 PM), or choose an hour under Notifications in your account, or turn it off.",
+      "Open your Tapcap from the top of the feed and tap Share to send the card, with your invite link, to friends.",
+    ],
+  },
+  {
     version: "1.21.0",
     date: "2026-11-28",
     title: "Join in on live activity",

@@ -26,7 +26,7 @@ export function FriendsRow({
   friends,
   stories = [],
 }: {
-  me: { name: string; avatarUrl?: string | null };
+  me: { name: string; avatarUrl?: string | null; handle?: string | null };
   friends: Friend[];
   stories?: Story[];
 }) {
@@ -131,6 +131,7 @@ export function FriendsRow({
           stories={stories}
           start={open}
           onSeen={markSeen}
+          me={{ name: me.name, handle: me.handle ?? "" }}
           onClose={() => setOpen(null)}
         />
       )}

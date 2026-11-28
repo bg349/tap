@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface NotificationView {
   id: string;
-  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back";
+  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back" | "tapcap";
   read: boolean;
   createdAt: string;
   actor: { handle: string; displayName: string; avatarUrl: string | null };

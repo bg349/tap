@@ -82,6 +82,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", user.id).maybeSingle();
   // Separate read so the page keeps working before the join-in column exists.
   const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", user.id).maybeSingle();
+  const { data: pt } = await supabase.from("push_prefs").select("tapcap,tapcap_hour").eq("user_id", user.id).maybeSingle();
   let vapidKey = "";
   try {
     const { data: pk } = await supabase.rpc("push_public_key");
@@ -93,7 +94,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   } catch {}
   const pushPrefs = {
     friend_request: pp?.friend_request ?? true, friend_accepted: pp?.friend_accepted ?? true,
-    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true, join_in: pj?.join_in ?? true,
+    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true, join_in: pj?.join_in ?? true, tapcap: pt?.tapcap ?? true,
   };
   const by = new Map((data ?? []).map((r) => [r.source, r]));
   const view = (s: string) => toView(by.get(s));
@@ -152,7 +153,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
       <AppGrid items={apps} />
 
-      <PushSettings initial={pushPrefs} vapidKey={vapidKey} />
+      <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} />
 
       <DataPrivacy />
 

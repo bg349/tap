@@ -39,7 +39,7 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
   const [{ friends }, posts, { data: me }] = await Promise.all([
     loadFriendships(supabase, userId),
     loadPosts(supabase, userId),
-    supabase.from("profiles").select("display_name,avatar_url").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("display_name,avatar_url,handle").eq("id", userId).maybeSingle(),
   ]);
   const now = currentTime();
   const latest = new Map<string, number>();
@@ -80,5 +80,5 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     mk("__me__", "", "You", me?.avatar_url),
     ...friends.map(({ person: f }) => mk(f.id, f.handle, f.displayName, f.avatarUrl)),
   ].filter((s): s is Story => !!s);
-  return <FriendsRow me={{ name: me?.display_name || name, avatarUrl: me?.avatar_url }} friends={row} stories={stories} />;
+  return <FriendsRow me={{ name: me?.display_name || name, avatarUrl: me?.avatar_url, handle: me?.handle }} friends={row} stories={stories} />;
 }
