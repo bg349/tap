@@ -3,6 +3,9 @@ import { Feed, FeedSkeleton } from "@/components/feed/Feed";
 import { AppShell } from "@/components/shell/AppShell";
 import { currentTime } from "@/lib/feed/time";
 import { loadPosts } from "@/lib/feed/queries";
+import { buildSlides, storySig, type Story } from "@/lib/feed/stories";
+import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
+import type { FeedItem } from "@/lib/providers/types";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { FriendsRow, type Friend } from "./FriendsRow";
@@ -47,5 +50,34 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     const t = latest.get(f.id) ?? 0;
     return { id: f.id, handle: f.handle, name: f.displayName, avatarUrl: f.avatarUrl, active: now - t < 15 * 60_000, hasNew: now - t < 24 * 3600_000 };
   });
-  return <FriendsRow me={{ name: me?.display_name || name, avatarUrl: me?.avatar_url }} friends={row} />;
+
+  // Daily recap stories: only rows the viewer may already see (RLS hides paused apps / audience limits).
+  const tz = await viewerTz();
+  const ids = [userId, ...friends.map(({ person }) => person.id)];
+  const since = new Date(now - 40 * 3600_000).toISOString();
+  const { data: rows } = await supabase
+    .from("items")
+    .select("user_id,source,kind,title,detail,payload,occurred_at,id")
+    .in("user_id", ids)
+    .gte("occurred_at", since)
+    .order("occurred_at", { ascending: false })
+    .limit(600);
+  const byUser = new Map<string, FeedItem[]>();
+  for (const r of rows ?? []) {
+    const list = byUser.get(r.user_id) ?? [];
+    list.push({ id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail, payload: r.payload ?? {}, occurredAt: r.occurred_at } as FeedItem);
+    byUser.set(r.user_id, list);
+  }
+  const streaks = await loadStreaks(supabase, ids, tz);
+  const mk = (id: string, handle: string, nm: string, avatarUrl?: string | null): Story | null => {
+    const real = id === "__me__" ? userId : id;
+    const items = byUser.get(real) ?? [];
+    const slides = buildSlides(items, tz, streaks.get(real)?.overall.current ?? 0, now);
+    return slides.length ? { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), slides } : null;
+  };
+  const stories = [
+    mk("__me__", "", "You", me?.avatar_url),
+    ...friends.map(({ person: f }) => mk(f.id, f.handle, f.displayName, f.avatarUrl)),
+  ].filter((s): s is Story => !!s);
+  return <FriendsRow me={{ name: me?.display_name || name, avatarUrl: me?.avatar_url }} friends={row} stories={stories} />;
 }

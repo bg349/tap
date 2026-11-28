@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.0",
+    date: "2026-11-28",
+    title: "Daily recap stories",
+    notes: [
+      "Tap a friend's circle on Home to watch their day: songs, games, films and streaks.",
+      "A bright ring means something new; tap to advance, hold to pause, swipe down to close.",
+      "Your own circle shows your recap too. Paused apps stay hidden, as always.",
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-11-28",
     title: "Push notifications, recaps & a fresh look",
