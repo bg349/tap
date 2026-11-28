@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.11.0",
+    date: "2026-11-28",
+    title: "React with any emoji",
+    notes: [
+      "Tap the + next to a post's reactions to pick any emoji, with search and your recent ones.",
+      "Reactions now group by emoji with counts, and notifications show the emoji you chose.",
+    ],
+  },
+  {
     version: "1.10.0",
     date: "2026-11-28",
     title: "Block and mute",

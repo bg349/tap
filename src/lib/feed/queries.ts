@@ -73,11 +73,14 @@ export async function loadPosts(
         streak: streaks.get(r.user_id)?.overall.current ?? 0,
       },
       commentCount: commentCounts.get(r.id) ?? 0,
-      reactions: REACTION_EMOJI.map((emoji) => ({
+      reactions: [
+        ...new Set([...REACTION_EMOJI, ...list.map((x) => x.emoji)]),
+      ].map((emoji) => ({
         emoji,
         count: list.filter((x) => x.emoji === emoji).length,
         mine: list.some((x) => x.emoji === emoji && x.user_id === viewerId),
-      })),
+      })).filter((r) => (REACTION_EMOJI as readonly string[]).includes(r.emoji) || r.count > 0)
+        .sort((a, b) => b.count - a.count),
     };
   });
 }

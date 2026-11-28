@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { REACTION_EMOJI } from "@/lib/feed/queries";
+import { isSingleEmoji } from "@/lib/emoji";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 async function me() {
@@ -44,7 +44,7 @@ export async function removeFriendship(friendshipId: string) {
 
 export async function toggleReaction(itemId: string, emoji: string) {
   const { user, supabase } = await me();
-  if (!(REACTION_EMOJI as readonly string[]).includes(emoji)) return;
+  if (!isSingleEmoji(emoji)) return;
   const { data: existing } = await supabase
     .from("reactions").select("emoji").eq("item_id", itemId).eq("user_id", user.id).maybeSingle();
   if (existing?.emoji === emoji) {
