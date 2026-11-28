@@ -53,7 +53,7 @@ export function TabBar() {
       className="tabbar fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom))] z-30 rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto flex max-w-xl items-stretch justify-around">
-        {navItems.map((item) => {
+        {navItems.filter((i) => !i.desktopOnly).map((item) => {
           const active = isActive(pathname, item.href);
           const cls = `flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] ${
             active ? "text-[var(--brand)]" : "text-[var(--muted)]"

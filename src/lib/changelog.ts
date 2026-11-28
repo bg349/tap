@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.20.0",
+    date: "2026-11-28",
+    title: "Easier friend invites",
+    notes: [
+      "New \"Invite friends\" link in the sidebar: copy your personal link, share it from your phone, or show the QR code.",
+      "Invite links now show a proper preview with your name when sent in chats.",
+      "Shared Tapcap cards now carry your invite link, so anyone who sees one can join and add you.",
+    ],
+  },
+  {
     version: "1.19.0",
     date: "2026-11-28",
     title: "Say hello to Tapcap",

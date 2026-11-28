@@ -9,6 +9,8 @@ export interface ShareData {
   lines: { big: string; small: string }[];
 }
 
+const SITE = "tap-rouge-five.vercel.app";
+
 /** Draws the recap onto a canvas and shares/downloads it as a PNG; no external service involved. */
 export function RecapShare({ data }: { data: ShareData }) {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -38,14 +40,14 @@ export function RecapShare({ data }: { data: ShareData }) {
       x.font = `500 36px ${font}`; x.globalAlpha = 0.9; x.fillText(l.small.slice(0, 44), 80, y + 56); x.globalAlpha = 1;
       y += 170;
     }
-    x.font = `600 32px ${font}`; x.globalAlpha = 0.85; x.fillText("tap-rouge-five.vercel.app", 80, H - 70); x.globalAlpha = 1;
+    x.font = `600 32px ${font}`; x.globalAlpha = 0.85; x.fillText(`${SITE}/invite/${data.handle}`, 80, H - 70); x.globalAlpha = 1;
 
     const blob: Blob | null = await new Promise((r) => c.toBlob(r, "image/png"));
     if (blob) {
       const file = new File([blob], `tapcap-${data.handle}.png`, { type: "image/png" });
       try {
         if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: "My Tapcap" });
+          await navigator.share({ files: [file], title: "My Tapcap", text: `My Tapcap on Tap. Join me: https://${SITE}/invite/${data.handle}` });
           setState("done");
           setTimeout(() => setState("idle"), 1800);
           return;
