@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { card } from "@/components/ui";
-import { removePushSubscription, savePushSubscription, setPushPref, setTapcapHour, type PushPrefs } from "@/lib/push/actions";
+import { removePushSubscription, savePushSubscription, setPushPref, type PushPrefs } from "@/lib/push/actions";
 
 const TYPES: { key: keyof PushPrefs; label: string }[] = [
   { key: "friend_request", label: "Friend requests" },
@@ -10,7 +10,7 @@ const TYPES: { key: keyof PushPrefs; label: string }[] = [
   { key: "reaction", label: "Reactions" },
   { key: "comment", label: "Comments" },
   { key: "join_in", label: "Join-ins" },
-  { key: "tapcap", label: "Daily Tapcap" },
+  { key: "tapcap", label: "Daily Tapcap (drops at 8 PM)" },
 ];
 
 function Switch({ on, label, onToggle, disabled }: { on: boolean; label: string; onToggle: () => void; disabled?: boolean }) {
@@ -41,10 +41,9 @@ function toB64(buf: ArrayBuffer | null) {
 
 type State = "checking" | "unsupported" | "blocked" | "off" | "on";
 
-export function PushSettings({ initial, vapidKey, tapcapHour = null }: { initial: PushPrefs; vapidKey: string; tapcapHour?: number | null }) {
+export function PushSettings({ initial, vapidKey }: { initial: PushPrefs; vapidKey: string; tapcapHour?: number | null }) {
   const [state, setState] = useState<State>("checking");
   const [prefs, setPrefs] = useState(initial);
-  const [hour, setHour] = useState<number | null>(tapcapHour);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
@@ -140,22 +139,6 @@ export function PushSettings({ initial, vapidKey, tapcapHour = null }: { initial
               <Switch on={prefs[t.key]} label={t.label} onToggle={() => toggleType(t.key)} />
             </li>
           ))}
-          {prefs.tapcap && (
-            <li className="flex items-center gap-4 py-3">
-              <label htmlFor="tapcap-hour" className="min-w-0 flex-1 text-sm">Tapcap arrives around</label>
-              <select
-                id="tapcap-hour"
-                value={hour ?? ""}
-                onChange={(e) => { const v = e.target.value === "" ? null : Number(e.target.value); setHour(v); start(async () => { await setTapcapHour(v); }); }}
-                className="h-9 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
-              >
-                <option value="">Auto (your busiest time)</option>
-                {Array.from({ length: 24 }, (_, h) => (
-                  <option key={h} value={h}>{`${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`}{h === 20 ? " (default)" : ""}</option>
-                ))}
-              </select>
-            </li>
-          )}
         </ul>
       )}
     </section>

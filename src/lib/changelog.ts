@@ -9,11 +9,11 @@ export const RELEASES: Release[] = [
   {
     version: "1.22.0",
     date: "2026-11-29",
-    title: "Your daily Tapcap",
+    title: "Tapcap drops at 8 PM",
     notes: [
-      "Each evening you get \"Your Tapcap is ready\" with your day in one card, as long as you were active.",
-      "It arrives at your best time: Auto picks around your busiest hour (6 to 10 PM), or choose an hour under Notifications in your account, or turn it off.",
-      "Open your Tapcap from the top of the feed and tap Share to send the card, with your invite link, to friends.",
+      "Tapcap now drops for everyone at the same time: 8 PM in your own time zone, every day you were active.",
+      "You get \"Your Tapcap is ready\" as a notification, and the feed shows a live countdown to the next drop.",
+      "Open your Tapcap from the top of the feed and tap Share to send the card, with your invite link, to friends. You can turn the notification off under Notifications in your account.",
     ],
   },
   {

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Story } from "@/lib/feed/stories";
+import { TapcapDrop } from "./TapcapDrop";
 import { StoryViewer } from "@/components/stories/StoryViewer";
 import { Avatar } from "./Avatar";
 
@@ -123,6 +124,7 @@ export function FriendsRow({
           );
         })}
       </ul>
+      <TapcapDrop />
       {friends.length === 0 && (
         <p className="mt-1 text-xs text-[var(--muted)]">Add friends and the ones who are active right now show up here.</p>
       )}
