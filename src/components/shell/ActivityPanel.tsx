@@ -1,5 +1,6 @@
 "use client";
 
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -122,7 +123,7 @@ export function ActivityPanel() {
         supabase.from("profiles").select("id,handle,display_name,avatar_url").in("id", [me, ...ids]),
         supabase
           .from("items")
-          .select("user_id,source,kind,title,detail,payload,occurred_at")
+          .select("user_id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
           .in("user_id", [me, ...ids])
           .gte("occurred_at", since)
           .order("occurred_at", { ascending: false })

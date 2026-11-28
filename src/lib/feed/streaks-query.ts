@@ -1,4 +1,5 @@
 import "server-only";
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { STREAK_WINDOW_DAYS, buildStreaks, isValidTz, type Streak, type StreakRow } from "./streaks";
@@ -20,7 +21,7 @@ export async function loadStreaks(
   const since = new Date(Date.now() - STREAK_WINDOW_DAYS * 86_400_000).toISOString();
   const { data } = await supabase
     .from("items")
-    .select("user_id,source,occurred_at")
+    .select("user_id,source,occurred_at").not("source", "in", SHELVED_IN)
     .in("user_id", userIds)
     .gte("occurred_at", since)
     .order("occurred_at", { ascending: false })

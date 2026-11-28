@@ -1,4 +1,5 @@
 import { currentTime } from "@/lib/feed/time";
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -59,7 +60,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
     // RLS already hides paused apps, paused sharing and audience-restricted items from this viewer.
     supabase
       .from("items")
-      .select("id,source,kind,title,detail,payload,occurred_at")
+      .select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
       .eq("user_id", p.id)
       .gte("occurred_at", since)
       .order("occurred_at", { ascending: false })

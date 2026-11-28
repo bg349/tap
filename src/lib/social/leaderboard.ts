@@ -1,4 +1,5 @@
 import "server-only";
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildRecap, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
@@ -67,7 +68,7 @@ export async function loadLeaderboard(
 
   let q = supabase
     .from("items")
-    .select("user_id,source,kind,title,detail,payload,occurred_at")
+    .select("user_id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
     .in("user_id", people.map((p) => p.id))
     .order("occurred_at", { ascending: false })
     .limit(6000);

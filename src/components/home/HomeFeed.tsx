@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import { Feed, FeedSkeleton } from "@/components/feed/Feed";
 import { AppShell } from "@/components/shell/AppShell";
 import { currentTime } from "@/lib/feed/time";
@@ -57,7 +58,7 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
   const since = new Date(now - 40 * 3600_000).toISOString();
   const { data: rows } = await supabase
     .from("items")
-    .select("user_id,source,kind,title,detail,payload,occurred_at,id")
+    .select("user_id,source,kind,title,detail,payload,occurred_at,id").not("source", "in", SHELVED_IN)
     .in("user_id", ids)
     .gte("occurred_at", since)
     .order("occurred_at", { ascending: false })
