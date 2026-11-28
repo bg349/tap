@@ -192,3 +192,5 @@ html { scroll-behavior: smooth; }
 .flame { transform-origin: 50% 90%; animation: tap-flicker 1.6s ease-in-out infinite; filter: drop-shadow(0 0 4px color-mix(in srgb, #ff7a2e 55%, transparent)); }
 .streak-burst { animation: tap-burst 1.4s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .flame, .streak-burst { animation: none; } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

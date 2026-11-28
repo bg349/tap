@@ -1,0 +1,108 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { buildRecap, type Recap } from "@/lib/feed/recap";
+import { currentTime } from "@/lib/feed/time";
+import { loadFriendships, type Person } from "./queries";
+
+export type LbRange = "week" | "month" | "all";
+export type LbCategory = "overall" | "music" | "chess" | "films" | "reddit" | "duolingo";
+
+export const LB_RANGES: { id: LbRange; label: string; days: number | null }[] = [
+  { id: "week", label: "Week", days: 7 },
+  { id: "month", label: "Month", days: 30 },
+  { id: "all", label: "All time", days: null },
+];
+
+export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; unit: string }[] = [
+  { id: "overall", label: "Overall", emoji: "🏆", unit: "moments" },
+  { id: "music", label: "Music", emoji: "🎧", unit: "songs" },
+  { id: "chess", label: "Chess", emoji: "♟️", unit: "wins" },
+  { id: "films", label: "Films", emoji: "🎬", unit: "films" },
+  { id: "reddit", label: "Reddit", emoji: "💬", unit: "posts & comments" },
+  { id: "duolingo", label: "Duolingo", emoji: "🦉", unit: "day streak" },
+];
+
+export interface LbRow {
+  person: Person;
+  isMe: boolean;
+  score: number;
+  sub: string;
+}
+
+function metric(cat: LbCategory, r: Recap): { score: number; sub: string } {
+  switch (cat) {
+    case "overall":
+      return { score: r.total, sub: `${r.activeDays} active day${r.activeDays === 1 ? "" : "s"}` };
+    case "music":
+      return { score: r.songs, sub: r.topArtists[0] ? `Most played: ${r.topArtists[0].name}` : "" };
+    case "chess":
+      return {
+        score: r.chess?.wins ?? 0,
+        sub: r.chess ? `${r.chess.games} games${r.chess.bestRating ? ` · peak ${r.chess.bestRating}` : ""}` : "",
+      };
+    case "films":
+      return { score: r.films.count, sub: r.films.avgRating != null ? `avg ★ ${r.films.avgRating}` : "" };
+    case "reddit":
+      return {
+        score: (r.reddit?.posts ?? 0) + (r.reddit?.comments ?? 0),
+        sub: r.reddit ? `${r.reddit.posts} posts · ${r.reddit.comments} comments` : "",
+      };
+    case "duolingo":
+      return { score: r.duolingo?.streak ?? 0, sub: r.duolingo ? `${r.duolingo.sessions} sessions` : "" };
+  }
+}
+
+/**
+ * Friends-only leaderboard. Only you and accepted friends are queried, and RLS on `items`
+ * already hides paused apps, paused sharing and audience-restricted items from the viewer.
+ */
+export async function loadLeaderboard(
+  supabase: SupabaseClient,
+  me: Person,
+  range: LbRange,
+): Promise<{ boards: Record<LbCategory, LbRow[]>; friendCount: number }> {
+  const { friends } = await loadFriendships(supabase, me.id);
+  const people = [me, ...friends.map((f) => f.person)];
+  const days = LB_RANGES.find((r) => r.id === range)?.days ?? null;
+
+  let q = supabase
+    .from("items")
+    .select("user_id,source,kind,title,detail,payload,occurred_at")
+    .in("user_id", people.map((p) => p.id))
+    .order("occurred_at", { ascending: false })
+    .limit(6000);
+  if (days) q = q.gte("occurred_at", new Date(currentTime() - days * 86_400_000).toISOString());
+  const { data } = await q;
+
+  const byUser = new Map<string, Recap>();
+  const grouped = new Map<string, NonNullable<typeof data>>();
+  for (const r of data ?? []) {
+    const list = grouped.get(r.user_id) ?? [];
+    list.push(r);
+    grouped.set(r.user_id, list);
+  }
+  for (const [uid, rows] of grouped) {
+    byUser.set(
+      uid,
+      buildRecap(
+        rows.map((r) => ({
+          id: "", source: r.source, kind: r.kind, title: r.title, detail: r.detail,
+          payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
+        })),
+      ),
+    );
+  }
+
+  const boards = {} as Record<LbCategory, LbRow[]>;
+  for (const c of LB_CATEGORIES) {
+    boards[c.id] = people
+      .map((person) => {
+        const recap = byUser.get(person.id);
+        const m = recap ? metric(c.id, recap) : { score: 0, sub: "" };
+        return { person, isMe: person.id === me.id, ...m };
+      })
+      .filter((r) => r.score > 0 || r.isMe)
+      .sort((a, b) => b.score - a.score || a.person.displayName.localeCompare(b.person.displayName));
+  }
+  return { boards, friendCount: friends.length };
+}
