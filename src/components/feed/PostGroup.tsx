@@ -18,8 +18,9 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
   const { headline, detail } = summarize(posts);
   return (
     <article
+      data-live={live || undefined}
       className="rise relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] sm:p-5"
-      style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}
+      style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
     >
       <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: live ? "var(--brand)" : accent, opacity: live ? 1 : 0.55 }} />
       <header className="flex items-center gap-3">

@@ -97,3 +97,91 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { box-shadow: 
   article.rise, button, a, input { transition: none; }
   article.rise:hover, button:active, a:active { transform: none; }
 }
+
+/* ===== Visible polish layer (orange Tap style) ===== */
+@keyframes tap-rise-pop {
+  0% { opacity: 0; transform: translateY(22px) scale(0.965); filter: blur(6px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes tap-page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes tap-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22) rotate(-3deg); } 100% { transform: scale(1); } }
+@keyframes tap-emoji { 0% { transform: scale(1); } 35% { transform: scale(1.7) translateY(-3px); } 100% { transform: scale(1); } }
+@keyframes tap-shimmer { 100% { transform: translateX(100%); } }
+@keyframes tap-glow { 0%, 100% { box-shadow: var(--shadow), 0 0 0 0 color-mix(in srgb, var(--brand) 0%, transparent); } 50% { box-shadow: var(--shadow), 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent), 0 0 28px -4px color-mix(in srgb, var(--brand) 45%, transparent); } }
+@keyframes tap-sheen { 0% { transform: translateX(-120%) skewX(-18deg); } 55%, 100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes tap-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.rise { animation: tap-rise-pop 0.65s cubic-bezier(0.2, 0.85, 0.25, 1) both; }
+.page-in { animation: tap-page-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+
+/* Warm ambient glow behind the app so the page isn't flat. */
+body {
+  background-image:
+    radial-gradient(60rem 28rem at 85% -10%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 110%, color-mix(in srgb, var(--brand) 6%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Live cards breathe with an orange halo. */
+article[data-live] { animation: tap-rise-pop 0.65s cubic-bezier(0.2, 0.85, 0.25, 1) both, tap-glow 3.2s ease-in-out 0.8s infinite; }
+@media (hover: hover) {
+  article.rise:hover { transform: translateY(-3px); box-shadow: var(--shadow), 0 18px 40px -18px color-mix(in srgb, var(--brand) 40%, transparent); }
+}
+
+/* Reactions: springy pop on select, emoji bounce. */
+button[aria-pressed="true"] { animation: tap-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+button[aria-pressed="true"] > span:first-child { display: inline-block; animation: tap-emoji 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+button[aria-pressed]:not([aria-pressed="true"]):hover > span:first-child { display: inline-block; transform: scale(1.25); transition: transform 0.15s ease; }
+
+/* Primary orange buttons: gradient, glow, travelling sheen. */
+a[class*="bg-[var(--brand)]"], button[class*="bg-[var(--brand)]"] {
+  position: relative; overflow: hidden;
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand) 100%, #ffb347 0%), color-mix(in srgb, var(--brand) 82%, #ff2d6f));
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+a[class*="bg-[var(--brand)]"]::after, button[class*="bg-[var(--brand)]"]::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  animation: tap-sheen 4.5s ease-in-out 1.2s infinite; pointer-events: none;
+}
+@media (hover: hover) {
+  a[class*="bg-[var(--brand)]"]:hover, button[class*="bg-[var(--brand)]"]:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--brand) 75%, transparent); }
+}
+
+/* Navigation: orange indicator that grows in on the active item. */
+nav a[aria-current="page"], aside a[aria-current="page"] { position: relative; }
+aside a[aria-current="page"] { background: color-mix(in srgb, var(--brand) 11%, transparent); color: var(--brand); }
+aside a[aria-current="page"]::before {
+  content: ""; position: absolute; left: -0.5rem; top: 22%; bottom: 22%; width: 4px; border-radius: 4px;
+  background: var(--brand); transform-origin: center; animation: tap-bar 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+aside a:not([aria-current="page"]):hover svg { transform: translateX(2px) scale(1.08); }
+aside a svg, nav a svg { transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1); }
+nav a[aria-current="page"] svg { transform: translateY(-2px) scale(1.12); }
+nav a[aria-current="page"]::after {
+  content: ""; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 9999px; background: var(--brand);
+  animation: tap-pop 0.4s ease both;
+}
+
+/* Loading skeletons shimmer instead of blinking. */
+.animate-pulse { animation: none !important; position: relative; overflow: hidden; }
+.animate-pulse::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 9%, transparent), transparent);
+  animation: tap-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Soft interactions on avatars, links and chips. */
+a img[class*="rounded-full"], a span[class*="rounded-full"][class*="size-"] { transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@media (hover: hover) { a:hover > img[class*="rounded-full"] { transform: scale(1.08); } }
+::selection { background: color-mix(in srgb, var(--brand) 30%, transparent); }
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .page-in, article[data-live], button[aria-pressed="true"], button[aria-pressed="true"] > span,
+  a[class*="bg-[var(--brand)]"]::after, button[class*="bg-[var(--brand)]"]::after, aside a::before, nav a::after,
+  .animate-pulse::after { animation: none !important; }
+  html { scroll-behavior: auto; }
+  article.rise:hover { transform: none; }
+}
