@@ -80,6 +80,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   const masterPaused = Boolean(prof?.sharing_paused);
   const { data: pp } = await supabase
     .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", user.id).maybeSingle();
+  // Separate read so the page keeps working before the join-in column exists.
+  const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", user.id).maybeSingle();
   let vapidKey = "";
   try {
     const { data: pk } = await supabase.rpc("push_public_key");
@@ -91,7 +93,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   } catch {}
   const pushPrefs = {
     friend_request: pp?.friend_request ?? true, friend_accepted: pp?.friend_accepted ?? true,
-    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true,
+    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true, join_in: pj?.join_in ?? true,
   };
   const by = new Map((data ?? []).map((r) => [r.source, r]));
   const view = (s: string) => toView(by.get(s));

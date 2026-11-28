@@ -2,8 +2,8 @@
 
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export type PushPrefs = { friend_request: boolean; friend_accepted: boolean; reaction: boolean; comment: boolean };
-const KEYS = ["friend_request", "friend_accepted", "reaction", "comment"] as const;
+export type PushPrefs = { friend_request: boolean; friend_accepted: boolean; reaction: boolean; comment: boolean; join_in: boolean };
+const KEYS = ["friend_request", "friend_accepted", "reaction", "comment", "join_in"] as const;
 
 export async function savePushSubscription(sub: { endpoint: string; p256dh: string; auth: string }, ua: string) {
   const user = await getUser();

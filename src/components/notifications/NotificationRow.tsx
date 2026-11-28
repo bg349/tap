@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Avatar } from "@/components/feed/Avatar";
 import { markNotificationRead } from "@/lib/notifications/actions";
-import { acceptFriendRequest, removeFriendship } from "@/lib/social/actions";
+import { acceptFriendRequest, removeFriendship, tapBack } from "@/lib/social/actions";
+import { joinInPhrase, tapBackPhrase } from "@/lib/notifications/join";
 import { ping } from "./NotificationsLive";
 
 export interface RowData {
   id: string;
-  type: "friend_request" | "friend_accepted" | "reaction" | "comment";
+  type: "friend_request" | "friend_accepted" | "reaction" | "comment" | "join_in" | "join_back";
   read: boolean;
   ago: string;
   name: string;
@@ -23,6 +24,7 @@ export interface RowData {
 
 export function NotificationRow({ n }: { n: RowData }) {
   const [busy, start] = useTransition();
+  const [replied, setReplied] = useState<null | "sent" | "expired" | "unavailable">(null);
   const run = (fn: () => Promise<unknown>) => start(async () => { await fn(); ping(); });
 
   const text =
@@ -30,6 +32,10 @@ export function NotificationRow({ n }: { n: RowData }) {
       <>wants to be friends.</>
     ) : n.type === "friend_accepted" ? (
       <>accepted your friend request.</>
+    ) : n.type === "join_in" ? (
+      <>{joinInPhrase(n.detail)}.</>
+    ) : n.type === "join_back" ? (
+      <>{tapBackPhrase}</>
     ) : n.type === "comment" ? (
       <>
         commented{n.detail ? <> “{n.detail}”</> : ""} on {n.itemTitle ? <>“{n.itemTitle}”</> : "your activity"}.
@@ -68,6 +74,19 @@ export function NotificationRow({ n }: { n: RowData }) {
             >
               Decline
             </button>
+          </div>
+        )}
+        {n.type === "join_in" && (
+          <div className="mt-2.5">
+            <button
+              disabled={busy || replied === "sent"}
+              onClick={() => run(async () => setReplied(await tapBack(n.id)))}
+              className="h-9 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-70"
+            >
+              {replied === "sent" ? "Tapped back ✓" : "Tap back 👋"}
+            </button>
+            {replied === "expired" && <span className="ml-2 text-sm text-[var(--muted)]">Too late, that was a while ago.</span>}
+            {replied === "unavailable" && <span className="ml-2 text-sm text-[var(--muted)]">Couldn&apos;t send that.</span>}
           </div>
         )}
         {n.type === "friend_request" && !n.pendingFriendshipId && (

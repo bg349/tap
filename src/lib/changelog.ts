@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.21.0",
+    date: "2026-11-28",
+    title: "Join in on live activity",
+    notes: [
+      "See a friend playing chess, listening to music or gaming? Tap \"Join in\" on their Live now card or in the Now active panel and they get a ping.",
+      "They can answer with \"Tap back\" from their notifications. Pushes can be switched on or off under Join-ins in your account.",
+      "Joining respects blocks, mutes and private sessions, and there's a short cooldown so nobody gets spammed.",
+    ],
+  },
+  {
     version: "1.20.0",
     date: "2026-11-28",
     title: "Easier friend invites",

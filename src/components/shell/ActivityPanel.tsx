@@ -9,6 +9,7 @@ import { LIVE_MS } from "@/components/feed/activity";
 import { timeAgo } from "@/lib/feed/time";
 import { fmtDuration } from "@/lib/feed/duration";
 import { ProviderIcon } from "@/components/ProviderIcon";
+import { JoinInButton } from "@/components/social/JoinInButton";
 
 interface Friend {
   id: string;
@@ -289,7 +290,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
     <li className="relative" onMouseEnter={(ev) => show(ev.currentTarget)} onMouseLeave={() => setTip(null)}>
       <Link
         href={`/u/${e.friend.handle}`}
-        className={`flex items-center gap-3 px-[14px] py-2 transition-colors hover:bg-[var(--surface-2)] ${e.live || self ? "" : "opacity-60"}`}
+        className={`flex items-center gap-3 px-[14px] py-2 transition-colors hover:bg-[var(--surface-2)] ${e.live || self ? "" : "opacity-60"} ${open && e.live && !self && first ? "pr-[84px]" : ""}`}
       >
         <span className="relative shrink-0">
           <Avatar name={e.friend.displayName} src={e.friend.avatarUrl} size={36} />
@@ -329,6 +330,11 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
           </span>
         )}
       </Link>
+      {open && e.live && !self && first && (
+        <span className="absolute top-2 right-3">
+          <JoinInButton friendId={e.friend.id} source={first.source} name={e.friend.displayName} tone="soft" />
+        </span>
+      )}
       {tip && e.lines.length > 0 && (
         <div
           role="tooltip"

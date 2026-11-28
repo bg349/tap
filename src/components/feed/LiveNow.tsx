@@ -7,6 +7,7 @@ import { LIVE_MS, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { LiveSince } from "./LiveSince";
 import { ProviderIcon } from "@/components/ProviderIcon";
+import { JoinInButton } from "@/components/social/JoinInButton";
 
 /** Friends with activity in the last 15 minutes: the latest post per friend. */
 export function livePosts(posts: FeedPost[], now: number, myId: string) {
@@ -31,10 +32,10 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {live.map((p) => (
-            <li key={p.author.id}>
+            <li key={p.author.id} className="flex items-center gap-2 rounded-2xl bg-[color-mix(in_srgb,var(--bg)_10%,transparent)] pr-2.5 transition-colors hover:bg-[color-mix(in_srgb,var(--bg)_16%,transparent)]">
               <Link
                 href={`/u/${p.author.handle}`}
-                className="flex items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--bg)_10%,transparent)] p-2.5 transition-colors hover:bg-[color-mix(in_srgb,var(--bg)_16%,transparent)]"
+                className="flex min-w-0 flex-1 items-center gap-3 p-2.5"
               >
                 <Avatar name={p.author.displayName} src={p.author.avatarUrl} size={40} />
                 <span className="min-w-0 flex-1 leading-tight">
@@ -49,6 +50,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
                   </span>
                 </span>
               </Link>
+              <JoinInButton friendId={p.author.id} source={p.source} name={p.author.displayName} />
             </li>
           ))}
         </ul>

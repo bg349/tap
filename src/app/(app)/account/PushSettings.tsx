@@ -9,6 +9,7 @@ const TYPES: { key: keyof PushPrefs; label: string }[] = [
   { key: "friend_accepted", label: "Accepted requests" },
   { key: "reaction", label: "Reactions" },
   { key: "comment", label: "Comments" },
+  { key: "join_in", label: "Join-ins" },
 ];
 
 function Switch({ on, label, onToggle, disabled }: { on: boolean; label: string; onToggle: () => void; disabled?: boolean }) {
