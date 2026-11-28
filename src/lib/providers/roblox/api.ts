@@ -26,7 +26,16 @@ async function rb(url: string, init?: RequestInit): Promise<Response> {
   return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), ...init, headers: { "User-Agent": UA, Accept: "application/json", ...(init?.headers ?? {}) } });
 }
 
+const idCache = new Map<string, number>();
 export async function idFor(username: string): Promise<number | null> {
+  const hit = idCache.get(username.toLowerCase());
+  if (hit) return hit;
+  const id = await idForUncached(username);
+  if (id) idCache.set(username.toLowerCase(), id);
+  return id;
+}
+
+async function idForUncached(username: string): Promise<number | null> {
   const res = await rb(`${host("users")}/v1/usernames/users`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -67,7 +76,16 @@ export async function fetchRobloxProfile(username: string): Promise<RobloxProfil
 }
 
 /** Badges earned recently (a badge is awarded when you hit a goal inside an experience), newest first. */
+const badgeCache = new Map<number, { at: number; v: RobloxBadge[] }>();
 export async function fetchRobloxBadges(userId: number): Promise<RobloxBadge[]> {
+  const c = badgeCache.get(userId);
+  if (c && Date.now() - c.at < 5 * 60_000) return c.v;
+  const v = await fetchRobloxBadgesUncached(userId);
+  badgeCache.set(userId, { at: Date.now(), v });
+  return v;
+}
+
+async function fetchRobloxBadgesUncached(userId: number): Promise<RobloxBadge[]> {
   const res = await rb(`${host("badges")}/v1/users/${userId}/badges?limit=25&sortOrder=Desc`);
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(`Roblox returned ${res.status}`);
@@ -96,16 +114,20 @@ export interface RobloxSession { universeId: number; name: string; url: string; 
  * earned in the same game within 30 minutes of each other count as one session, and its length
  * is first badge to last (so it is approximate, and a session with no badge never appears).
  */
+const gameCache = new Map<string, { id: number; name: string; place?: number } | null>();
 export async function fetchRobloxSessions(badges: RobloxBadge[]): Promise<RobloxSession[]> {
   const recent = badges.slice(0, 20);
   const info = await Promise.all(
     recent.map(async (b) => {
       try {
+        if (gameCache.has(b.id)) { const g = gameCache.get(b.id); return g ? { b, ...g } : null; }
         const r = await rb(`${host("badges")}/v1/badges/${b.id}`);
         if (!r.ok) return null;
         const d = (await r.json().catch(() => null)) as { awardingUniverse?: { id?: number; name?: string; rootPlaceId?: number } } | null;
         const u = d?.awardingUniverse;
-        return u?.id && u.name ? { b, id: u.id, name: u.name, place: u.rootPlaceId } : null;
+        const g = u?.id && u.name ? { id: u.id, name: u.name, place: u.rootPlaceId } : null;
+        gameCache.set(b.id, g);
+        return g ? { b, ...g } : null;
       } catch { return null; }
     }),
   );

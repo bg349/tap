@@ -11,6 +11,7 @@ export const RELEASES: Release[] = [
     date: "2026-11-28",
     title: "Roblox activity fix",
     notes: [
+      "Roblox now checks every minute for the game you're in, so each game you play is recorded.",
       "Roblox syncing was timing out and never showing anything. It's now much lighter and looks back 30 days for earned badges and games.",
     ],
   },
