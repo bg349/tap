@@ -17,6 +17,10 @@ export interface Slide {
   /** A real item behind this slide, so viewers can react or reply to it. */
   itemId?: string;
   /** Songs on this slide, playable as 30s previews. */
+  /** How the day's updates split by app, biggest first (intro slide). */
+  breakdown?: { key: string; emoji: string; label: string; n: number }[];
+  /** The most played song of the day, used as quiet background music. */
+  anthem?: { title: string; artist: string; art?: string | null };
   tracks?: { title: string; artist: string; art?: string | null; link?: string | null }[];
 }
 export interface Story {
@@ -27,6 +31,26 @@ export interface Story {
   /** Changes whenever new activity lands, so "seen" can be tracked locally. */
   sig: string;
   slides: Slide[];
+}
+
+const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
+  lastfm: { key: "music", emoji: "🎧", label: "Music" },
+  chesscom: { key: "chess", emoji: "♟️", label: "Chess" },
+  lichess: { key: "chess", emoji: "♟️", label: "Chess" },
+  letterboxd: { key: "film", emoji: "🎬", label: "Films" },
+  reddit: { key: "reddit", emoji: "💬", label: "Reddit" },
+  duolingo: { key: "duo", emoji: "🦉", label: "Duolingo" },
+  github: { key: "github", emoji: "👩‍💻", label: "GitHub" },
+  roblox: { key: "roblox", emoji: "🧱", label: "Roblox" },
+};
+function breakdownOf(items: FeedItem[]): NonNullable<Slide["breakdown"]> {
+  const m = new Map<string, { key: string; emoji: string; label: string; n: number }>();
+  for (const i of items) {
+    const g = GROUPS[i.source] ?? { key: i.source, emoji: "✨", label: i.source.charAt(0).toUpperCase() + i.source.slice(1) };
+    const cur = m.get(g.key);
+    if (cur) cur.n++; else m.set(g.key, { ...g, n: 1 });
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 }
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -42,7 +66,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     todays.filter(pred).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]?.id;
   const count = (pred: (i: FeedItem) => boolean) => todays.filter(pred).length;
   const slides: Slide[] = [
-    { id: "intro", emoji: "✨", label: "Today", big: plural(r.total, "update"), sub: `across ${plural(r.sources.length, "app")}` },
+    { id: "intro", emoji: "✨", label: "Today", big: plural(r.total, "update"), sub: `across ${plural(r.sources.length, "app")}`, breakdown: breakdownOf(todays) },
   ];
   if (r.songs) {
     const seen = new Set<string>();
@@ -57,7 +81,10 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
         return [{ title: i.title, artist: i.detail ?? "", art: p.imageUrl, link: p.url }];
       })
       .slice(0, 3);
+    const top = r.topTracks[0];
+    const topArt = top ? todays.map((i) => i.payload as Record<string, string | null>).find((p) => p.imageUrl && String(p.track ?? "").toLowerCase() === top.name.toLowerCase())?.imageUrl : null;
     slides.push({
+      anthem: top?.sub ? { title: top.name, artist: top.sub, art: topArt } : undefined,
       tracks, itemId: idOf((i) => i.source === "lastfm"),
       id: "music", emoji: "🎧", label: "Listening", big: plural(r.songs, "song"),
       sub: r.topArtists[0] ? `Most played: ${r.topArtists[0].name}` : undefined,

@@ -7,6 +7,59 @@ import { PlayButton } from "@/components/player/PlayButton";
 import { toggleReaction } from "@/lib/social/actions";
 import { addComment } from "@/lib/social/comments";
 
+/** Quiet background song for a story, like Instagram. Plays the top song's 30s preview, loops softly, fades in and out. */
+function useAnthem(anthem: { title: string; artist: string } | undefined, muted: boolean, hold: boolean) {
+  const a = useRef<HTMLAudioElement | null>(null);
+  const fade = useRef(0);
+  const want = useRef({ muted, hold });
+  const [ready, setReady] = useState(false);
+  const TARGET = 0.22;
+  const ramp = useCallback((to: number, done?: () => void) => {
+    const el = a.current;
+    if (!el) return;
+    cancelAnimationFrame(fade.current);
+    const from = el.volume;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / 600);
+      el.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+      if (p < 1) fade.current = requestAnimationFrame(step); else done?.();
+    };
+    fade.current = requestAnimationFrame(step);
+  }, []);
+  const key = anthem ? `${anthem.artist}\u0000${anthem.title}` : "";
+  useEffect(() => {
+    if (!anthem) return;
+    let dead = false;
+    const el = new Audio();
+    a.current = el;
+    el.loop = true; el.volume = 0;
+    fetch(`/api/preview?artist=${encodeURIComponent(anthem.artist)}&title=${encodeURIComponent(anthem.title)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { url?: string | null } | null) => {
+        if (dead || !j?.url) return;
+        el.src = j.url;
+        el.play().then(() => {
+          if (dead) return;
+          setReady(true);
+          const w = want.current;
+          if (!w.muted && !w.hold) ramp(TARGET); else el.pause();
+        }).catch(() => {});
+      })
+      .catch(() => {});
+    return () => { dead = true; setReady(false); cancelAnimationFrame(fade.current); el.pause(); el.removeAttribute("src"); el.load(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => {
+    want.current = { muted, hold };
+    const el = a.current;
+    if (!el || !ready) return;
+    if (muted || hold) ramp(0, () => el.pause());
+    else { void el.play().then(() => ramp(TARGET)).catch(() => {}); }
+  }, [muted, hold, ready, ramp]);
+  return ready;
+}
+
 const QUICK = ["🔥", "👏", "😮", "❤️", "😂"];
 
 const SLIDE_MS = 5500;
@@ -144,8 +197,12 @@ export function StoryViewer({
   const [hover, setHover] = useState(false);
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [dragY, setDragY] = useState(0);
+  const [muted, setMuted] = useState(() => { try { return localStorage.getItem("tap_story_muted") === "1"; } catch { return false; } });
+  const [typing, setTyping] = useState(false);
   const story = stories[si];
   const slide = story.slides[pi];
+  const anthem = story.slides.find((x) => x.anthem)?.anthem;
+  const hasSong = useAnthem(anthem, muted, typing);
   const color = THEME[slide.id] ?? THEME.intro;
   const down = useRef<{ x: number; y: number } | null>(null);
 
@@ -263,7 +320,10 @@ export function StoryViewer({
               <span className="text-[11px] tracking-wide text-white/55 uppercase">Day reel · today</span>
             </span>
           </Link>
-          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className="ml-auto flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button>
+          {anthem && (
+            <button type="button" aria-label={muted ? "Unmute background song" : "Mute background song"} title={hasSong || muted ? `${anthem.title} · ${anthem.artist}` : "Loading song…"} onPointerDown={stop} onPointerUp={stop} onClick={() => setMuted((m) => { const v = !m; try { localStorage.setItem("tap_story_muted", v ? "1" : "0"); } catch {} return v; })} className="ml-auto flex size-9 items-center justify-center rounded-full text-base text-white/80 hover:bg-white/10">{muted ? "🔇" : "🔊"}</button>
+          )}
+          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
         </div>
 
         <div className="pointer-events-none absolute inset-y-0 right-3 left-3 z-10 hidden items-center justify-between opacity-0 transition-opacity group-hover/card:opacity-100 sm:flex">
@@ -301,6 +361,23 @@ export function StoryViewer({
             <Visual slide={slide} color={color} />
             <Big key={`${si}-${pi}`} text={slide.big} reduced={reduced} />
             {slide.sub && <span className="font-display text-xl font-bold text-white/80">{slide.sub}</span>}
+            {slide.breakdown && slide.breakdown.length > 0 && (
+              <ul className="flex flex-col gap-2.5" aria-label="Breakdown by app">
+                {slide.breakdown.map((b) => {
+                  const max = slide.breakdown![0].n;
+                  return (
+                    <li key={b.key} className="flex items-center gap-3 text-sm font-medium">
+                      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-black/30 text-base">{b.emoji}</span>
+                      <span className="w-20 shrink-0 truncate text-white/85">{b.label}</span>
+                      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                        <span className="block h-full rounded-full" style={{ width: `${Math.max(8, (b.n / max) * 100)}%`, background: THEME[b.key] ?? color }} />
+                      </span>
+                      <span className="font-display w-7 shrink-0 text-right text-lg font-extrabold tabular-nums">{b.n}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {slide.tracks && slide.tracks.length > 0 && (
               <ul className="flex flex-col gap-2" onPointerDown={stop} onPointerUp={stop}>
                 {slide.tracks.map((t) => (
@@ -320,7 +397,7 @@ export function StoryViewer({
         </div>
 
         {story.userId !== "__me__" && slide.itemId && (
-          <Reply key={slide.itemId} itemId={slide.itemId} onFocusChange={setPaused} stop={stop} />
+          <Reply key={slide.itemId} itemId={slide.itemId} onFocusChange={(v) => { setPaused(v); setTyping(v); }} stop={stop} />
         )}
         <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap, click or swipe up for the next moment · sideways for the next person · hold to pause</p>
       </div>
