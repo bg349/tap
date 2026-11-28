@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { upcoming } from "@/lib/providers/registry";
 import { InviteButton } from "./InviteButton";
 import { LiveFeed } from "./LiveFeed";
-import { LiveNow } from "./LiveNow";
+import { LiveNow, livePosts } from "./LiveNow";
 import { groupPosts } from "@/lib/feed/group";
 import { PostCard } from "./PostCard";
 import { PostGroup } from "./PostGroup";
@@ -43,6 +43,7 @@ export async function Feed({ userId }: { userId: string }) {
   await Promise.race([syncFeed(supabase), new Promise((r) => setTimeout(r, 7000))]).catch(() => {});
   const [posts, { friends }] = await Promise.all([loadPosts(supabase, userId), loadFriendships(supabase, userId)]);
   const now = currentTime();
+  const liveIds = new Set(livePosts(posts, now, userId).map((p) => p.id));
 
   if (posts.length === 0) {
     const none = friends.length === 0;
@@ -81,7 +82,8 @@ export async function Feed({ userId }: { userId: string }) {
     <div className="flex flex-col gap-4">
       <LiveFeed knownIds={posts.map((p) => p.id)} />
       <LiveNow posts={posts} now={now} myId={userId} />
-      {groupPosts(posts).map((e, i) =>
+      {liveIds.size > 0 && <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-[var(--muted)] uppercase">Earlier</h2>}
+      {groupPosts(posts.filter((p) => !liveIds.has(p.id))).map((e, i) =>
         e.type === "group" ? (
           <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={e.posts[0].author.id === userId} />
         ) : (

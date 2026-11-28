@@ -8,18 +8,22 @@ import { LivePill } from "./LivePill";
 import { LiveSince } from "./LiveSince";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
-/** Friends with activity in the last 15 minutes, one tile each (latest post). */
-export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; myId: string }) {
+/** Friends with activity in the last 15 minutes: the latest post per friend. */
+export function livePosts(posts: FeedPost[], now: number, myId: string) {
   const seen = new Set<string>();
-  const live = posts.filter((p) => {
+  return posts.filter((p) => {
     if (p.author.id === myId || seen.has(p.author.id) || now - new Date(p.occurredAt).getTime() > LIVE_MS) return false;
     seen.add(p.author.id);
     return true;
   });
+}
+
+export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; myId: string }) {
+  const live = livePosts(posts, now, myId);
   return (
-    <section aria-label="Live now" className="rounded-3xl bg-[var(--fg)] p-4 text-[var(--bg)]">
+    <section aria-label="Live now" className="rounded-3xl bg-[var(--fg)] p-4 text-[var(--bg)] shadow-[0_0_0_2px_var(--brand),0_8px_30px_-12px_var(--brand)]">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold tracking-tight">Live now</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight"><span className="live-dot" style={{ width: 8, height: 8 }} />Live now</h2>
         <LivePill label={live.length ? `${live.length} active` : "quiet"} />
       </div>
       {live.length === 0 ? (
@@ -35,6 +39,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
                 <Avatar name={p.author.displayName} src={p.author.avatarUrl} size={40} />
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-sm font-semibold">{p.author.displayName}</span>
+                  {p.title && <span className="block truncate text-xs font-medium">{p.title}</span>}
                   <span className="block truncate text-xs opacity-70">
                     <ProviderIcon source={p.source} className="size-4" /> {getProvider(p.source)?.name ?? p.source} · {p.source === "roblox" && p.kind === "playing" && typeof p.payload.start === "number" ? (
                       <>Playing {p.title} for <LiveSince start={p.payload.start} /></>
