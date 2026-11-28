@@ -70,6 +70,13 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       if (ms.length) detail += ` · ${ms[0].title}`;
       return { headline: `played ${plural(games.length || n, "game")}`, detail };
     }
+    case "reddit": {
+      const np = posts.filter((p) => p.kind === "post").length;
+      const nc = n - np;
+      const subs = unique(posts.map((p) => (p.detail ?? "").split(" · ")[0]).filter(Boolean));
+      const parts = [np ? plural(np, "post") : "", nc ? plural(nc, "comment") : ""].filter(Boolean);
+      return { headline: "was active on Reddit", detail: parts.join(", ") + (subs.length ? ` · ${names(subs)}` : "") };
+    }
     case "letterboxd": {
       const t = unique(posts.map((p) => p.title.replace(/^(Rewatched|Watched) /, "")));
       return { headline: `watched ${plural(t.length, "film")}`, detail: names(t) };

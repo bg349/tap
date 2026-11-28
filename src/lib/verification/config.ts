@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit";
 
 export interface CodeService {
   name: string;
@@ -71,6 +71,18 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open lichess.org/account/profile and sign in.",
       "Paste the code into the Biography box (you can put it after your text). Click Save.",
+      "Come back here and press “Check now”.",
+    ],
+  },
+  reddit: {
+    name: "Reddit",
+    accountLabel: "Your Reddit username",
+    placeholder: "e.g. spez",
+    field: "About description",
+    editUrl: "https://www.reddit.com/settings/profile",
+    steps: [
+      "Open reddit.com/settings/profile and sign in.",
+      "Paste the code into the “About description” box. Click Save.",
       "Come back here and press “Check now”.",
     ],
   },
