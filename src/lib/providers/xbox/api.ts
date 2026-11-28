@@ -98,3 +98,18 @@ export async function fetchRecentTitles(xuid: string): Promise<XboxTitle[]> {
     }))
     .slice(0, 6);
 }
+
+/** The gamertag that owns the OpenXBL key: the account users message to prove ownership. */
+export async function ownerGamertag(): Promise<string | null> {
+  if (!xboxEnabled()) return null;
+  const acct = await call<{ profileUsers?: ProfileUser[] }>("/account").catch(() => null);
+  const user = acct?.profileUsers?.[0];
+  return (user && setting(user, "Gamertag")) || null;
+}
+
+/** Text of the conversation between the key owner and this xuid (what they sent to Tap's account). */
+export async function conversationText(xuid: string): Promise<string> {
+  const one = await call<unknown>(`/conversations/${xuid}`).catch(() => null);
+  const all = one ? null : await call<unknown>("/conversations").catch(() => null);
+  return JSON.stringify(one ?? all ?? "");
+}

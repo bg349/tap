@@ -10,6 +10,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
 import { signOut } from "@/app/auth/actions";
 import { SteamCard } from "./SteamCard";
+import { ownerGamertag } from "@/lib/providers/xbox/api";
 import { VerifyCard } from "./VerifyCard";
 import { DataPrivacy } from "./DataPrivacy";
 import { MasterPause } from "./PauseControls";
@@ -135,6 +136,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         <VerifyCard
           masterPaused={masterPaused}
           source="xbox"
+          tap={await ownerGamertag()}
           view={view("xbox")}
           icon={<span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#107c10] text-sm font-bold text-white">X</span>}
           blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."

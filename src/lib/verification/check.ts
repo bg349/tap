@@ -1,6 +1,6 @@
 import "server-only";
 import type { CodeSource } from "./config";
-import { lookupGamertag } from "@/lib/providers/xbox/api";
+import { conversationText, lookupGamertag } from "@/lib/providers/xbox/api";
 import { fetchLichessProfile } from "@/lib/providers/lichess/api";
 import { fetchRedditProfile } from "@/lib/providers/reddit/api";
 import { fetchDuolingoProfile } from "@/lib/providers/duolingo/api";
@@ -58,7 +58,9 @@ export async function findCode(source: CodeSource, account: string, code: string
     if (source === "xbox") {
       const who = await lookupGamertag(account);
       if (!who) return "no_such_account";
-      return hasCode(`${who.bio} ${who.proofText}`, code) ? "found" : "missing";
+      if (hasCode(`${who.bio} ${who.proofText}`, code)) return "found";
+      // Profile fields can't be edited by everyone, so a message containing the code also proves ownership.
+      return hasCode(await conversationText(who.xuid), code) ? "found" : "missing";
     }
     // letterboxd's profile page sits behind Cloudflare, but the public RSS feed is open and carries review text.
     const res = await get(`${LETTERBOXD}/${encodeURIComponent(account)}/rss/`, "application/rss+xml");
