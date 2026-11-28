@@ -29,24 +29,29 @@ const THEME: Record<string, string> = {
 function Big({ text, reduced }: { text: string; reduced: boolean }) {
   const m = text.match(/^(\d+)(.*)$/);
   const target = m ? Number(m[1]) : 0;
-  const [val, setVal] = useState(reduced ? target : 0);
+  const unit = m ? m[2].trim() : "";
+  const numRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (!m || reduced) return;
+    const el = numRef.current;
+    if (!el || reduced || !target) return;
     let raf = 0;
     const t0 = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / 800);
-      setVal(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      const p = Math.min(1, (now - t0) / 900);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
+    el.textContent = "0";
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [m, target, reduced]);
+  }, [target, reduced]);
   if (!m) return <span className="font-display text-6xl leading-none font-extrabold tracking-tight">{text}</span>;
   return (
     <span className="font-display flex flex-wrap items-baseline gap-x-3 gap-y-1 leading-none font-extrabold tracking-tight" aria-label={text}>
-      <span aria-hidden className="text-[5.5rem] tabular-nums drop-shadow-[0_4px_30px_rgba(255,255,255,0.25)]">{val}</span>
-      <span aria-hidden className="text-3xl text-white/85">{m[2].trim()}</span>
+      <span aria-hidden className="inline-block text-right text-[5.5rem] tabular-nums drop-shadow-[0_4px_30px_rgba(255,255,255,0.25)]" style={{ minWidth: `${String(target).length}ch`, fontVariantNumeric: "tabular-nums" }}>
+        <span ref={numRef}>{target}</span>
+      </span>
+      <span aria-hidden className="text-3xl text-white/85">{unit}</span>
     </span>
   );
 }

@@ -58,11 +58,11 @@ export function FriendsRow({
               <>
                 <span className="relative">
                   <span
-                    className={`block rounded-[1.6rem] p-[3px] ${
-                      story ? (unseen ? "bg-[var(--brand)] story-halo" : "border-2 border-[var(--border)]") : "border-2 border-dashed border-[var(--border)]"
+                    className={`block rounded-full p-[3px] ${
+                      story ? (unseen ? "bg-gradient-to-tr from-[var(--brand)] to-amber-400" : "border-2 border-[var(--border)]") : "border-2 border-dashed border-[var(--border)]"
                     }`}
                   >
-                    <span className="block overflow-hidden rounded-[1.4rem] border-2 border-[var(--bg)]">
+                    <span className="block rounded-full border-2 border-[var(--bg)]">
                       <Avatar name={me.name} src={me.avatarUrl} className="size-14" />
                     </span>
                   </span>
@@ -90,22 +90,19 @@ export function FriendsRow({
           const unseen = story && seen[story.userId] !== story.sig;
           const ring = story
             ? unseen
-              ? "bg-[var(--brand)] story-halo"
+              ? "bg-gradient-to-tr from-[var(--brand)] to-amber-400"
               : "border-2 border-[var(--border)]"
             : f.hasNew
-              ? "bg-[var(--brand)] story-halo"
+              ? "bg-gradient-to-tr from-[var(--brand)] to-amber-400"
               : "border-2 border-[var(--border)]";
           const body = (
             <>
               <span className="relative">
-                <span className={`block rounded-[1.6rem] p-[3px] ${ring}`}>
-                  <span className="block overflow-hidden rounded-[1.4rem] border-2 border-[var(--bg)]">
+                <span className={`block rounded-full p-[3px] ${ring}`}>
+                  <span className="block rounded-full border-2 border-[var(--bg)]">
                     <Avatar name={f.name} src={f.avatarUrl} className="size-14" />
                   </span>
                 </span>
-                {story && unseen && (
-                  <span className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full border-2 border-[var(--bg)] bg-[var(--brand)] px-1 text-[10px] leading-4 font-bold text-[var(--brand-ink)]">{story.slides.length}</span>
-                )}
                 {f.active && (
                   <span title="Active now" className="absolute right-0.5 bottom-0.5 size-4 rounded-full border-2 border-[var(--bg)] bg-[var(--win)]" />
                 )}
