@@ -57,7 +57,7 @@ export function AppGrid({ items }: { items: AppItem[] }) {
       {groups.map(([c, list]) => (
         <section key={c} className="mt-8">
           <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">{c}</h2>
-          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-start gap-4">
             {list.map((i) => <div key={i.id} className="h-full min-w-0">{i.node}</div>)}
           </div>
         </section>
