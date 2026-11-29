@@ -83,8 +83,11 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
         <button className="h-12 rounded-xl bg-[var(--brand)] px-5 font-semibold text-[var(--brand-ink)]">Search</button>
       </form>
 
-      <Link href="/invite" className="mt-3 inline-block text-sm font-medium underline-offset-4 hover:underline">
-        Invite friends with a link or QR code
+      <Link
+        href="/invite"
+        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--brand)] font-semibold text-[var(--brand)] transition hover:bg-[var(--brand)] hover:text-[var(--brand-ink)]"
+      >
+        <span aria-hidden>✉️</span> Invite friends
       </Link>
 
       {q.trim().length >= 2 && (
@@ -129,6 +132,9 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
             <EmptyArt glyph="👋" />
             <p className="mt-2 font-display text-lg font-bold">No friends yet</p>
             <p className="mt-1 text-sm text-[var(--muted)]">Search for a friend&apos;s username above to send a request. Once they accept, you&apos;ll see each other&apos;s activity.</p>
+            <Link href="/invite" className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]">
+              Invite friends
+            </Link>
           </div>
         ) : (
           <ul className="mt-1 divide-y divide-[var(--border)]">
