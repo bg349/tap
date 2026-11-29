@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.28.0",
+    date: "2026-11-29",
+    title: "Choose how far back friends can look",
+    notes: [
+      "New Tapcap history setting in Account: Today only, 7 days, 30 days, 90 days or All time.",
+      "Friends can only replay Tapcaps inside the window you pick. You always see your whole archive.",
+    ],
+  },
+  {
     version: "1.27.0",
     date: "2026-11-29",
     title: "See what friends have linked",

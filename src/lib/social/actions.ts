@@ -143,3 +143,11 @@ export async function tapBack(notificationId: string): Promise<"sent" | "expired
   revalidatePath("/notifications");
   return data === "sent" || data === "expired" ? data : "unavailable";
 }
+
+/** How far back friends can browse my Tapcap archive: 1, 7, 30 or 90 days, or null for all time. */
+export async function setTapcapDays(days: number | null) {
+  const { user, supabase } = await me();
+  const v = days === null ? null : [1, 7, 30, 90].includes(days) ? days : null;
+  await supabase.from("profiles").update({ tapcap_days: v }).eq("id", user.id);
+  revalidatePath("/", "layout");
+}

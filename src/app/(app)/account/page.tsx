@@ -18,6 +18,7 @@ import { VerifyCard } from "./VerifyCard";
 import { DataPrivacy } from "./DataPrivacy";
 import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "./PushSettings";
+import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
 import { AppGrid, type AppItem } from "./AppGrid";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -83,6 +84,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   // Separate read so the page keeps working before the join-in column exists.
   const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", user.id).maybeSingle();
   const { data: pt } = await supabase.from("push_prefs").select("tapcap,tapcap_hour").eq("user_id", user.id).maybeSingle();
+  const { data: th } = await supabase.from("profiles").select("tapcap_days").eq("id", user.id).maybeSingle();
+  const tapcapDays = (th as { tapcap_days?: number | null } | null)?.tapcap_days ?? null;
   let vapidKey = "";
   try {
     const { data: pk } = await supabase.rpc("push_public_key");
@@ -152,6 +155,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       </div>
 
       <AppGrid items={apps} />
+
+      <TapcapHistory days={tapcapDays} />
 
       <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} />
 

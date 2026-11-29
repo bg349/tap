@@ -8,14 +8,14 @@ import { TapcapArchive, type ArchiveDay } from "@/components/stories/TapcapArchi
 import { buildSlides, storySig } from "@/lib/feed/stories";
 import { viewerTz } from "@/lib/feed/streaks-query";
 import { dayKey } from "@/lib/feed/streaks";
-import { SHELVED_IN } from "@/lib/providers/shelved";
+import { SHELVED_IN, SHELVED_SOURCES } from "@/lib/providers/shelved";
 import type { FeedItem } from "@/lib/providers/types";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Tapcap archive · Tap" };
 
-const DAYS = 84; // 12 weeks
+const MAX_DAYS = 84; // 12 weeks
 
 export default function TapcapsPage(props: PageProps<"/u/[handle]/tapcaps">) {
   return (
@@ -48,13 +48,21 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
   const isSelf = relation.state === "self";
   if (!isSelf && relation.state !== "friends") redirect(`/u/${p.handle}`);
 
+  // The owner's "how far back" setting (null = all time). Owners always see everything.
+  const { data: lim } = await supabase.from("profiles").select("tapcap_days").eq("id", p.id).maybeSingle();
+  const limit = (lim as { tapcap_days?: number | null } | null)?.tapcap_days ?? null;
+  const DAYS = isSelf || !limit ? MAX_DAYS : Math.min(MAX_DAYS, limit);
+
   const tz = await viewerTz();
   const now = Date.now();
   const since = new Date(now - (DAYS + 2) * 86_400_000).toISOString();
   // RLS hides anything this viewer isn't allowed to see (paused apps, private sessions, audience, blocks, deleted rows).
-  const { data } = await supabase
-    .from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
-    .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(3000);
+  // Enforced in the database: tapcap_items clamps friends to the owner's window.
+  const rpc = await supabase.rpc("tapcap_items", { p_user: p.id, p_since: since });
+  const data = rpc.error
+    ? (await supabase.from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
+        .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(3000)).data
+    : (rpc.data as { id: string; source: string; kind: string; title: string; detail: string | null; payload: unknown; occurred_at: string }[] | null)?.filter((r) => !(SHELVED_SOURCES as readonly string[]).includes(r.source));
   const byDay = new Map<string, FeedItem[]>();
   for (const r of data ?? []) {
     const it = { id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail, payload: r.payload ?? {}, occurredAt: r.occurred_at } as FeedItem;
@@ -91,10 +99,10 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
       <div className="mt-6">
         <Link href={isSelf ? "/profile" : `/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← {isSelf ? "Profile" : `@${p.handle}`}</Link>
         <h1 className="truncate text-3xl font-semibold tracking-tight">{isSelf ? "Your" : `${p.display_name}'s`} Tapcaps</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">{total} {total === 1 ? "day" : "days"} to replay in the last 12 weeks. Tap a highlighted day.</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">{total} {total === 1 ? "day" : "days"} to replay in the last {DAYS === 84 ? "12 weeks" : DAYS === 1 ? "day" : `${DAYS} days`}. Tap a highlighted day.</p>
       </div>
       <section className={`${card} rise mt-6`}>
-        <div className="eyebrow mb-3">{months.length > 1 ? "Last 12 weeks" : "This month"}</div>
+        <div className="eyebrow mb-3">{DAYS === 84 ? (months.length > 1 ? "Last 12 weeks" : "This month") : DAYS === 1 ? "Today" : `Last ${DAYS} days`}</div>
         <TapcapArchive days={days} me={isSelf ? { name: p.display_name, handle: p.handle } : undefined} />
       </section>
       {total === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No Tapcaps yet. They appear on days with shared taps.</p>}
