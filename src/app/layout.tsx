@@ -61,7 +61,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
+      <head>
+        {/* Applies a saved light/dark choice before first paint so there is no flash of the wrong theme. */}
+        <script dangerouslySetInnerHTML={{ __html: 'try{var t=localStorage.getItem("tap_theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);var c=t==="dark"?"#0f0e12":"#f3f1ec";document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(m){m.content=c})}}catch(e){}' }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans"><SplashScreen /><SplashHide /><PlayerProvider>{children}
         <SiteFooter />
         <RegisterSW />

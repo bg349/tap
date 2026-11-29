@@ -21,6 +21,7 @@ import { PushSettings } from "./PushSettings";
 import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
 import { CalmToggle, LeaderboardOptOut } from "@/components/privacy/CalmMode";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { AppGrid, type AppItem } from "./AppGrid";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { anilistEnabled } from "@/lib/providers/anilist";
@@ -187,6 +188,9 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <p className="mt-3 px-1 text-sm text-[var(--muted)]">
         Sharing here is always optional. Nobody sees who looked at your stories, there are no public like counts, and muting a friend is silent. Pause whenever you like and nobody is told.
       </p>
+
+      <h2 className="mt-12 text-xl font-semibold tracking-tight">Look and feel</h2>
+      <ThemeToggle />
 
       <h2 className="mt-12 text-xl font-semibold tracking-tight">Your data and account</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">Download everything, or delete your account for good.</p>
