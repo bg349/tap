@@ -159,8 +159,9 @@ export function ActivityPanel() {
       .channel("activity-panel")
       .on("postgres_changes", { event: "*", schema: "public", table: "items" }, schedule)
       .subscribe();
-    const poll = setInterval(() => void load(), 60_000);
-    const tick = setInterval(() => setNow(Date.now()), 30_000);
+    // Skip background polling while the tab is hidden; the visibilitychange handler refreshes on return.
+    const poll = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 60_000);
+    const tick = setInterval(() => { if (document.visibilityState === "visible") setNow(Date.now()); }, 30_000);
     const onVisible = () => document.visibilityState === "visible" && void load();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
