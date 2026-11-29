@@ -20,11 +20,11 @@ export const RELEASES: Release[] = [
   {
     version: "1.29.0",
     date: "2026-11-29",
-    title: "Friend groups",
+    title: "Circles",
     notes: [
-      "Make small circles like Roommates or Chess club from your friends, under Groups.",
-      "Each group has its own feed, Live now and leaderboard. Switch between All and your groups at the top of Home.",
-      "Groups are private to you: friends aren't told and see nothing new. Everyone's own sharing settings still apply.",
+      "Make circles like Roommates or Chess club from your friends, under Circles.",
+      "Each circle has its own feed, Live now and leaderboard. Switch between All and your circles at the top of Home.",
+      "Circles are private to you: friends aren't told and see nothing new. Everyone's own sharing settings still apply.",
     ],
   },
   {

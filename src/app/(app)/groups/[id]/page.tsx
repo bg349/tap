@@ -19,14 +19,14 @@ import { loadGroup } from "@/lib/social/groups";
 import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Group · Tap" };
+export const metadata: Metadata = { title: "Circle · Tap" };
 
 export default function GroupPage(props: PageProps<"/groups/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/groups" className="text-sm font-medium underline-offset-4 hover:underline">All groups</Link>
+        <Link href="/groups" className="text-sm font-medium underline-offset-4 hover:underline">All circles</Link>
       </header>
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content params={props.params} searchParams={props.searchParams} />
@@ -56,7 +56,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display truncate text-3xl font-extrabold tracking-tight">{group.name}</h1>
-          <p className="text-sm text-[var(--muted)]">{memberIds.length} {memberIds.length === 1 ? "friend" : "friends"} · only you can see this group</p>
+          <p className="text-sm text-[var(--muted)]">{memberIds.length} {memberIds.length === 1 ? "friend" : "friends"} · only you can see this circle</p>
         </div>
         <Link href={editing ? base : `${base}?edit=1`} className="shrink-0 rounded-full border border-[var(--border)] px-4 py-1.5 text-sm font-medium">
           {editing ? "Done" : "Edit"}
@@ -72,7 +72,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
         <form action={saveMembers.bind(null, id)} className={`${card} mt-5`}>
           <h2 className="font-display text-lg font-bold">Who&apos;s in</h2>
           {group.friends.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--muted)]">Add some friends first, then you can group them.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">Add some friends first, then you can add them to a circle.</p>
           ) : (
             <ul className="mt-2 divide-y divide-[var(--border)]">
               {group.friends.map((f) => (
@@ -92,12 +92,12 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
           <button type="submit" className="mt-3 h-12 w-full rounded-xl bg-[var(--brand)] font-semibold text-[var(--brand-ink)]">Save members</button>
         </form>
         <form action={renameGroup.bind(null, id)} className={`${card} mt-4 flex gap-2`}>
-          <input name="name" defaultValue={group.name} required maxLength={30} aria-label="Group name" className={input} />
+          <input name="name" defaultValue={group.name} required maxLength={30} aria-label="Circle name" className={input} />
           <button type="submit" className="h-12 shrink-0 rounded-xl border border-[var(--border)] px-5 font-medium">Rename</button>
         </form>
         <form action={deleteGroup.bind(null, id)} className="mt-4 text-center">
-          <button type="submit" className="text-sm font-medium text-red-600 underline-offset-4 hover:underline">Delete this group</button>
-          <p className="mt-1 text-xs text-[var(--muted)]">Your friends stay friends. Only the group goes.</p>
+          <button type="submit" className="text-sm font-medium text-red-600 underline-offset-4 hover:underline">Delete this circle</button>
+          <p className="mt-1 text-xs text-[var(--muted)]">Your friends stay friends. Only the circle goes.</p>
         </form>
       </>
     );
@@ -164,7 +164,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
       {tabs}
       <div className="mt-4 flex flex-col gap-4">
         <LiveNow posts={posts} now={now} myId={user.id} />
-        {posts.length === 0 && <p className={`${card} text-center text-sm text-[var(--muted)]`}>Nothing from this group yet.</p>}
+        {posts.length === 0 && <p className={`${card} text-center text-sm text-[var(--muted)]`}>Nothing from this circle yet.</p>}
         {groupPosts(posts.filter((p) => !liveIds.has(p.id))).map((e, i) =>
           e.type === "group" ? (
             <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={false} />

@@ -8,7 +8,7 @@ import { createGroup } from "@/lib/social/group-actions";
 import { loadGroups } from "@/lib/social/groups";
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Groups · Tap" };
+export const metadata: Metadata = { title: "Circles · Tap" };
 
 export default function GroupsPage() {
   return (
@@ -17,7 +17,7 @@ export default function GroupsPage() {
         <Logo />
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <PageHead icon="friends" title="Groups" sub="Small circles of friends with their own feed and leaderboard. Only you can see them." />
+      <PageHead icon="friends" title="Circles" sub="Small groups of friends with their own feed and leaderboard. Only you can see them." />
       <Suspense fallback={<div className={`${card} mt-6 h-40 animate-pulse`} />}>
         <Content />
       </Suspense>
@@ -32,11 +32,11 @@ async function Content() {
   return (
     <>
       <form action={createGroup} className="mt-6 flex gap-2">
-        <input name="name" required maxLength={30} autoComplete="off" placeholder="New group, e.g. Roommates" aria-label="Group name" className={input} />
+        <input name="name" required maxLength={30} autoComplete="off" placeholder="New circle, e.g. Roommates" aria-label="Circle name" className={input} />
         <button type="submit" className="h-12 shrink-0 rounded-xl bg-[var(--brand)] px-5 font-semibold text-[var(--brand-ink)]">Create</button>
       </form>
       {groups.length === 0 ? (
-        <p className={`${card} mt-4 text-center text-sm text-[var(--muted)]`}>No groups yet. Make one, then pick which friends are in it.</p>
+        <p className={`${card} mt-4 text-center text-sm text-[var(--muted)]`}>No circles yet. Make one, then pick which friends are in it.</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {groups.map((g) => (
