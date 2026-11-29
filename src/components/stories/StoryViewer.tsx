@@ -329,7 +329,8 @@ export function StoryViewer({
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="font-display truncate text-base font-bold">{story.name}</span>
-              <span className="text-[11px] tracking-wide text-white/55 uppercase">{story.label ?? "TapCap · today"}</span>
+              <span className="text-[11px] tracking-wide text-white/55 uppercase">{story.label ?? "TapCap · today"}{story.milestone ? ` ${story.milestone.emoji}` : ""}</span>
+              {story.milestone && <span className="text-[11px] font-semibold text-white/80">{story.milestone.label}</span>}
             </span>
           </Link>
           {anthem && (

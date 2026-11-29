@@ -7,7 +7,9 @@ import { AppShell } from "@/components/shell/AppShell";
 import { currentTime } from "@/lib/feed/time";
 import { loadPosts } from "@/lib/feed/queries";
 import { buildSlides, storySig, type Story } from "@/lib/feed/stories";
+import { milestoneFor, tapcapLabel, tapcapNumbers } from "@/lib/tapcap/number";
 import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
+import { dayKey } from "@/lib/feed/streaks";
 import type { FeedItem } from "@/lib/providers/types";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -78,11 +80,15 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     byUser.set(r.user_id, list);
   }
   const streaks = await loadStreaks(supabase, ids, tz);
+  const myNumbers = await tapcapNumbers(supabase, userId, tz);
+  const myNo = myNumbers.get(dayKey(now, tz));
   const mk = (id: string, handle: string, nm: string, avatarUrl?: string | null): Story | null => {
     const real = id === "__me__" ? userId : id;
     const items = byUser.get(real) ?? [];
     const slides = buildSlides(items, tz, streaks.get(real)?.overall.current ?? 0, now);
-    return slides.length ? { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), slides } : null;
+    if (!slides.length) return null;
+    const own = id === "__me__" && myNo ? { tapcapNo: myNo, milestone: milestoneFor(myNo), label: tapcapLabel(myNo, "today") } : {};
+    return { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), slides, ...own };
   };
   const stories = [
     mk("__me__", "", "You", me?.avatar_url),

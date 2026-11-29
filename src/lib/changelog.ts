@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.33.0",
+    date: "2026-11-29",
+    title: "TapCap numbers and milestones",
+    notes: [
+      "Every TapCap now has your own number: TapCap No. 12 is your 12th day on Tap.",
+      "Hit a milestone (1, 7, 10, 30, 50, 100, 200, 365 and beyond) and your TapCap gets a special badge.",
+    ],
+  },
+  {
     version: "1.32.0",
     date: "2026-11-29",
     title: "Friendlier names and bios",

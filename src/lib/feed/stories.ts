@@ -33,6 +33,9 @@ export interface Story {
   sig: string;
   /** Header text for archived days, e.g. "TapCap · Nov 12". Defaults to "TapCap · today". */
   label?: string;
+  /** This person's own TapCap number (their Nth active day) and the milestone it hits, if any. */
+  tapcapNo?: number;
+  milestone?: { n: number; emoji: string; label: string; blurb: string } | null;
   slides: Slide[];
 }
 

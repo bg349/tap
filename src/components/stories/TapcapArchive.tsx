@@ -26,7 +26,7 @@ export function TapcapArchive({ days, me }: { days: ArchiveDay[]; me?: { name: s
           if (!d.story) return <div key={i} className={`${base} bg-[var(--surface-2)] text-[var(--muted)] opacity-50`}>{n}</div>;
           const a = 0.35 + 0.65 * (d.count / max);
           return (
-            <button key={i} type="button" onClick={() => setOpen(d.story)} aria-label={`Open TapCap for ${d.story.label?.replace("TapCap · ", "")}, ${d.count} taps`}
+            <button key={i} type="button" onClick={() => setOpen(d.story)} aria-label={`Open TapCap for ${d.story.label?.replace(/^TapCap (No\. \d+ )?· /, "")}, ${d.count} taps`}
               className={`${base} font-semibold text-[var(--brand-ink)] transition-transform active:scale-95`} style={{ background: "var(--brand)", opacity: a }}>
               {n}
             </button>

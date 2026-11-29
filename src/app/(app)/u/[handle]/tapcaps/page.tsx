@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { TapcapArchive, type ArchiveDay } from "@/components/stories/TapcapArchive";
 import { buildSlides, storySig } from "@/lib/feed/stories";
+import { milestoneFor, tapcapLabel, tapcapNumbers } from "@/lib/tapcap/number";
 import { viewerTz } from "@/lib/feed/streaks-query";
 import { dayKey } from "@/lib/feed/streaks";
 import { SHELVED_IN, SHELVED_SOURCES } from "@/lib/providers/shelved";
@@ -71,6 +72,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
     if (list) list.push(it); else byDay.set(k, [it]);
   }
 
+  const numbers = await tapcapNumbers(supabase, p.id, tz);
   const today = dayKey(now, tz);
   const days: ArchiveDay[] = [];
   let total = 0;
@@ -85,7 +87,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
         const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
         story = {
           userId: isSelf ? "__me__" : p.id, handle: p.handle, name: isSelf ? "You" : p.display_name, avatarUrl: p.avatar_url,
-          sig: storySig(items), label: `TapCap · ${pretty}`, slides,
+          sig: storySig(items), label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), slides,
         };
         total++;
       }
