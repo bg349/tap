@@ -40,7 +40,7 @@ export function ProviderIcon({ source, className = "size-5", style, image, title
   const l = LOGOS[source];
   if (!l) return <span aria-hidden className={base} style={{ background: "var(--surface-2)", ...style }} />;
   return (
-    <span aria-hidden={image && title ? undefined : true} title={title ?? undefined} className={`${base} ${image ? "relative overflow-hidden" : ""}`} style={{ background: l.bg, ...style }}>
+    <span aria-hidden={image && title ? undefined : true} data-tip={title ?? undefined} className={`${base} ${image ? "relative overflow-hidden" : ""}`} style={{ background: l.bg, ...style }}>
       <svg viewBox="0 0 24 24" fill="#fff" className="size-[62%]">
         <path d={l.path} />
       </svg>

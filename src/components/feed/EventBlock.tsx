@@ -39,7 +39,7 @@ export function Equalizer({ className = "" }: { className?: string }) {
 export function ArtTile({ src, icon, accent, w, h, className = "", label }: { src?: string | null; icon?: ReactNode; accent: string; w: number; h: number; className?: string; label?: string }) {
   return (
     <span
-      title={label}
+      data-tip={label}
       className={`relative grid shrink-0 place-items-center overflow-hidden rounded-xl text-xl text-white shadow-lg ring-1 ring-white/10 ${className}`}
       style={{ width: w, height: h, background: `linear-gradient(145deg, color-mix(in srgb, ${accent} 85%, #fff), color-mix(in srgb, ${accent} 55%, #000))` } as CSSProperties}
     >

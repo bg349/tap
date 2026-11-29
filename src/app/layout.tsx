@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsNew } from "@/components/WhatsNew";
 import { SplashScreen, SplashHide } from "@/components/Splash";
 import { RegisterSW } from "@/components/RegisterSW";
+import { HoverTip } from "@/components/HoverTip";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["700", "800"] });
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans"><SplashScreen /><SplashHide /><PlayerProvider>{children}
         <SiteFooter />
         <RegisterSW />
+        <HoverTip />
         <WhatsNew /></PlayerProvider>
       </body>
     </html>

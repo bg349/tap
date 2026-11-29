@@ -19,7 +19,7 @@ const AVG_TRACK_MIN = 3.5;
 export function Tile({ src, label, tip, w, h, accent, className = "" }: { src: string | null; label: string; tip?: string; w: number; h: number; accent: string; className?: string }) {
   return (
     <span
-      title={tip ?? label}
+      data-tip={tip ?? label}
       className={`relative inline-block shrink-0 overflow-hidden rounded-lg bg-[var(--surface-3,var(--surface))] ${className}`}
       style={{ width: w, height: h, background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 55%, #000), color-mix(in srgb, ${accent} 20%, #000))` }}
     >
