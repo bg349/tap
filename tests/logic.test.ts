@@ -151,3 +151,11 @@ test("TapCap seasons: all of December is the winter holiday theme", () => {
   assert.equal(seasonFor("2026-10-31").id, "spooky");
   assert.equal(paletteFor("2026-12-03").length, 5);
 });
+
+test("stories are never gated by the 8 PM TapCap lock", async () => {
+  const { readFileSync } = await import("node:fs");
+  const row = readFileSync(new URL("../src/components/home/FriendsRow.tsx", import.meta.url), "utf8");
+  assert.ok(!/tapcap\/schedule|isTapcapOpen/.test(row), "FriendsRow must open stories without checking the TapCap lock");
+  const feed = readFileSync(new URL("../src/components/home/HomeFeed.tsx", import.meta.url), "utf8");
+  assert.match(feed, /live: true/, "pre-8 PM stories are marked live (no TapCap label/PNG)");
+});

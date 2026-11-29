@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Story } from "@/lib/feed/stories";
 import { TapcapDrop } from "./TapcapDrop";
-import { dayKey } from "@/lib/feed/streaks";
-import { isTapcapOpen } from "@/lib/tapcap/schedule";
 
 import { Avatar } from "./Avatar";
 import dynamic from "next/dynamic";
@@ -91,12 +89,7 @@ export function FriendsRow({
               </>
             );
             return story ? (
-              <button type="button" onClick={() => {
-                // Before 8 PM your TapCap is closed: the TapCap page shows the countdown.
-                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-                const nowMs = Date.now();
-                if (!isTapcapOpen(story.day ?? dayKey(nowMs, tz), nowMs, tz)) router.push("/tapcap"); else setOpen(idx!);
-              }} aria-label="View your TapCap" className="flex w-16 flex-col items-center gap-1.5">
+              <button type="button" onClick={() => setOpen(idx!)} aria-label="View your story" className="flex w-16 flex-col items-center gap-1.5">
                 {inner}
               </button>
             ) : (

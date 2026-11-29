@@ -35,6 +35,8 @@ export interface Story {
   label?: string;
   /** This person's own TapCap number (their Nth active day) and the milestone it hits, if any. */
   tapcapNo?: number;
+  /** Before the 8 PM TapCap drop: live activity only, no TapCap label, milestone or PNG card. */
+  live?: boolean;
   milestone?: { n: number; emoji: string; label: string; blurb: string } | null;
   /** The local day this story covers (YYYY-MM-DD); seeds the daily TapCap card look. */
   day?: string;

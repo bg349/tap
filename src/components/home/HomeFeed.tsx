@@ -15,6 +15,7 @@ import { loadFriendships } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { GroupTabs } from "./GroupTabs";
 import { FriendsRow, type Friend } from "./FriendsRow";
+import { isTapcapOpen } from "@/lib/tapcap/schedule";
 
 /** Logged-in homepage. Returns null when signed out so the caller can show the landing page. */
 export async function HomeFeed() {
@@ -82,13 +83,14 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
   const streaks = await loadStreaks(supabase, ids, tz);
   const myNumbers = await tapcapNumbers(supabase, userId, tz);
   const myNo = myNumbers.get(dayKey(now, tz));
+  const tapcapOpen = isTapcapOpen(dayKey(now, tz), now, tz); // stories stay live all day; only the TapCap card waits for 8 PM
   const mk = (id: string, handle: string, nm: string, avatarUrl?: string | null): Story | null => {
     const real = id === "__me__" ? userId : id;
     const items = byUser.get(real) ?? [];
     const slides = buildSlides(items, tz, streaks.get(real)?.overall.current ?? 0, now);
     if (!slides.length) return null;
-    const own = id === "__me__" && myNo ? { tapcapNo: myNo, milestone: milestoneFor(myNo), label: tapcapLabel(myNo, "today") } : {};
-    return { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), day: dayKey(now, tz), slides, ...own };
+    const own = id === "__me__" && myNo && tapcapOpen ? { tapcapNo: myNo, milestone: milestoneFor(myNo), label: tapcapLabel(myNo, "today") } : {};
+    return { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), day: dayKey(now, tz), slides, ...(tapcapOpen ? {} : { live: true }), ...own };
   };
   const stories = [
     mk("__me__", "", "You", me?.avatar_url),

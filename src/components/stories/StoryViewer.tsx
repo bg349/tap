@@ -333,17 +333,17 @@ export function StoryViewer({
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="font-display truncate text-base font-bold">{story.name}</span>
-              <span className="text-[11px] tracking-wide text-white/55 uppercase">{story.label ?? "TapCap · today"}{story.milestone ? ` ${story.milestone.emoji}` : ""}</span>
+              <span className="text-[11px] tracking-wide text-white/55 uppercase">{story.live ? "Today · live" : story.label ?? "TapCap · today"}{story.milestone ? ` ${story.milestone.emoji}` : ""}</span>
               {story.milestone && <span className="text-[11px] font-semibold text-white/80">{story.milestone.label}</span>}
             </span>
           </Link>
           {anthem && (
             <button type="button" aria-label={muted ? "Unmute background song" : "Mute background song"} title={hasSong || muted ? `${anthem.title} · ${anthem.artist}` : "Loading song…"} onPointerDown={stop} onPointerUp={stop} onClick={() => setMuted((m) => { const v = !m; try { localStorage.setItem("tap_story_muted", v ? "1" : "0"); } catch {} return v; })} className="ml-auto flex size-9 items-center justify-center rounded-full text-base text-white/80 hover:bg-white/10">{muted ? "🔇" : "🔊"}</button>
           )}
-          {TAPCAP_SHARE_ENABLED && story.userId === "__me__" && me?.handle && (
+          {TAPCAP_SHARE_ENABLED && !story.live && story.userId === "__me__" && me?.handle && (
             <button type="button" aria-label="Save my TapCap as a picture" onPointerDown={stop} onPointerUp={stop} disabled={saving === "busy"} onClick={async () => { setSaving("busy"); const r = await saveTapcapCard(cardDataFromStory(story, me, story.day ?? new Date().toLocaleDateString("en-CA"))); setSaving(r === "failed" ? null : "done"); if (r !== "failed") setTimeout(() => setSaving(null), 1800); else setSaving(null); }} className={`${anthem ? "" : "ml-auto "}h-8 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-[var(--brand-ink)] disabled:opacity-60`}>{saving === "busy" ? "Making…" : saving === "done" ? "Saved ✓" : "Save PNG"}</button>
           )}
-          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (TAPCAP_SHARE_ENABLED && story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
+          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (TAPCAP_SHARE_ENABLED && !story.live && story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
         </div>
 
         <div className="pointer-events-none absolute inset-y-0 right-3 left-3 z-10 hidden items-center justify-between opacity-0 transition-opacity group-hover/card:opacity-100 sm:flex">
