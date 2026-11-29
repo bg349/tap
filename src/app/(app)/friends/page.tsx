@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Avatar } from "@/components/feed/Avatar";
 import { FriendButton } from "@/components/feed/FriendButton";
 import { PageHead, Logo } from "@/components/Logo";
+import { SafetyMenu } from "@/components/social/SafetyMenu";
 import { EmptyArt } from "@/components/EmptyArt";
 import { card, input } from "@/components/ui";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
@@ -57,6 +58,25 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
     loadFriendships(supabase, user.id),
     searchPeople(supabase, user.id, q),
   ]);
+
+  // Recently active first: newest visible item per friend (database rules decide what is visible), then the rest A to Z.
+  const friendIds = friends.map((f) => f.person.id);
+  const [{ data: latest }, { data: myMutes }] = await Promise.all([
+    friendIds.length
+      ? supabase.from("items").select("user_id,occurred_at").in("user_id", friendIds).order("occurred_at", { ascending: false }).limit(300)
+      : Promise.resolve({ data: [] as { user_id: string; occurred_at: string }[] }),
+    supabase.from("mutes").select("muted").eq("muter", user.id),
+  ]);
+  const lastSeen = new Map<string, string>();
+  for (const r of latest ?? []) if (!lastSeen.has(r.user_id)) lastSeen.set(r.user_id, r.occurred_at);
+  const mutedIds = new Set((myMutes ?? []).map((m) => m.muted as string));
+  const ordered = [...friends].sort((x, y) => {
+    const a = lastSeen.get(x.person.id), b = lastSeen.get(y.person.id);
+    if (a && b) return a < b ? 1 : -1;
+    if (a) return -1;
+    if (b) return 1;
+    return x.person.displayName.localeCompare(y.person.displayName);
+  });
 
   const relationOf = (id: string): Relation => {
     const f = friends.find((x) => x.person.id === id);
@@ -139,8 +159,18 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
           </div>
         ) : (
           <ul className="mt-1 divide-y divide-[var(--border)]">
-            {friends.map(({ friendshipId, person }) => (
-              <PersonRow key={friendshipId} person={person} />
+            {ordered.map(({ friendshipId, person }) => (
+              <PersonRow key={friendshipId} person={person}>
+                <details className="relative">
+                  <summary aria-label={`More for ${person.displayName}`} className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-lg text-[var(--muted)] hover:bg-[var(--surface-2)] [&::-webkit-details-marker]:hidden">⋯</summary>
+                  <div className="absolute right-0 z-10 mt-1 flex w-64 flex-wrap items-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow)]">
+                    <SafetyMenu userId={person.id} name={person.displayName} muted={mutedIds.has(person.id)} />
+                    <form action={removeFriendship.bind(null, friendshipId)}>
+                      <button className="h-7 rounded-full px-2 text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--fg)]" title="Unfriend. They won't be told.">Remove</button>
+                    </form>
+                  </div>
+                </details>
+              </PersonRow>
             ))}
           </ul>
         )}
