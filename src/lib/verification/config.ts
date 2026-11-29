@@ -174,12 +174,12 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     name: "Duolingo",
     accountLabel: "Your Duolingo username",
     placeholder: "e.g. luis",
-    field: "Bio",
+    field: "Name",
     editUrl: "https://www.duolingo.com/settings/account",
     steps: [
       "Open duolingo.com in a browser and sign in, then go to Settings → Profile.",
-      "Paste the code into the Bio box (you can put it after your text). Click Save changes.",
-      "Make sure your profile is public, then come back here and press “Check now”.",
+      "Paste the code into the Name box (you can put it after your name). Click Save changes.",
+      "Make sure your profile is public, then come back here and press “Check now”. You can change your name back afterwards.",
     ],
   },
 };

@@ -94,7 +94,7 @@ export async function findCode(source: CodeSource, account: string, code: string
     if (source === "duolingo") {
       const p = await fetchDuolingoProfile(account);
       if (!p) return "no_such_account";
-      return hasCode(p.bio, code) ? "found" : "missing";
+      return hasCode(`${p.name} ${p.bio}`, code) ? "found" : "missing";
     }
     if (source === "xbox") {
       const who = await lookupGamertag(account);
