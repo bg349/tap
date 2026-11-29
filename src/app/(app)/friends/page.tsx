@@ -85,7 +85,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
 
       <Link
         href="/invite"
-        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--brand)] font-semibold text-[var(--brand)] transition hover:bg-[var(--brand)] hover:text-[var(--brand-ink)]"
+        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-semibold text-[var(--brand-ink)]"
       >
         <span aria-hidden>✉️</span> Invite friends
       </Link>
