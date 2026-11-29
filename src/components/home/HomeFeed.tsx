@@ -88,7 +88,7 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     const slides = buildSlides(items, tz, streaks.get(real)?.overall.current ?? 0, now);
     if (!slides.length) return null;
     const own = id === "__me__" && myNo ? { tapcapNo: myNo, milestone: milestoneFor(myNo), label: tapcapLabel(myNo, "today") } : {};
-    return { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), slides, ...own };
+    return { userId: id, handle, name: nm, avatarUrl, sig: storySig(items), day: dayKey(now, tz), slides, ...own };
   };
   const stories = [
     mk("__me__", "", "You", me?.avatar_url),

@@ -87,7 +87,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
         const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
         story = {
           userId: isSelf ? "__me__" : p.id, handle: p.handle, name: isSelf ? "You" : p.display_name, avatarUrl: p.avatar_url,
-          sig: storySig(items), label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), slides,
+          sig: storySig(items), day, label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), slides,
         };
         total++;
       }

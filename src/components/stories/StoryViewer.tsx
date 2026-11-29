@@ -5,10 +5,10 @@ import type { Slide, Story } from "@/lib/feed/stories";
 import { Avatar } from "@/components/Avatar";
 import { PlayButton } from "@/components/player/PlayButton";
 import { usePlayer } from "@/components/player/PlayerProvider";
-import { shareCard } from "@/components/recap/RecapShare";
+import { cardDataFromStory, saveTapcapCard } from "@/lib/tapcap/card";
 
-// TapCap sharing is off to keep the daily TapCap exclusive. Flip to true to bring the Share button back.
-const TAPCAP_SHARE_ENABLED = false;
+// Your own TapCap can be saved/shared as a daily PNG card (story-sized 9:16). Friends' TapCaps never get the button.
+const TAPCAP_SHARE_ENABLED = true;
 import { toggleReaction } from "@/lib/social/actions";
 import { addComment } from "@/lib/social/comments";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -209,6 +209,7 @@ export function StoryViewer({
   const [dragY, setDragY] = useState(0);
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem("tap_story_muted") === "1"; } catch { return false; } });
   const [typing, setTyping] = useState(false);
+  const [saving, setSaving] = useState<null | "busy" | "done">(null);
   const story = stories[si];
   const slide = story.slides[pi];
   const anthem = story.slides.find((x) => x.anthem)?.anthem;
@@ -337,7 +338,7 @@ export function StoryViewer({
             <button type="button" aria-label={muted ? "Unmute background song" : "Mute background song"} title={hasSong || muted ? `${anthem.title} · ${anthem.artist}` : "Loading song…"} onPointerDown={stop} onPointerUp={stop} onClick={() => setMuted((m) => { const v = !m; try { localStorage.setItem("tap_story_muted", v ? "1" : "0"); } catch {} return v; })} className="ml-auto flex size-9 items-center justify-center rounded-full text-base text-white/80 hover:bg-white/10">{muted ? "🔇" : "🔊"}</button>
           )}
           {TAPCAP_SHARE_ENABLED && story.userId === "__me__" && me?.handle && (
-            <button type="button" aria-label="Share my TapCap" onPointerDown={stop} onPointerUp={stop} onClick={() => { const intro = story.slides[0]; void shareCard({ name: me.name, handle: me.handle, label: story.label ?? "TapCap · today", lines: [{ big: intro.big, small: intro.sub ?? "today" }, ...(intro.breakdown ?? []).slice(0, 4).map((b) => ({ big: `${b.emoji} ${b.n} ${b.unit ?? b.label}`.slice(0, 20), small: b.label }))] }); }} className={`${anthem ? "" : "ml-auto "}h-8 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-[var(--brand-ink)]`}>Share</button>
+            <button type="button" aria-label="Save my TapCap as a picture" onPointerDown={stop} onPointerUp={stop} disabled={saving === "busy"} onClick={async () => { setSaving("busy"); const r = await saveTapcapCard(cardDataFromStory(story, me, story.day ?? new Date().toLocaleDateString("en-CA"))); setSaving(r === "failed" ? null : "done"); if (r !== "failed") setTimeout(() => setSaving(null), 1800); else setSaving(null); }} className={`${anthem ? "" : "ml-auto "}h-8 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-[var(--brand-ink)] disabled:opacity-60`}>{saving === "busy" ? "Making…" : saving === "done" ? "Saved ✓" : "Save PNG"}</button>
           )}
           <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (TAPCAP_SHARE_ENABLED && story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
         </div>
