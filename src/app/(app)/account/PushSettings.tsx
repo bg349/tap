@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { card } from "@/components/ui";
-import { removePushSubscription, savePushSubscription, setPushPref, type PushPrefs } from "@/lib/push/actions";
+import { removePushSubscription, savePushSubscription, setPushPref, setQuietHours, type PushPrefs } from "@/lib/push/actions";
 
 const TYPES: { key: keyof PushPrefs; label: string }[] = [
   { key: "friend_request", label: "Friend requests" },
@@ -39,13 +39,36 @@ function toB64(buf: ArrayBuffer | null) {
   return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+function hourLabel(h: number) {
+  return `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "AM" : "PM"}`;
+}
+function HourSelect({ label, value, onChange }: { label: string; value: number; onChange: (h: number) => void }) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="h-10 rounded-lg border border-[var(--border)] bg-transparent px-3"
+    >
+      {Array.from({ length: 24 }, (_, h) => (
+        <option key={h} value={h}>{hourLabel(h)}</option>
+      ))}
+    </select>
+  );
+}
+
 type State = "checking" | "unsupported" | "blocked" | "off" | "on";
 
-export function PushSettings({ initial, vapidKey }: { initial: PushPrefs; vapidKey: string; tapcapHour?: number | null }) {
+export function PushSettings({ initial, vapidKey, quiet }: { initial: PushPrefs; vapidKey: string; tapcapHour?: number | null; quiet?: { start: number; end: number } | null }) {
   const [state, setState] = useState<State>("checking");
   const [prefs, setPrefs] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
+  const [q, setQ] = useState<{ start: number; end: number } | null>(quiet ?? null);
+  const saveQuiet = (next: { start: number; end: number } | null) => {
+    setQ(next);
+    start(async () => { await setQuietHours(next ? next.start : null, next ? next.end : null); });
+  };
 
   useEffect(() => {
     (async () => {
@@ -140,6 +163,25 @@ export function PushSettings({ initial, vapidKey }: { initial: PushPrefs; vapidK
             </li>
           ))}
         </ul>
+      )}
+
+      {on && (
+        <div className="mt-2 border-t border-[var(--border)] pt-4">
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-medium">Quiet hours</div>
+              <p className="mt-1 text-sm text-[var(--muted)]">Hold pushes overnight. Everything still waits in your notifications.</p>
+            </div>
+            <Switch on={q !== null} label="Quiet hours" onToggle={() => saveQuiet(q ? null : { start: 22, end: 8 })} />
+          </div>
+          {q && (
+            <div className="mt-3 flex items-center gap-2 text-sm">
+              <HourSelect label="From" value={q.start} onChange={(h) => saveQuiet({ ...q, start: h })} />
+              <span className="text-[var(--muted)]">to</span>
+              <HourSelect label="To" value={q.end} onChange={(h) => saveQuiet({ ...q, end: h })} />
+            </div>
+          )}
+        </div>
       )}
     </section>
   );

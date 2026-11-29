@@ -46,3 +46,18 @@ export async function saveTimeZone(tz: string) {
   const supabase = await createClient();
   await supabase.rpc("set_my_tz", { p_tz: tz });
 }
+
+/** Quiet hours: local start/end hours (0-23), or null to turn them off. */
+export async function setQuietHours(start: number | null, end: number | null) {
+  const user = await getUser();
+  if (!user) return;
+  const ok = (n: number) => Number.isInteger(n) && n >= 0 && n <= 23;
+  if (start !== null && (end === null || !ok(start) || !ok(end))) return;
+  const supabase = await createClient();
+  await supabase.from("push_prefs").upsert({
+    user_id: user.id,
+    quiet_start: start === null ? null : start,
+    quiet_end: start === null ? null : end,
+    updated_at: new Date().toISOString(),
+  });
+}

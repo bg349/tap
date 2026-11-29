@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.45.0",
+    date: "2026-11-29",
+    title: "Quiet hours",
+    notes: ["New on Account, under notifications: pick quiet hours and Tap holds your pushes overnight. Nothing is lost, it all waits in your notifications."],
+  },
+  {
     version: "1.44.0",
     date: "2026-11-29",
     title: "Your call on leaderboards",

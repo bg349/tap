@@ -87,6 +87,9 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   // Separate read so the page keeps working before the join-in column exists.
   const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", user.id).maybeSingle();
   const { data: pt } = await supabase.from("push_prefs").select("tapcap,tapcap_hour").eq("user_id", user.id).maybeSingle();
+  // Separate read so the page keeps working before the quiet-hours columns exist.
+  const { data: pq } = await supabase.from("push_prefs").select("quiet_start,quiet_end").eq("user_id", user.id).maybeSingle();
+  const quiet = pq && typeof pq.quiet_start === "number" && typeof pq.quiet_end === "number" ? { start: pq.quiet_start, end: pq.quiet_end } : null;
   const { data: th } = await supabase.from("profiles").select("tapcap_days").eq("id", user.id).maybeSingle();
   const tapcapDays = (th as { tapcap_days?: number | null } | null)?.tapcap_days ?? null;
   let vapidKey = "";
@@ -172,7 +175,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
       <TapcapHistory days={tapcapDays} />
 
-      <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} />
+      <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} quiet={quiet} />
 
       <DataPrivacy />
 
