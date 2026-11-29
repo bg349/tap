@@ -1,30 +1,13 @@
 import { connection } from "next/server";
-const T: Record<string, string> = {
-  steamXml: "https://steamcommunity.com/id/gabelogannewell/?xml=1",
-  steamGamesXml: "https://steamcommunity.com/id/gabelogannewell/games?tab=all&xml=1",
-  steamProfile: "https://steamcommunity.com/id/gabelogannewell",
-  ytRss: "https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw",
-  ytHandle: "https://www.youtube.com/@Google",
-  ytOembed: "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ&format=json",
-  ytApi: "https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=@Google",
-  twitchPage: "https://www.twitch.tv/directory",
-  spotifyOembed: "https://open.spotify.com/oembed?url=https://open.spotify.com/user/spotify",
-  spotifyUser: "https://open.spotify.com/user/spotify",
-  discord: "https://discord.com/api/v10/users/80351110224678912",
-  tiktok: "https://www.tiktok.com/@tiktok",
-  instagram: "https://www.instagram.com/instagram/",
-  traktApi: "https://api.trakt.tv/users/sean",
-  kick: "https://kick.com/api/v2/channels/xqc",
-};
+import { fetchSteamXml } from "@/lib/providers/steam/api";
+import { youtube } from "@/lib/providers/youtube";
 export async function GET() {
   await connection();
-  const out: Record<string, string> = {};
-  await Promise.all(Object.entries(T).map(async ([k, u]) => {
-    try {
-      const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout(9000), headers: { "User-Agent": "Mozilla/5.0 (compatible; TapApp/1.0)", Accept: "*/*" } });
-      const t = await r.text();
-      out[k] = `${r.status} len=${t.length} ${t.slice(0, 70).replace(/\s+/g, " ")} | steamy=${/steamID|personaname|onlineState/i.test(t)} desc=${/"description"|<description|shortDescription/i.test(t)}`;
-    } catch (e) { out[k] = "ERR " + String(e).slice(0, 60); }
-  }));
+  const out: Record<string, unknown> = {};
+  for (const v of ["robertsspaceindustries", "gabelogannewell", "76561197960287930"]) {
+    try { const r = await fetchSteamXml(v); out[`steam:${v}`] = r && { p: { ...r.player }, games: r.games?.slice(0, 2), summary: r.summary.slice(0, 60) }; } catch (e) { out[`steam:${v}`] = String(e); }
+  }
+  try { const r = await youtube.fetchAccount("@google"); out.yt = r.ok ? { id: r.identity, desc: r.data.channel.description.slice(0, 120), vids: r.data.videos.slice(0, 2), n: r.data.videos.length } : r; } catch (e) { out.yt = String(e); }
+  try { out.ytEvents = (await youtube.fetchEvents("@google", { recent: [] })).slice(0, 1); } catch (e) { out.ytEvents = String(e); }
   return Response.json(out);
 }

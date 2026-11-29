@@ -133,12 +133,13 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     ...(isShelved("github") ? [] : [{ id: "github", name: "GitHub", category: "Dev", node: vc("github", <ProviderIcon source="github" className="size-7" />, "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") }]),
     ...(anilistEnabled() ? [{ id: "anilist", name: "AniList", category: "Anime & manga", node: vc("anilist", <ProviderIcon source="anilist" className="size-7" />, "Shows your anime and manga list updates. Your AniList profile needs to be public.") }] : []),
     ...(isShelved("bluesky") ? [] : [
+      { id: "youtube", name: "YouTube", category: "Video", node: vc("youtube", <ProviderIcon source="youtube" className="size-7" />, "Shows your new video uploads. Your channel needs to be public.") },
       { id: "bluesky", name: "Bluesky", category: "Social", node: vc("bluesky", <ProviderIcon source="bluesky" className="size-7" />, "Shows your public Bluesky posts and your follower count.") },
       { id: "hackernews", name: "Hacker News", category: "Social", node: vc("hackernews", <ProviderIcon source="hackernews" className="size-7" />, "Shows the stories you share and the comments you leave, plus your karma.") },
       { id: "codeforces", name: "Codeforces", category: "Dev", node: vc("codeforces", <ProviderIcon source="codeforces" className="size-7" />, "Shows the problems you solve and your contest rating.") },
     ]),
     { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
-    ...(process.env.STEAM_API_KEY ? [{ id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> }] : []),
+    { id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> },
     ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", <ProviderIcon source="twitch" className="size-7" />, "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
     ...(xboxEnabled() ? [{
       id: "xbox", name: "Xbox", category: "Gaming",
@@ -166,7 +167,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <p className="mt-4 max-w-xl text-[var(--muted)]">
         Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
       </p>
-      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["bluesky", "hackernews", "codeforces"]), ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
+      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["youtube", "bluesky", "hackernews", "codeforces"]), ...(twitchEnabled() ? ["twitch"] : []), "steam", ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
           To keep accounts safe, links now need a quick ownership check. Your existing links are saved, but stay hidden from friends until you verify them below.
         </p>

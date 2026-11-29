@@ -1,6 +1,6 @@
 /** Providers switched off for now. Code and user data are kept. Remove an id here to bring it back. */
 /** Bluesky, Hacker News and Codeforces stay hidden until their database support is installed (pending-sql/new_links.sql); set EXTRA_LINKS_ENABLED=1 afterwards. */
-const EXTRA_LINKS = ["bluesky", "hackernews", "codeforces"];
+const EXTRA_LINKS = ["bluesky", "hackernews", "codeforces", "youtube"];
 export const SHELVED_SOURCES: readonly string[] = ["reddit", "github", ...(process.env.EXTRA_LINKS_ENABLED === "1" ? [] : EXTRA_LINKS)];
 export const isShelved = (id: string) => SHELVED_SOURCES.includes(id);
 /** PostgREST `in` list for `.not("source", "in", SHELVED_IN)`. */

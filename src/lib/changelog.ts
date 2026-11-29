@@ -10,8 +10,10 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
   {
     version: "1.50.0",
     date: "2026-11-29",
-    title: "Three new apps to link",
+    title: "More apps to link",
     notes: [
+      "YouTube: your new video uploads show up in your feed.",
+      "Steam now works for everyone, with no setup: see what you are playing right now.",
       "Bluesky: your public posts show up in your feed, with your follower count on your profile.",
       "Hacker News: the stories you share and comments you leave, plus your karma.",
       "Codeforces: the problems you solve and your contest rating.",

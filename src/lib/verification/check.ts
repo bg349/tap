@@ -11,6 +11,7 @@ import { fetchAnilistProfile } from "@/lib/providers/anilist/api";
 import { fetchBskyProfile } from "@/lib/providers/bluesky/api";
 import { fetchHnProfile } from "@/lib/providers/hackernews/api";
 import { fetchCfProfile } from "@/lib/providers/codeforces/api";
+import { fetchYtChannel } from "@/lib/providers/youtube/api";
 
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
 const CHESS_API = process.env.CHESSCOM_API_BASE ?? "https://api.chess.com/pub";
@@ -90,6 +91,11 @@ export async function findCode(source: CodeSource, account: string, code: string
       const p = await fetchCfProfile(account);
       if (!p) return "no_such_account";
       return hasCode(p.editable, code) ? "found" : "missing";
+    }
+    if (source === "youtube") {
+      const c = await fetchYtChannel(account);
+      if (!c) return "no_such_account";
+      return hasCode(c.description, code) ? "found" : "missing";
     }
     if (source === "duolingo") {
       const p = await fetchDuolingoProfile(account);

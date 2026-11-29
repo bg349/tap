@@ -12,8 +12,7 @@ import { anilistEnabled } from "@/lib/providers/anilist";
 
 // Only advertise services a visitor can actually link today (mirrors the Account page).
 const providers = allProviders.filter((p) =>
-  p.id === "steam" ? Boolean(process.env.STEAM_API_KEY)
-  : p.id === "xbox" ? xboxEnabled()
+  p.id === "xbox" ? xboxEnabled()
   : p.id === "twitch" ? twitchEnabled()
   : p.id === "anilist" ? anilistEnabled()
   : !isShelved(p.id));

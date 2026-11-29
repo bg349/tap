@@ -55,7 +55,7 @@ export function streakFromDays(days: Set<string>, today: string): { current: num
   return { current: cur, longest, activeToday, week };
 }
 
-const LABELS: Record<string, string> = { lastfm: "Last.fm", chesscom: "chess.com", lichess: "Lichess", letterboxd: "Letterboxd", reddit: "Reddit", duolingo: "Duolingo", twitch: "Twitch", steam: "Steam", xbox: "Xbox", spotify: "Spotify", bluesky: "Bluesky", hackernews: "Hacker News", codeforces: "Codeforces" };
+const LABELS: Record<string, string> = { lastfm: "Last.fm", chesscom: "chess.com", lichess: "Lichess", letterboxd: "Letterboxd", reddit: "Reddit", duolingo: "Duolingo", twitch: "Twitch", steam: "Steam", xbox: "Xbox", spotify: "Spotify", bluesky: "Bluesky", hackernews: "Hacker News", codeforces: "Codeforces", youtube: "YouTube" };
 const labelFor = (src: string) => LABELS[src] ?? src;
 
 /** One overall Tap streak plus a streak per connected app that has any activity. */

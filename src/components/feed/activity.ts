@@ -13,6 +13,7 @@ const VERBS: Record<string, Record<string, string>> = {
   duolingo: { practice: "practiced a language" },
   bluesky: { post: "posted on Bluesky" },
   hackernews: { story: "shared on Hacker News", comment: "commented on Hacker News" },
+  youtube: { video: "uploaded a video" },
   codeforces: { solve: "solved a problem" },
   anilist: { anime: "updated their anime list", manga: "updated their manga list" },
   xbox: { playing: "is playing", played: "played" },
