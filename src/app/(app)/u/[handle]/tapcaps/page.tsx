@@ -99,7 +99,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
   return (
     <>
       <div className="mt-6">
-        <Link href={isSelf ? "/profile" : `/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← {isSelf ? "Profile" : `@${p.handle}`}</Link>
+        <Link href={`/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← {isSelf ? "Profile" : `@${p.handle}`}</Link>
         <h1 className="truncate text-3xl font-semibold tracking-tight">{isSelf ? "Your" : `${p.display_name}'s`} TapCaps</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">{total} {total === 1 ? "day" : "days"} to replay in the last {DAYS === 84 ? "12 weeks" : DAYS === 1 ? "day" : `${DAYS} days`}. Tap a highlighted day.</p>
       </div>

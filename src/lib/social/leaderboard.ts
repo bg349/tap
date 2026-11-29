@@ -3,6 +3,7 @@ import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildRecap, modeBreakdown, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
+import { dayKey } from "@/lib/feed/streaks";
 import { loadFriendships, type Person } from "./queries";
 
 export type LbRange = "today" | "week" | "month" | "all";
@@ -54,14 +55,20 @@ function metric(cat: LbCategory, r: Recap): { score: number; sub: string } {
   }
 }
 
-/** Start of the current US Eastern day (the same day boundary TapCap uses), as epoch ms. */
-function startOfEasternDay(now: number): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", hourCycle: "h23",
-    hour: "numeric", minute: "numeric", second: "numeric",
-  }).formatToParts(new Date(now));
-  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  return now - ((g("hour") * 60 + g("minute")) * 60 + g("second")) * 1000;
+/** Start of the current day in a timezone (DST-safe), as epoch ms. Same day boundary as TapCap and streaks. */
+function startOfDay(now: number, tz: string): number {
+  const [y, m, d] = dayKey(now, tz).split("-").map(Number);
+  const wall = Date.UTC(y, m - 1, d);
+  const offset = (t: number) => {
+    const p = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+    }).formatToParts(new Date(t));
+    const g = (k: string) => Number(p.find((x) => x.type === k)?.value ?? 0);
+    return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - Math.floor(t / 1000) * 1000;
+  };
+  let t = wall - offset(wall);
+  t = wall - offset(t);
+  return t;
 }
 
 /**
@@ -74,6 +81,7 @@ export async function loadLeaderboard(
   range: LbRange,
   /** Limit the board to these friend ids (plus you), e.g. one friend group. */
   only?: Set<string>,
+  tz = "UTC",
 ): Promise<{ boards: Record<LbCategory, LbRow[]>; friendCount: number }> {
   const { friends } = await loadFriendships(supabase, me.id);
   const people = [me, ...friends.map((f) => f.person).filter((p) => !only || only.has(p.id))];
@@ -85,7 +93,7 @@ export async function loadLeaderboard(
     .in("user_id", people.map((p) => p.id))
     .order("occurred_at", { ascending: false })
     .limit(6000);
-  if (range === "today") q = q.gte("occurred_at", new Date(startOfEasternDay(currentTime())).toISOString());
+  if (range === "today") q = q.gte("occurred_at", new Date(startOfDay(currentTime(), tz)).toISOString());
   else if (days) q = q.gte("occurred_at", new Date(currentTime() - days * 86_400_000).toISOString());
   const { data } = await q;
 

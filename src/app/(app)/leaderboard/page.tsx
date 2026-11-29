@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { PageHead, Logo } from "@/components/Logo";
 import { Board } from "@/components/leaderboard/Board";
 import { card } from "@/components/ui";
+import { viewerTz } from "@/lib/feed/streaks-query";
 import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -18,7 +19,7 @@ export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
         <Logo />
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <PageHead icon="leaderboard" title="Leaderboard" sub="Today's standings among you and your friends, resetting at midnight Eastern. Only what each person shares with you counts. Each circle has its own board too." />
+      <PageHead icon="leaderboard" title="Leaderboard" sub="Today's standings among you and your friends, resetting at your midnight. Only what each person shares with you counts. Each circle has its own board too." />
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
@@ -42,7 +43,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
     displayName: profile.display_name as string,
     avatarUrl: (profile.avatar_url as string | null) ?? null,
   };
-  const { boards, friendCount } = await loadLeaderboard(supabase, me, range);
+  const { boards, friendCount } = await loadLeaderboard(supabase, me, range, undefined, await viewerTz());
   const meta = LB_CATEGORIES.find((c) => c.id === cat)!;
   const href = (c: LbCategory, r: LbRange) => `/leaderboard?cat=${c}&range=${r}`;
 

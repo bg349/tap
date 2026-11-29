@@ -17,6 +17,7 @@ import { loadPosts } from "@/lib/feed/queries";
 import { currentTime } from "@/lib/feed/time";
 import { deleteGroup, renameGroup, saveMembers } from "@/lib/social/group-actions";
 import { loadGroup } from "@/lib/social/groups";
+import { viewerTz } from "@/lib/feed/streaks-query";
 import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -132,7 +133,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
     const { data: prof } = await supabase.from("profiles").select("handle,display_name,avatar_url").eq("id", user.id).maybeSingle();
     if (!prof) redirect("/onboarding");
     const me = { id: user.id, handle: prof.handle as string, displayName: prof.display_name as string, avatarUrl: (prof.avatar_url as string | null) ?? null };
-    const { boards, friendCount } = await loadLeaderboard(supabase, me, range, new Set(memberIds));
+    const { boards, friendCount } = await loadLeaderboard(supabase, me, range, new Set(memberIds), await viewerTz());
     const meta = LB_CATEGORIES.find((c) => c.id === cat)!;
     const href = (c: LbCategory, r: LbRange) => `${base}?tab=board&cat=${c}&range=${r}`;
     return (

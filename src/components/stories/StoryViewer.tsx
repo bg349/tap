@@ -278,7 +278,7 @@ export function StoryViewer({
   const n = story.slides.length;
   const fill = n > 1 ? ((pi + (reduced ? 0 : progress)) / (n - 1)) * 100 : 100;
   const stop = (e: React.PointerEvent) => e.stopPropagation();
-  const href = story.userId === "__me__" ? "/profile" : `/u/${encodeURIComponent(story.handle)}`;
+  const href = `/u/${encodeURIComponent(story.handle)}`;
 
   return (
     <div

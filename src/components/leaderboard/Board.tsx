@@ -62,7 +62,7 @@ export function Board({ rows, unit, emoji, source, friendCount }: { rows: LbRow[
               <span className="w-8 shrink-0 text-center text-lg font-bold text-[var(--muted)]">
                 {rank ? (rank <= 3 ? <span aria-label={`Rank ${rank}`}>{MEDAL[rank - 1]}</span> : rank) : "–"}
               </span>
-              <Link href={r.isMe ? "/profile" : `/u/${r.person.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
+              <Link href={`/u/${r.person.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
                 <Avatar name={r.person.displayName} src={r.person.avatarUrl} />
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate font-semibold">
