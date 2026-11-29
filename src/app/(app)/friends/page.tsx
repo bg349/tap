@@ -94,7 +94,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
         <section>
           <h2 className={sectionTitle}>Results</h2>
           {results.length === 0 ? (
-            <p className="mt-3 text-[var(--muted)]">No one found for “{q}”. Check the spelling, or invite them to join Tap.</p>
+            <p className="mt-3 text-[var(--muted)]">No one found for “{q}”. Check the spelling, or <Link href="/invite" className="font-medium text-[var(--fg)] underline underline-offset-4">invite them to join Tap</Link>.</p>
           ) : (
             <ul className="mt-1 divide-y divide-[var(--border)]">
               {results.map((p) => (
