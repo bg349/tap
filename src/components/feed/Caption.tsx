@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { CAPTION_IDEAS, CAPTION_MAX } from "@/lib/social/caption-limits";
+import { useEffect, useState, useTransition } from "react";
+import { CAPTION_MAX } from "@/lib/social/caption-limits";
 import { setCaption } from "@/lib/social/captions";
 import { ReportButton } from "./ReportButton";
+
+const PROMPTS = ["Say something about this…", "What's the story?", "Any thoughts?", "Caption this…", "How was it?", "Tell your friends why…"];
 
 /** A caption under a card. Friends see the text (and can report it); the owner can add, edit or remove it inline. */
 export function Caption({ itemId, authorId, caption, isMe, className = "" }: { itemId: string; authorId: string; caption?: string | null; isMe: boolean; className?: string }) {
@@ -12,6 +14,15 @@ export function Caption({ itemId, authorId, caption, isMe, className = "" }: { i
   const [saved, setSaved] = useState<string | null | undefined>(caption);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [promptIdx, setPromptIdx] = useState(0);
+
+  // Rotate the placeholder while the editor is open and empty (starts on a random prompt).
+  useEffect(() => {
+    if (!editing || text) return;
+    setPromptIdx((i) => (i === 0 ? Math.floor(Math.random() * PROMPTS.length) : i));
+    const t = setInterval(() => setPromptIdx((i) => (i + 1) % PROMPTS.length), 3500);
+    return () => clearInterval(t);
+  }, [editing, text]);
 
   function save(value: string) {
     setError(null);
@@ -31,17 +42,10 @@ export function Caption({ itemId, authorId, caption, isMe, className = "" }: { i
           value={text}
           maxLength={CAPTION_MAX}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Say something about this…"
+          placeholder={PROMPTS[promptIdx]}
           aria-label="Caption"
           className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
         />
-        {!text && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {CAPTION_IDEAS.map((s) => (
-              <button key={s} type="button" onClick={() => setText(s)} className="rounded-full border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--muted)] hover:text-[var(--fg)]">{s}</button>
-            ))}
-          </div>
-        )}
         {error && <p role="alert" className="mt-2 text-xs text-[var(--brand)]">{error}</p>}
         <div className="mt-2 flex items-center gap-2 text-xs">
           <span className="tabular-nums text-[var(--muted)]">{[...text].length}/{CAPTION_MAX}</span>
