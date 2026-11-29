@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { getProvider } from "@/lib/providers/registry";
 
@@ -20,7 +21,7 @@ function externalUrl(source: string, name: string): string | null {
   }
 }
 
-export function LinkedApps({ apps }: { apps: LinkedApp[] }) {
+export function LinkedApps({ apps, addMore = false }: { apps: LinkedApp[]; addMore?: boolean }) {
   const shown = apps.filter((a) => getProvider(a.source));
   if (shown.length === 0) return null;
   return (
@@ -49,6 +50,13 @@ export function LinkedApps({ apps }: { apps: LinkedApp[] }) {
             </li>
           );
         })}
+        {addMore && shown.length < 3 && (
+          <li>
+            <Link href="/account" className="flex h-[2.75rem] items-center rounded-2xl border border-dashed border-[var(--border)] px-4 text-sm text-[var(--muted)] transition hover:border-[var(--muted)] hover:text-[var(--fg)]">
+              + Add another app
+            </Link>
+          </li>
+        )}
       </ul>
     </section>
   );

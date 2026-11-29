@@ -111,7 +111,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
         </div>
       )}
 
-      <LinkedApps apps={linkedApps} />
+      <LinkedApps apps={linkedApps} addMore={relation.state === "self"} />
 
       {common && <InCommon c={common} name={p.display_name} />}
 
