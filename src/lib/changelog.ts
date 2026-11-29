@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.41.0",
+    date: "2026-11-29",
+    title: "A proper welcome",
+    notes: ["New accounts now get a short, skippable welcome tour: link your first app, bring friends, turn on notifications, and see your privacy controls. Skip any step, or the whole thing."],
+  },
+  {
     version: "1.40.0",
     date: "2026-11-29",
     title: "Daily leaderboards",

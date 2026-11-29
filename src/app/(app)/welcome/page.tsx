@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
 import { card } from "@/components/ui";
+import { CalmToggle } from "@/components/privacy/CalmMode";
+import { ensureVapid } from "@/lib/push/vapid";
+import { PushSettings } from "../account/PushSettings";
+import { WelcomeFlow, type WelcomeStep } from "./WelcomeFlow";
 import { invitePreview } from "@/lib/social/discovery";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -21,51 +26,83 @@ export default function WelcomePage(props: PageProps<"/welcome">) {
   );
 }
 
-const step = "grid size-9 shrink-0 place-items-center rounded-full bg-[var(--fg)] text-sm font-bold text-[var(--bg)]";
+const cta = "inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]";
+const ghost = "inline-flex h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium";
 
 async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { from } = await searchParams;
+  const { from, replay } = await searchParams;
+  // Finished or skipped once: never offered again (unless opened on purpose with ?replay=1).
+  if (!replay && (await cookies()).get("tap_welcomed")?.value === "1") redirect("/");
+
   const supabase = await createClient();
   const inviter = typeof from === "string" ? await invitePreview(supabase, from) : null;
 
-  return (
-    <>
-      <h1 className="mt-10 text-4xl leading-[1.05] font-semibold tracking-tight">
-        You&apos;re in.
-        <span className="text-[var(--muted)]"> Two quick things.</span>
-      </h1>
-      {inviter && (
-        <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
-          You joined through <Link href={`/u/${inviter.handle}`} className="font-semibold underline-offset-4 hover:underline">{inviter.displayName}</Link>&apos;s invite, so we sent them a friend request. You&apos;ll see each other&apos;s activity once they accept.
-        </p>
-      )}
+  let vapidKey = "";
+  try {
+    const { data: pk } = await supabase.rpc("push_public_key");
+    vapidKey = (pk as string | null) ?? "";
+    if (!vapidKey && process.env.CRON_SECRET) vapidKey = (await ensureVapid(supabase, process.env.CRON_SECRET))?.public_key ?? "";
+  } catch {}
+  const prefs = { friend_request: true, friend_accepted: true, reaction: true, comment: true, join_in: true, tapcap: true };
 
-      <div className={`${card} mt-6 flex gap-4`}>
-        <span className={step}>1</span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">Link your accounts</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Chess.com, Steam, Last.fm and Letterboxd. Everything starts private to you.</p>
-          <Link href="/account" className="mt-3 inline-block h-10 rounded-full bg-[var(--brand)] px-5 text-sm leading-10 font-semibold text-[var(--brand-ink)]">Link accounts</Link>
+  const steps: WelcomeStep[] = [
+    {
+      id: "apps",
+      title: "Link your first app",
+      blurb: "Chess.com, Lichess, Last.fm, Letterboxd, Reddit, Duolingo and more. Everything starts private to you, and you choose who sees each one.",
+      body: (
+        <div className={card}>
+          <p className="text-sm text-[var(--muted)]">Pick one to start. You can add the rest any time from Account, and come back to finish this tour after.</p>
+          <Link href="/account" className={`${cta} mt-4`}>Choose apps to link</Link>
         </div>
-      </div>
-
-      <div className={`${card} mt-4 flex gap-4`}>
-        <span className={step}>2</span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">Add friends</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Find people below, search by username, or bring your own friends in.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/invite" className="h-10 rounded-full bg-[var(--brand)] px-5 text-sm leading-10 font-semibold text-[var(--brand-ink)]">Invite friends</Link>
-            <Link href="/friends" className="h-10 rounded-full border border-[var(--border)] px-5 text-sm leading-10 font-medium">Search</Link>
+      ),
+    },
+    {
+      id: "friends",
+      title: "Bring your people",
+      blurb: "Tap is better with friends. They see what you're up to right now, only if you let them.",
+      body: (
+        <>
+          {inviter && (
+            <p className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
+              You joined through <Link href={`/u/${inviter.handle}`} className="font-semibold underline-offset-4 hover:underline">{inviter.displayName}</Link>&apos;s invite, so we sent them a friend request. You&apos;ll see each other&apos;s activity once they accept.
+            </p>
+          )}
+          <div className={card}>
+            <p className="text-sm text-[var(--muted)]">Share your personal invite link, or look someone up by username.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/invite" className={cta}>Invite friends</Link>
+              <Link href="/friends" className={ghost}>Search by username</Link>
+            </div>
           </div>
-        </div>
-      </div>
+          <PeopleYouMayKnow limit={5} title="Already on Tap" />
+        </>
+      ),
+    },
+    {
+      id: "notifications",
+      title: "Stay in the loop",
+      blurb: "Get a nudge for friend requests, reactions, comments and your daily TapCap. Turn it on for this device, or skip.",
+      body: <div className="-mt-6"><PushSettings initial={prefs} vapidKey={vapidKey} /></div>,
+    },
+    {
+      id: "privacy",
+      title: "You're in control",
+      blurb: "A few things worth knowing before you go.",
+      body: (
+        <>
+          <ul className={`${card} space-y-4 text-sm`}>
+            <li><span className="font-semibold">Private by default.</span> <span className="text-[var(--muted)]">Each linked app has its own audience: friends, circles or just you.</span></li>
+            <li><span className="font-semibold">Pause any time.</span> <span className="text-[var(--muted)]">Pause one app, or everything at once, from Account. Friends simply see nothing.</span></li>
+            <li><span className="font-semibold">Block, mute or report.</span> <span className="text-[var(--muted)]">On any profile, from the three-dot menu.</span></li>
+          </ul>
+          <CalmToggle />
+        </>
+      ),
+    },
+  ];
 
-      <PeopleYouMayKnow limit={5} title="Already on Tap" />
-
-      <Link href="/" className="mt-8 block text-center text-sm text-[var(--muted)] underline-offset-4 hover:underline">Skip for now, go to my feed</Link>
-    </>
-  );
+  return <WelcomeFlow steps={steps} />;
 }
