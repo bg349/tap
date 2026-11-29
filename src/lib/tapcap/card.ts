@@ -279,7 +279,7 @@ export function drawTapcapCard(data: TapcapCardData): HTMLCanvasElement {
   return c;
 }
 
-/** Shares the PNG through the native share sheet when files are supported, otherwise downloads it. */
+/** Shares the PNG through the native share sheet when files are supported, otherwise opens it in a new tab (download if popups are blocked). */
 export async function saveTapcapCard(data: TapcapCardData): Promise<"shared" | "saved" | "failed"> {
   try { await document.fonts?.ready; } catch {}
   let blob: Blob | null = null;
@@ -296,10 +296,17 @@ export async function saveTapcapCard(data: TapcapCardData): Promise<"shared" | "
   } catch (e) {
     if ((e as Error)?.name === "AbortError") return "failed"; // cancelled on purpose; don't also download
   }
+  const url = URL.createObjectURL(blob);
+  // Desktop: open the PNG in a new tab so it can be viewed, then saved/copied from there.
+  if (window.open(url, "_blank")) {
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+    return "saved";
+  }
+  // Popup blocked: fall back to a normal download.
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
   return "saved";
 }

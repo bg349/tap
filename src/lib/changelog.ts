@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.37.0",
+    date: "2026-11-29",
+    title: "TapCap opens as a picture",
+    notes: ["On a computer, Save PNG now opens your TapCap in a new tab so you can look at it first, then right-click to save or copy it. Phones still use the share sheet."],
+  },
+  {
     version: "1.36.0",
     date: "2026-11-29",
     title: "TapCap has its own page",
