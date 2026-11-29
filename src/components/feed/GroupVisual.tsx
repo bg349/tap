@@ -117,7 +117,7 @@ export function GroupVisual({ posts, detail, accent, live = false }: { posts: Fe
             style={{ maskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)" }}
           >
             {rest.slice(0, MAX_COVERS).map((p) => (
-              <span key={p.id} title={`${p.title}${artistOf(p) ? ` · ${artistOf(p)}` : ""}`} className="block snap-start">
+              <span key={p.id} className="block snap-start">
                 <Tile src={artOf(p)} label={p.title} tip={`${p.title}${artistOf(p) ? ` — ${artistOf(p)}` : ""}`} w={poster ? 44 : 56} h={poster ? 66 : 56} accent={accent} className="!rounded-lg shadow-md ring-1 ring-white/10" />
               </span>
             ))}
