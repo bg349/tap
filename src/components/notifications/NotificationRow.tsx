@@ -23,7 +23,7 @@ export interface RowData {
   pendingFriendshipId: string | null;
 }
 
-function tapcapMilestone(detail: string | null): string | null {
+function tapcapMilestone(detail?: string | null): string | null {
   const ms = /^milestone:(\d+)$/.exec(detail ?? "");
   const m = ms ? milestoneFor(Number(ms[1])) : null;
   return m ? `${m.emoji} TapCap No. ${m.n}, ${m.label.toLowerCase()}.` : null;
