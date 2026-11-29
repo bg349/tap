@@ -136,10 +136,10 @@ export function FriendsRow({
       {friends.length === 0 && (
         <p className="mt-1 text-xs text-[var(--muted)]">Add friends and the ones who are active right now show up here.</p>
       )}
-      {open !== null && (
+      {open !== null && stories.length > 0 && (
         <StoryViewer
           stories={stories}
-          start={open}
+          start={Math.min(open, stories.length - 1)}
           onSeen={markSeen}
           me={{ name: me.name, handle: me.handle ?? "" }}
           onClose={() => setOpen(null)}

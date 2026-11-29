@@ -72,7 +72,7 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     .in("user_id", ids)
     .gte("occurred_at", since)
     .order("occurred_at", { ascending: false })
-    .limit(600);
+    .limit(1500); // headroom so one very chatty friend cannot crowd quiet friends out of the reel
   const byUser = new Map<string, FeedItem[]>();
   for (const r of rows ?? []) {
     const list = byUser.get(r.user_id) ?? [];

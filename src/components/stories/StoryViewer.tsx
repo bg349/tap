@@ -210,10 +210,11 @@ export function StoryViewer({
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem("tap_story_muted") === "1"; } catch { return false; } });
   const [typing, setTyping] = useState(false);
   const [saving, setSaving] = useState<null | "busy" | "done">(null);
-  const rawStory = stories[si];
+  // The list can change under an open viewer (a refresh drops a story); never index past the end.
+  const rawStory = stories[Math.min(si, stories.length - 1)];
   // Calm mode (set on the account page) drops the streak slide so nothing nudges anyone to keep score.
   const story = useMemo(() => (document.documentElement.hasAttribute("data-calm") ? { ...rawStory, slides: rawStory.slides.filter((x) => x.id !== "streak") } : rawStory), [rawStory]);
-  const slide = story.slides[pi];
+  const slide = story.slides[Math.min(pi, story.slides.length - 1)];
   const anthem = story.slides.find((x) => x.anthem)?.anthem;
   const pv = usePlayer()?.status;
   // A tapped preview takes over: the background song fades out and returns when the preview ends or stops.
