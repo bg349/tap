@@ -24,7 +24,7 @@ export function hasLogo(source: string) {
 }
 
 /** One shared provider logo: the company's real mark on a rounded brand-coloured tile. Size comes from `className` (default 1.25rem). */
-export function ProviderIcon({ source, className = "size-5", style, image }: { source: string; className?: string; style?: CSSProperties; image?: string | null }) {
+export function ProviderIcon({ source, className = "size-5", style, image, title }: { source: string; className?: string; style?: CSSProperties; image?: string | null; title?: string | null }) {
   const base = `inline-grid shrink-0 place-items-center rounded-[22%] align-middle ${className}`;
   if (source === "letterboxd") {
     return (
@@ -40,13 +40,13 @@ export function ProviderIcon({ source, className = "size-5", style, image }: { s
   const l = LOGOS[source];
   if (!l) return <span aria-hidden className={base} style={{ background: "var(--surface-2)", ...style }} />;
   return (
-    <span aria-hidden className={`${base} ${image ? "relative overflow-hidden" : ""}`} style={{ background: l.bg, ...style }}>
+    <span aria-hidden={image && title ? undefined : true} title={title ?? undefined} className={`${base} ${image ? "relative overflow-hidden" : ""}`} style={{ background: l.bg, ...style }}>
       <svg viewBox="0 0 24 24" fill="#fff" className="size-[62%]">
         <path d={l.path} />
       </svg>
       {/* A game's own icon sits over the brand logo, which remains as the fallback if it fails to load. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {image && <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
+      {image && <img src={image} alt={title ?? ""} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
     </span>
   );
 }

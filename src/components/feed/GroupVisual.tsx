@@ -16,15 +16,16 @@ export const artistOf = (p: FeedPost) => String((p.payload as Record<string, unk
 const AVG_TRACK_MIN = 3.5;
 
 /** Art tile with a tinted fallback so a missing/slow image never shifts the layout. */
-export function Tile({ src, label, w, h, accent, className = "" }: { src: string | null; label: string; w: number; h: number; accent: string; className?: string }) {
+export function Tile({ src, label, tip, w, h, accent, className = "" }: { src: string | null; label: string; tip?: string; w: number; h: number; accent: string; className?: string }) {
   return (
     <span
+      title={tip ?? label}
       className={`relative inline-block shrink-0 overflow-hidden rounded-lg bg-[var(--surface-3,var(--surface))] ${className}`}
       style={{ width: w, height: h, background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 55%, #000), color-mix(in srgb, ${accent} 20%, #000))` }}
     >
       <span aria-hidden className="absolute inset-0 grid place-items-center text-sm font-bold text-white/70">{(label ?? "").trim().charAt(0).toUpperCase()}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="" width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
+      {src && <img src={src} alt={tip ?? label} width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
     </span>
   );
 }
@@ -93,7 +94,7 @@ export function GroupVisual({ posts, detail, accent, live = false }: { posts: Fe
       <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/25 via-black/35 to-black/60" />
       <div className="px-4 pb-3.5 pt-4">
         <div className="flex items-center gap-4">
-          <Tile src={hero} label={top.title} w={hw} h={hh} accent={accent} className="!rounded-xl shadow-2xl ring-1 ring-white/15" />
+          <Tile src={hero} label={top.title} tip={`${top.title}${artistOf(top) ? ` — ${artistOf(top)}` : ""}`} w={hw} h={hh} accent={accent} className="!rounded-xl shadow-2xl ring-1 ring-white/15" />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70">
               {live && (
@@ -117,7 +118,7 @@ export function GroupVisual({ posts, detail, accent, live = false }: { posts: Fe
           >
             {rest.slice(0, MAX_COVERS).map((p) => (
               <span key={p.id} title={`${p.title}${artistOf(p) ? ` · ${artistOf(p)}` : ""}`} className="block snap-start">
-                <Tile src={artOf(p)} label={p.title} w={poster ? 44 : 56} h={poster ? 66 : 56} accent={accent} className="!rounded-lg shadow-md ring-1 ring-white/10" />
+                <Tile src={artOf(p)} label={p.title} tip={`${p.title}${artistOf(p) ? ` — ${artistOf(p)}` : ""}`} w={poster ? 44 : 56} h={poster ? 66 : 56} accent={accent} className="!rounded-lg shadow-md ring-1 ring-white/10" />
               </span>
             ))}
           </div>

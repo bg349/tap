@@ -15,6 +15,7 @@ export function LastfmEvent({ item }: { item: FeedItem }) {
       live={live}
       eyebrow={live ? "Playing now" : undefined}
       title={item.title}
+      artTitle={[item.title, item.detail].filter(Boolean).join(" — ")}
       sub={[item.detail, p.album].filter(Boolean).join(" · ")}
       trailing={<PlayButton track={{ title: item.title ?? "", artist: item.detail ?? "", art: p.imageUrl, link: p.url }} size={40} />}
     />

@@ -60,7 +60,7 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewe
       <GroupToggle count={posts.length} noun={music ? "tracks" : undefined} flat>
         {posts.map((p) => music ? (
           <div key={p.id} className="flex items-center gap-3 rounded-xl px-1 py-1">
-            <Tile src={artOfPost(p)} label={p.title} w={44} h={44} accent={accent} />
+            <Tile src={artOfPost(p)} label={p.title} tip={`${p.title}${artistOf(p) ? ` — ${artistOf(p)}` : ""}`} w={44} h={44} accent={accent} />
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-semibold">{p.title}</p>
               <p className="truncate text-xs text-[var(--muted)]">{artistOf(p)}</p>
