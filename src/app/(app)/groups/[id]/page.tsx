@@ -46,7 +46,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
 
   const editing = sp.edit === "1";
   const tab = sp.tab === "board" ? "board" : "feed";
-  const range: LbRange = LB_RANGES.some((r) => r.id === sp.range) ? (sp.range as LbRange) : "week";
+  const range: LbRange = LB_RANGES.some((r) => r.id === sp.range) ? (sp.range as LbRange) : "today";
   const cat: LbCategory = LB_CATEGORIES.some((c) => c.id === sp.cat) ? (sp.cat as LbCategory) : "overall";
   const base = `/groups/${id}`;
   const memberIds = group.members.map((m) => m.id);

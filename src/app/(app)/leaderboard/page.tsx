@@ -18,7 +18,7 @@ export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
         <Logo />
         <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <PageHead icon="leaderboard" title="Leaderboard" sub="You and your friends, ranked. Only what each person shares with you counts." />
+      <PageHead icon="leaderboard" title="Leaderboard" sub="Today's standings among you and your friends, resetting at midnight Eastern. Only what each person shares with you counts. Each circle has its own board too." />
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
@@ -30,7 +30,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
   const user = await getUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
-  const range: LbRange = LB_RANGES.some((r) => r.id === sp.range) ? (sp.range as LbRange) : "week";
+  const range: LbRange = LB_RANGES.some((r) => r.id === sp.range) ? (sp.range as LbRange) : "today";
   const cat: LbCategory = LB_CATEGORIES.some((c) => c.id === sp.cat) ? (sp.cat as LbCategory) : "overall";
 
   const supabase = await createClient();

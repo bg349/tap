@@ -5,10 +5,11 @@ import { buildRecap, modeBreakdown, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
 import { loadFriendships, type Person } from "./queries";
 
-export type LbRange = "week" | "month" | "all";
+export type LbRange = "today" | "week" | "month" | "all";
 export type LbCategory = "overall" | "music" | "chess" | "films" | "reddit" | "duolingo";
 
 export const LB_RANGES: { id: LbRange; label: string; days: number | null }[] = [
+  { id: "today", label: "Today", days: 1 },
   { id: "week", label: "Week", days: 7 },
   { id: "month", label: "Month", days: 30 },
   { id: "all", label: "All time", days: null },
@@ -53,6 +54,16 @@ function metric(cat: LbCategory, r: Recap): { score: number; sub: string } {
   }
 }
 
+/** Start of the current US Eastern day (the same day boundary TapCap uses), as epoch ms. */
+function startOfEasternDay(now: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hourCycle: "h23",
+    hour: "numeric", minute: "numeric", second: "numeric",
+  }).formatToParts(new Date(now));
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  return now - ((g("hour") * 60 + g("minute")) * 60 + g("second")) * 1000;
+}
+
 /**
  * Friends-only leaderboard. Only you and accepted friends are queried, and RLS on `items`
  * already hides paused apps, paused sharing and audience-restricted items from the viewer.
@@ -74,7 +85,8 @@ export async function loadLeaderboard(
     .in("user_id", people.map((p) => p.id))
     .order("occurred_at", { ascending: false })
     .limit(6000);
-  if (days) q = q.gte("occurred_at", new Date(currentTime() - days * 86_400_000).toISOString());
+  if (range === "today") q = q.gte("occurred_at", new Date(startOfEasternDay(currentTime())).toISOString());
+  else if (days) q = q.gte("occurred_at", new Date(currentTime() - days * 86_400_000).toISOString());
   const { data } = await q;
 
   const byUser = new Map<string, Recap>();
