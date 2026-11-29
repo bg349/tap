@@ -42,14 +42,17 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
   const user = await getUser();
   if (!user) redirect("/login");
   const supabase = await createClient();
-  const { data: p } = await supabase.from("profiles").select("id,handle,display_name").eq("id", user.id).maybeSingle();
-  if (!p) redirect("/onboarding");
-
   const tz = await viewerTz();
   const now = Date.now();
   const since = new Date(now - (DAYS + 2) * 86_400_000).toISOString();
   // Own activity only. RLS and the database function enforce what exists; nothing from friends is loaded.
-  const rpc = await supabase.rpc("tapcap_items", { p_user: p.id, p_since: since });
+  // The three reads are independent, so they run together instead of one after another.
+  const [{ data: p }, rpc, numbers] = await Promise.all([
+    supabase.from("profiles").select("id,handle,display_name").eq("id", user.id).maybeSingle(),
+    supabase.rpc("tapcap_items", { p_user: user.id, p_since: since }),
+    tapcapNumbers(supabase, user.id, tz),
+  ]);
+  if (!p) redirect("/onboarding");
   const data = rpc.error
     ? (await supabase.from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
         .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(3000)).data
@@ -62,7 +65,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
     if (list) list.push(it); else byDay.set(k, [it]);
   }
 
-  const numbers = await tapcapNumbers(supabase, p.id, tz);
   const today = dayKey(now, tz);
   const days: TapcapDay[] = [];
   for (let i = 0; i < DAYS; i++) {

@@ -72,6 +72,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
             key={r.id}
             href={href(cat, r.id)}
             scroll={false}
+            aria-current={range === r.id ? "true" : undefined}
             className={`rounded-full px-3 py-1 transition-colors ${range === r.id ? "bg-[var(--fg)] text-[var(--bg)]" : "text-[var(--muted)] hover:text-[var(--fg)]"}`}
           >
             {r.label}
