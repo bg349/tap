@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.27.0",
+    date: "2026-11-29",
+    title: "See what friends have linked",
+    notes: [
+      "A friend's profile now shows the apps they've linked, with their usernames. Tap one to open it.",
+      "Only apps they share with you appear. Paused apps stay hidden.",
+    ],
+  },
+  {
     version: "1.26.0",
     date: "2026-11-29",
     title: "Everything is a tap",

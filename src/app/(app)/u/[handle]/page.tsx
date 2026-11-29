@@ -1,5 +1,5 @@
 import { currentTime } from "@/lib/feed/time";
-import { SHELVED_IN } from "@/lib/providers/shelved";
+import { SHELVED_IN, isShelved } from "@/lib/providers/shelved";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -17,6 +17,7 @@ import { RANGE_DAYS, buildRecap, type RecapRange } from "@/lib/feed/recap";
 import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
 import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
+import { LinkedApps, type LinkedApp } from "@/components/profile/LinkedApps";
 import { SafetyMenu } from "@/components/social/SafetyMenu";
 import { isMuted, relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -53,7 +54,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   }
 
   const since = new Date(currentTime() - RANGE_DAYS[range] * 86_400_000).toISOString();
-  const [relation, muted, posts, recapRows] = await Promise.all([
+  const [relation, muted, posts, recapRows, linked] = await Promise.all([
     relationTo(supabase, user.id, p.id),
     isMuted(supabase, user.id, p.id),
     loadPosts(supabase, user.id, { userId: p.id, limit: 20 }),
@@ -65,7 +66,10 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       .gte("occurred_at", since)
       .order("occurred_at", { ascending: false })
       .limit(1000),
+    // Verified, unpaused apps this person shares with the viewer (checked in the database).
+    supabase.rpc("profile_linked_apps", { p_user: p.id }),
   ]);
+  const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source));
   const recap = buildRecap(
     (recapRows.data ?? []).map((r) => ({
       id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
@@ -96,6 +100,8 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
           <SafetyMenu userId={p.id} name={p.display_name} muted={muted} />
         </div>
       )}
+
+      <LinkedApps apps={linkedApps} />
 
       {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} />}
 
