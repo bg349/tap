@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.43.0",
+    date: "2026-11-29",
+    title: "Late-night taps count",
+    notes: ["Anything you do between the 8 PM TapCap drop and midnight now joins that same day's TapCap. Reopen it before bed to see the final count."],
+  },
+  {
     version: "1.42.0",
     date: "2026-11-29",
     title: "Share your profile",

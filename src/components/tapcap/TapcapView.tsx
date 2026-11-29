@@ -52,6 +52,9 @@ export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; to
           {s.tapcapNo ? `No. ${s.tapcapNo} · ` : ""}{pretty(cur.day, today)} · {cur.count} {cur.count === 1 ? "tap" : "taps"}
           {s.milestone ? ` · ${s.milestone.emoji} ${s.milestone.label}` : ""}
         </p>
+        {cur.day === today && (
+          <p className="mt-1 text-xs text-[var(--muted)]">Still counting until midnight: anything you do after the 8 PM drop joins this TapCap, so reopen it before bed.</p>
+        )}
       </div>
 
       <section className="rise mt-5 flex flex-col items-center gap-4">
