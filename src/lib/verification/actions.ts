@@ -15,12 +15,15 @@ import { github } from "@/lib/providers/github";
 import { roblox } from "@/lib/providers/roblox";
 import { duolingo } from "@/lib/providers/duolingo";
 import { anilist } from "@/lib/providers/anilist";
+import { bluesky } from "@/lib/providers/bluesky";
+import { hackernews } from "@/lib/providers/hackernews";
+import { codeforces } from "@/lib/providers/codeforces";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
 
-const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist } as const;
+const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces } as const;
 
 /** Step 1: the user names the account; we hand back a one-time code to put on its public profile. */
 export async function startVerification(_prev: FormState, form: FormData): Promise<FormState> {

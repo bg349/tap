@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox" | "anilist";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox" | "anilist" | "bluesky" | "hackernews" | "codeforces";
 
 export interface CodeService {
   name: string;
@@ -131,6 +131,42 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open anilist.co/settings and sign in.",
       "Paste the code into the About box (you can put it after your text). Click Save changes.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
+    ],
+  },
+  bluesky: {
+    name: "Bluesky",
+    accountLabel: "Your Bluesky handle",
+    placeholder: "e.g. alice.bsky.social",
+    field: "Bio (description)",
+    editUrl: "https://bsky.app/settings",
+    steps: [
+      "Open bsky.app and sign in, then open your profile and tap “Edit profile”.",
+      "Paste the code into your Bio (you can put it after your text). Click Save.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
+    ],
+  },
+  hackernews: {
+    name: "Hacker News",
+    accountLabel: "Your Hacker News username",
+    placeholder: "e.g. pg",
+    field: "About",
+    editUrl: "https://news.ycombinator.com/user",
+    steps: [
+      "Open news.ycombinator.com and sign in, then click your username at the top.",
+      "Paste the code into the “about” box (you can put it after your text). Click update.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
+    ],
+  },
+  codeforces: {
+    name: "Codeforces",
+    accountLabel: "Your Codeforces handle",
+    placeholder: "e.g. tourist",
+    field: "Organization",
+    editUrl: "https://codeforces.com/settings/social",
+    steps: [
+      "Open codeforces.com/settings/social and sign in.",
+      "Paste the code into the “Organization” box (you can put it after your text). Click Save changes.",
       "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },

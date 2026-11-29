@@ -5,7 +5,23 @@
  */
 export type Release = { version: string; date: string; title: string; notes: string[] };
 
+/** Only announced once the new apps can actually be linked (see EXTRA_LINKS_ENABLED in providers/shelved.ts). */
+const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
+  {
+    version: "1.50.0",
+    date: "2026-11-29",
+    title: "Three new apps to link",
+    notes: [
+      "Bluesky: your public posts show up in your feed, with your follower count on your profile.",
+      "Hacker News: the stories you share and comments you leave, plus your karma.",
+      "Codeforces: the problems you solve and your contest rating.",
+      "Add them in Account, under Linked apps. As always, you choose who sees each one.",
+    ],
+  },
+] : [];
+
 export const RELEASES: Release[] = [
+  ...NEW_APPS,
   {
     version: "1.49.0",
     date: "2026-11-29",

@@ -1,7 +1,7 @@
 /** Wording for "Join in" notifications, shared by the notifications page and web push. */
 const NAMES: Record<string, string> = {
   chesscom: "chess.com", lichess: "Lichess", lastfm: "Last.fm", spotify: "Spotify", letterboxd: "Letterboxd",
-  steam: "Steam", xbox: "Xbox", roblox: "Roblox", twitch: "Twitch", github: "GitHub", reddit: "Reddit", duolingo: "Duolingo", anilist: "AniList", strava: "Strava",
+  steam: "Steam", xbox: "Xbox", roblox: "Roblox", twitch: "Twitch", github: "GitHub", reddit: "Reddit", duolingo: "Duolingo", anilist: "AniList", bluesky: "Bluesky", hackernews: "Hacker News", codeforces: "Codeforces", strava: "Strava",
 };
 
 /** "wants to join your chess game", "wants to listen along", ... */

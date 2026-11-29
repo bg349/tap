@@ -42,7 +42,7 @@ interface Entry {
   live: boolean;
 }
 
-const NAMES: Record<string, string> = { chesscom: "chess.com", lastfm: "Last.fm", letterboxd: "Letterboxd", steam: "Steam", xbox: "Xbox", lichess: "Lichess", reddit: "Reddit", twitch: "Twitch", github: "GitHub", roblox: "Roblox", duolingo: "Duolingo", anilist: "AniList", spotify: "Spotify", strava: "Strava" };
+const NAMES: Record<string, string> = { chesscom: "chess.com", lastfm: "Last.fm", letterboxd: "Letterboxd", steam: "Steam", xbox: "Xbox", lichess: "Lichess", reddit: "Reddit", twitch: "Twitch", github: "GitHub", roblox: "Roblox", duolingo: "Duolingo", anilist: "AniList", bluesky: "Bluesky", hackernews: "Hacker News", codeforces: "Codeforces", spotify: "Spotify", strava: "Strava" };
 const DAY = 24 * 60 * 60_000;
 
 /** "Playing Counter-Strike 2", "Listening to X · Y", "Played a bullet game on chess.com". */
