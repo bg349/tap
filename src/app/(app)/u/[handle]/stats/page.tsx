@@ -81,7 +81,20 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
         <Bars values={series.map((d) => d.count)} labels={series.map((d) => d.day)} />
       </section>
 
-      {per.length === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No taps yet.</p>}
+      {per.length === 0 && (
+        <div className={`${card} mt-4 text-center`}>
+          <div className="text-3xl" aria-hidden>📊</div>
+          <p className="mt-2 font-display text-lg font-bold">Stats appear as taps come in</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {relation.state === "self"
+              ? `Nothing in the last ${STATS_DAYS} days yet. Link an app and do something you enjoy, and your stats fill in on their own.`
+              : `Nothing shared in the last ${STATS_DAYS} days.`}
+          </p>
+          {relation.state === "self" && (
+            <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
+          )}
+        </div>
+      )}
       {per.map((s, idx) => {
         const name = getProvider(s.source)?.name ?? s.source;
         const accent = getProvider(s.source)?.accent ?? "var(--brand)";

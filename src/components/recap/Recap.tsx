@@ -65,7 +65,12 @@ export function RecapCard({ recap, range, handle, name, isSelf }: { recap: Recap
           {recap.total > 0 && <RecapShare data={share} />}
         </div>
         {recap.total === 0 ? (
-          <p className="relative mt-4 text-sm opacity-95">Nothing shared {range === "week" ? "this week" : "this month"} yet.</p>
+          <p className="relative mt-4 text-sm opacity-95">
+            {isSelf
+              ? `A quiet ${range === "week" ? "week" : "month"} so far. Whatever you do in your linked apps will show up here.`
+              : `Nothing shared ${range === "week" ? "this week" : "this month"} yet.`}
+            {isSelf && <> <Link href="/account" className="font-semibold underline underline-offset-4">Link another app</Link></>}
+          </p>
         ) : (
           <div className="relative mt-4 grid grid-cols-2 gap-3">
             {tiles.slice(0, 6).map((t, i) => (
