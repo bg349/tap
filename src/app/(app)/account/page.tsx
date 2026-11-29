@@ -20,6 +20,7 @@ import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "./PushSettings";
 import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
+import { CalmToggle } from "@/components/privacy/CalmMode";
 import { AppGrid, type AppItem } from "./AppGrid";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
@@ -153,6 +154,11 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         <MasterPause paused={masterPaused} />
         <PrivateSession variant="card" />
       </div>
+
+      <CalmToggle />
+      <p className="mt-3 px-1 text-sm text-[var(--muted)]">
+        Sharing here is always optional. Nobody sees who looked at your stories, there are no public like counts, and muting a friend is silent. Pause whenever you like and nobody is told.
+      </p>
 
       <AppGrid items={apps} />
 

@@ -19,7 +19,7 @@ export function StreaksCard({ overall, apps }: { overall: Streak; apps: Streak[]
   const mile = milestoneFor(overall.current);
   const alive = overall.current > 0;
   return (
-    <section className="mt-8">
+    <section className="streak-ui mt-8">
       <h2 className="eyebrow">Streaks</h2>
       <div className="rise mt-3 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow)]">
         <div className="flex items-center gap-4">

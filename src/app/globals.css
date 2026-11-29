@@ -403,3 +403,6 @@ nav.tabbar a[aria-current="page"] { filter: drop-shadow(0 0 8px color-mix(in srg
 @media (prefers-reduced-motion: reduce) { .eq i { animation: none; transform: scaleY(0.6); } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Calm mode: hide anything that keeps score. */
+html[data-calm] .streak-ui { display: none !important; }

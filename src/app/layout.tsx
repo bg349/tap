@@ -1,3 +1,4 @@
+import { CalmApply } from "@/components/privacy/CalmMode";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <RegisterSW />
         <HoverTip />
-        <WhatsNew /></PlayerProvider>
+        <WhatsNew /><CalmApply /></PlayerProvider>
       </body>
     </html>
   );

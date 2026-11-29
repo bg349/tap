@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Slide, Story } from "@/lib/feed/stories";
 import { Avatar } from "@/components/Avatar";
 import { PlayButton } from "@/components/player/PlayButton";
@@ -210,7 +210,9 @@ export function StoryViewer({
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem("tap_story_muted") === "1"; } catch { return false; } });
   const [typing, setTyping] = useState(false);
   const [saving, setSaving] = useState<null | "busy" | "done">(null);
-  const story = stories[si];
+  const rawStory = stories[si];
+  // Calm mode (set on the account page) drops the streak slide so nothing nudges anyone to keep score.
+  const story = useMemo(() => (document.documentElement.hasAttribute("data-calm") ? { ...rawStory, slides: rawStory.slides.filter((x) => x.id !== "streak") } : rawStory), [rawStory]);
   const slide = story.slides[pi];
   const anthem = story.slides.find((x) => x.anthem)?.anthem;
   const pv = usePlayer()?.status;

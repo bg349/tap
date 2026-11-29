@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.35.0",
+    date: "2026-11-29",
+    title: "Calm mode",
+    notes: [
+      "New Calm mode on your account page hides streak flames, streak slides and the leaderboard on your device.",
+      "Sharing on Tap stays optional: nobody sees who viewed your stories, and pausing or muting never notifies anyone.",
+    ],
+  },
+  {
     version: "1.34.0",
     date: "2026-11-29",
     title: "Save your TapCap as a picture",

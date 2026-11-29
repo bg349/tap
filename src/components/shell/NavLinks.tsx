@@ -18,7 +18,7 @@ export function SidebarLinks() {
     <ul className="mt-6 flex flex-col gap-1">
       {navItems.map((item) => {
         const active = isActive(pathname, item.href);
-        const cls = `flex items-center gap-4 rounded-xl px-3 py-3 text-[15px] transition-colors ${
+        const cls = `${item.id === "leaderboard" ? "streak-ui " : ""}flex items-center gap-4 rounded-xl px-3 py-3 text-[15px] transition-colors ${
           active ? "font-semibold text-[var(--fg)]" : "text-[var(--fg)]/80"
         }`;
         const inner = (
@@ -56,7 +56,7 @@ export function TabBar() {
       <ul className="mx-auto flex max-w-xl items-stretch justify-around">
         {navItems.filter((i) => !i.desktopOnly).map((item) => {
           const active = isActive(pathname, item.href);
-          const cls = `flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] ${
+          const cls = `${item.id === "leaderboard" ? "streak-ui " : ""}flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] ${
             active ? "text-[var(--brand)]" : "text-[var(--muted)]"
           }`;
           const inner = (
