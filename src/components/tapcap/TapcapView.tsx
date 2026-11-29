@@ -2,9 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { card } from "@/components/ui";
-import { StoryViewer } from "@/components/stories/StoryViewer";
+
 import type { Story } from "@/lib/feed/stories";
 import { cardDataFromStory, drawTapcapCard, saveTapcapCard } from "@/lib/tapcap/card";
+import dynamic from "next/dynamic";
+
+// Only needed once someone opens a story, so keep it out of the first-load bundle.
+const StoryViewer = dynamic(() => import("@/components/stories/StoryViewer").then((m) => m.StoryViewer), { ssr: false });
 
 export type TapcapDay = { day: string; count: number; story: Story };
 

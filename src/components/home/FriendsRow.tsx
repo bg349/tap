@@ -4,8 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Story } from "@/lib/feed/stories";
 import { TapcapDrop } from "./TapcapDrop";
-import { StoryViewer } from "@/components/stories/StoryViewer";
+
 import { Avatar } from "./Avatar";
+import dynamic from "next/dynamic";
+
+// Only needed once someone opens a story, so keep it out of the first-load bundle.
+const StoryViewer = dynamic(() => import("@/components/stories/StoryViewer").then((m) => m.StoryViewer), { ssr: false });
 
 export type Friend = {
   id: string;

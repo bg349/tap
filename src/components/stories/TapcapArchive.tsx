@@ -2,7 +2,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Story } from "@/lib/feed/stories";
-import { StoryViewer } from "./StoryViewer";
+import dynamic from "next/dynamic";
+
+// Only needed once someone opens a story, so keep it out of the first-load bundle.
+const StoryViewer = dynamic(() => import("./StoryViewer").then((m) => m.StoryViewer), { ssr: false });
+
 
 export type ArchiveDay = { day: string; count: number; story: Story | null };
 
