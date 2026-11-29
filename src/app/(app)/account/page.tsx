@@ -164,7 +164,18 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         </p>
       )}
 
-      <div id="pause" className="mt-8 grid scroll-mt-6 gap-4 md:grid-cols-2 [&>*]:!mt-0">
+      <h2 className="mt-12 text-xl font-semibold tracking-tight">Linked apps</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">Prove each account is yours, then choose who sees it.</p>
+      <AppGrid items={apps} />
+      <TapcapHistory days={tapcapDays} />
+
+      <h2 className="mt-12 text-xl font-semibold tracking-tight">Notifications</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">Pick what Tap may nudge you about, and when.</p>
+      <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} quiet={quiet} />
+
+      <h2 className="mt-12 text-xl font-semibold tracking-tight">Privacy</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">Pause sharing, go quiet, or step back from leaderboards. Nothing is public.</p>
+      <div id="pause" className="mt-4 grid scroll-mt-6 gap-4 md:grid-cols-2 [&>*]:!mt-0">
         <MasterPause paused={masterPaused} />
         <PrivateSession variant="card" />
       </div>
@@ -175,12 +186,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         Sharing here is always optional. Nobody sees who looked at your stories, there are no public like counts, and muting a friend is silent. Pause whenever you like and nobody is told.
       </p>
 
-      <AppGrid items={apps} />
-
-      <TapcapHistory days={tapcapDays} />
-
-      <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} quiet={quiet} />
-
+      <h2 className="mt-12 text-xl font-semibold tracking-tight">Your data and account</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">Download everything, or delete your account for good.</p>
       <DataPrivacy
         masterPaused={masterPaused}
         rows={apps.flatMap((a) => {
