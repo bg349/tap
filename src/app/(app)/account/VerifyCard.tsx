@@ -60,7 +60,7 @@ function Unlink({ source }: { source: string }) {
       action={action}
       className="mt-4"
       onSubmit={(e) => {
-        if (!window.confirm("Disconnect this account? Its activity will be removed from Tap and you'll need to verify it again to reconnect.")) e.preventDefault();
+        if (!window.confirm("Disconnect this account? Its taps will be removed from Tap and you'll need to verify it again to reconnect.")) e.preventDefault();
       }}
     >
       <input type="hidden" name="source" value={source} />
@@ -158,7 +158,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
 
       {verified && (
         <div className="mt-6 border-t border-[var(--border)] pt-5">
-          <div className="text-sm font-medium">Who can see this activity?</div>
+          <div className="text-sm font-medium">Who can see these taps?</div>
           <AudienceToggle source={source} current={view.audience} />
           <PauseToggle source={source} paused={view.paused} masterPaused={masterPaused} />
         </div>

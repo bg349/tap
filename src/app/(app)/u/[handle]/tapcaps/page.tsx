@@ -97,7 +97,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
         <div className="eyebrow mb-3">{months.length > 1 ? "Last 12 weeks" : "This month"}</div>
         <TapcapArchive days={days} me={isSelf ? { name: p.display_name, handle: p.handle } : undefined} />
       </section>
-      {total === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No Tapcaps yet. They appear on days with shared activity.</p>}
+      {total === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No Tapcaps yet. They appear on days with shared taps.</p>}
     </>
   );
 }

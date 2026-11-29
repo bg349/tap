@@ -15,7 +15,7 @@ export const LB_RANGES: { id: LbRange; label: string; days: number | null }[] = 
 ];
 
 export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; source?: string; unit: string }[] = [
-  { id: "overall", label: "Overall", emoji: "🏆", unit: "moments" },
+  { id: "overall", label: "Overall", emoji: "🏆", unit: "taps" },
   { id: "music", label: "Music", emoji: "🎧", source: "lastfm", unit: "songs" },
   { id: "chess", label: "Chess", emoji: "♟️", source: "chesscom", unit: "wins" },
   { id: "films", label: "Films", emoji: "🎬", source: "letterboxd", unit: "films" },

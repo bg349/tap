@@ -65,7 +65,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
 
       <section className="rise mt-6 grid grid-cols-3 gap-3 text-center">
         {[
-          { v: items.length, l: `Moments · ${STATS_DAYS}d` },
+          { v: items.length, l: `Taps · ${STATS_DAYS}d` },
           { v: `${streak}🔥`, l: "Day streak" },
           { v: best?.count ? best.count : 0, l: "Best day" },
         ].map((t) => (
@@ -81,7 +81,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
         <Bars values={series.map((d) => d.count)} labels={series.map((d) => d.day)} />
       </section>
 
-      {per.length === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No shared activity yet.</p>}
+      {per.length === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No taps yet.</p>}
       {per.map((s, idx) => {
         const name = getProvider(s.source)?.name ?? s.source;
         const accent = getProvider(s.source)?.accent ?? "var(--brand)";

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { deleteMyItem } from "@/lib/social/actions";
 
 /** Small "remove" control on my own posts. Two taps (confirm) so nothing vanishes by accident. */
-export function DeleteItemButton({ itemId, label = "Remove this from your activity" }: { itemId: string; label?: string }) {
+export function DeleteItemButton({ itemId, label = "Delete this tap" }: { itemId: string; label?: string }) {
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
   if (confirm) {

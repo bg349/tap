@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.26.0",
+    date: "2026-11-29",
+    title: "Everything is a tap",
+    notes: [
+      "Updates and moments are now simply called taps, everywhere: your feed, stats, Tapcap, notifications, settings and the day reel.",
+      "\"12 taps today\", \"Delete this tap\", \"Recent taps\". Same Tap, one clear word.",
+    ],
+  },
+  {
     version: "1.25.0",
     date: "2026-11-29",
     title: "A fresher, richer feed",

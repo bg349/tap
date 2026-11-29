@@ -52,7 +52,7 @@ export function SteamCard({ view, result }: { view: LinkView; result?: string })
       {result === "ok" && <p className="mt-3 text-sm text-[var(--win)]">Steam verified.</p>}
       {verified && (
         <div className="mt-6 border-t border-[var(--border)] pt-5">
-          <div className="text-sm font-medium">Who can see this activity?</div>
+          <div className="text-sm font-medium">Who can see these taps?</div>
           <AudienceToggle source="steam" current={view.audience} />
         </div>
       )}

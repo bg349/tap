@@ -40,11 +40,11 @@ export function NotificationRow({ n }: { n: RowData }) {
       <>{tapBackPhrase}</>
     ) : n.type === "comment" ? (
       <>
-        commented{n.detail ? <> “{n.detail}”</> : ""} on {n.itemTitle ? <>“{n.itemTitle}”</> : "your activity"}.
+        commented{n.detail ? <> “{n.detail}”</> : ""} on {n.itemTitle ? <>“{n.itemTitle}”</> : "your tap"}.
       </>
     ) : (
       <>
-        reacted {n.emoji} to {n.itemTitle ? <>“{n.itemTitle}”</> : "your activity"}.
+        reacted {n.emoji} to {n.itemTitle ? <>“{n.itemTitle}”</> : "your tap"}.
       </>
     );
 

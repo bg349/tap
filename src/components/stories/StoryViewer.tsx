@@ -300,7 +300,7 @@ export function StoryViewer({
           if (!d) return;
           const dx = e.clientX - d.x;
           const dy = e.clientY - d.y;
-          // Mouse click (no drag) on the card moves to the next moment, then the next person.
+          // Mouse click (no drag) on the card moves to the next tap, then the next person.
           if (e.pointerType === "mouse" && Math.abs(dx) < 8 && Math.abs(dy) < 8) return next();
           if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) return person(dx < 0 ? 1 : -1);
           if (dy < -50) return next();
@@ -411,7 +411,7 @@ export function StoryViewer({
         {story.userId !== "__me__" && slide.itemId && (
           <Reply key={slide.itemId} itemId={slide.itemId} onFocusChange={(v) => { setPaused(v); setTyping(v); }} stop={stop} />
         )}
-        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap, click or swipe up for the next moment · sideways for the next person · hold to pause</p>
+        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap, click or swipe up for the next tap · sideways for the next person · hold to pause</p>
       </div>
     </div>
   );

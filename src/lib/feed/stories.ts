@@ -18,7 +18,7 @@ export interface Slide {
   /** A real item behind this slide, so viewers can react or reply to it. */
   itemId?: string;
   /** Songs on this slide, playable as 30s previews. */
-  /** How the day's updates split by app, biggest first (intro slide). */
+  /** How the day's taps split by app, biggest first (intro slide). */
   breakdown?: { key: string; emoji: string; label: string; n: number; unit?: string }[];
   /** The most played song of the day, used as quiet background music. */
   anthem?: { title: string; artist: string; art?: string | null };
@@ -79,7 +79,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     todays.filter(pred).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]?.id;
   const count = (pred: (i: FeedItem) => boolean) => todays.filter(pred).length;
   const slides: Slide[] = [
-    { id: "intro", emoji: "✨", label: "Today", big: plural(counted.length, "update"), sub: `across ${plural(r.sources.length, "app")}`, breakdown: breakdownOf(counted) },
+    { id: "intro", emoji: "✨", label: "Today", big: plural(counted.length, "tap"), sub: `across ${plural(r.sources.length, "app")}`, breakdown: breakdownOf(counted) },
   ];
   if (r.songs) {
     const seen = new Set<string>();

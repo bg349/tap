@@ -26,18 +26,18 @@ export function PauseToggle({ source, paused, masterPaused }: { source: string; 
   return (
     <div className="mt-5 flex items-center gap-4 border-t border-[var(--border)] pt-5">
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-medium">Share activity from this app</div>
+        <div className="text-sm font-medium">Share taps from this app</div>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {masterPaused
             ? "Everything is paused with the master switch above."
             : sharing
-              ? "On. New activity reaches the friends you chose."
+              ? "On. New taps reach the friends you chose."
               : "Paused. Nothing from this app shows to friends, and nothing new is picked up."}
         </p>
       </div>
       <Switch
         on={sharing}
-        label="Share activity from this app"
+        label="Share taps from this app"
         onToggle={() => start(async () => { setValue(!value); await setSourcePaused(source, !value); })}
       />
     </div>
@@ -60,7 +60,7 @@ export function MasterPause({ paused }: { paused: boolean }) {
       </div>
       <Switch
         on={!value}
-        label="Share activity from all apps"
+        label="Share taps from all apps"
         onToggle={() => start(async () => { setValue(!value); await setAllPaused(!value); })}
       />
     </section>

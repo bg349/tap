@@ -44,7 +44,7 @@ function Landing() {
               See what your friends are up to, all in one place.
             </h1>
             <p className="mt-5 max-w-md text-lg text-[var(--muted)]">
-              Tap links the accounts you already have. Games played, songs scrobbled and films watched land in one feed. It updates whenever you open Tap.
+              Tap links the accounts you already have. Games played, songs scrobbled and films watched land in one feed. Every tap lands there the moment it happens.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="h-14 rounded-full bg-[var(--brand)] px-8 text-base leading-[3.5rem] font-bold text-[var(--brand-ink)] glow-brand">

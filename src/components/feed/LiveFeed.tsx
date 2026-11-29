@@ -78,7 +78,7 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
     };
   }, [router, syncNow]);
 
-  const label = status === "live" ? "Live updates on" : status === "connecting" ? "Connecting…" : "Updates paused, reconnecting";
+  const label = status === "live" ? "Live taps on" : status === "connecting" ? "Connecting…" : "Taps paused, reconnecting";
   return (
     <div className="sticky top-2 z-20 flex flex-col items-center gap-2">
       <p className="flex items-center gap-1.5 self-end text-[11px] text-[var(--muted)]" role="status">
