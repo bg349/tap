@@ -28,7 +28,7 @@ interface Row {
 export async function loadPosts(
   supabase: SupabaseClient,
   viewerId: string,
-  opts: { userId?: string; limit?: number } = {},
+  opts: { userId?: string; userIds?: string[]; limit?: number } = {},
 ): Promise<FeedPost[]> {
   let q = supabase
     .from("items")
@@ -36,6 +36,10 @@ export async function loadPosts(
     .order("occurred_at", { ascending: false })
     .limit(opts.limit ?? 40);
   if (opts.userId) q = q.eq("user_id", opts.userId);
+  if (opts.userIds) {
+    if (!opts.userIds.length) return [];
+    q = q.in("user_id", opts.userIds);
+  }
   const { data } = await q.returns<Row[]>();
   const rows = data ?? [];
   if (!rows.length) return [];

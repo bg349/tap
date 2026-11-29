@@ -9,6 +9,7 @@ import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
 import type { FeedItem } from "@/lib/providers/types";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { GroupTabs } from "./GroupTabs";
 import { FriendsRow, type Friend } from "./FriendsRow";
 
 /** Logged-in homepage. Returns null when signed out so the caller can show the landing page. */
@@ -24,6 +25,9 @@ export async function HomeFeed() {
     <AppShell>
       <Suspense fallback={<div className="h-24" />}>
         <Friends userId={user.id} name={name} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <div className="mt-4"><GroupTabs /></div>
       </Suspense>
       <div className="mt-5">
         <Suspense fallback={<FeedSkeleton />}>

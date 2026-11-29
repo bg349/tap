@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.29.0",
+    date: "2026-11-29",
+    title: "Friend groups",
+    notes: [
+      "Make small circles like Roommates or Chess club from your friends, under Groups.",
+      "Each group has its own feed, Live now and leaderboard. Switch between All and your groups at the top of Home.",
+      "Groups are private to you: friends aren't told and see nothing new. Everyone's own sharing settings still apply.",
+    ],
+  },
+  {
     version: "1.28.0",
     date: "2026-11-29",
     title: "Choose how far back friends can look",

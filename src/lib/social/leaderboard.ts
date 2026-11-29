@@ -61,9 +61,11 @@ export async function loadLeaderboard(
   supabase: SupabaseClient,
   me: Person,
   range: LbRange,
+  /** Limit the board to these friend ids (plus you), e.g. one friend group. */
+  only?: Set<string>,
 ): Promise<{ boards: Record<LbCategory, LbRow[]>; friendCount: number }> {
   const { friends } = await loadFriendships(supabase, me.id);
-  const people = [me, ...friends.map((f) => f.person)];
+  const people = [me, ...friends.map((f) => f.person).filter((p) => !only || only.has(p.id))];
   const days = LB_RANGES.find((r) => r.id === range)?.days ?? null;
 
   let q = supabase
@@ -105,5 +107,5 @@ export async function loadLeaderboard(
       .filter((r) => r.score > 0 || r.isMe)
       .sort((a, b) => b.score - a.score || a.person.displayName.localeCompare(b.person.displayName));
   }
-  return { boards, friendCount: friends.length };
+  return { boards, friendCount: people.length - 1 };
 }
