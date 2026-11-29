@@ -2,10 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * TapCap numbering. "TapCap No. N" is a person's own Nth TapCap (their Nth active day).
- * Beta: there is no global launch date yet. To switch to an official start later, change
- * `tapcapNumbers` below (e.g. skip days before LAUNCH_DAY) and nothing else needs to move.
+ * Numbering restarted for everyone: LAUNCH_DAY is TapCap No. 1. Earlier days stay in the archive
+ * but carry no number, and milestones count from here.
  */
-export const LAUNCH_DAY: string | null = null; // e.g. "2026-12-15" once TapCap officially starts
+export const LAUNCH_DAY: string | null = "2026-11-28";
 
 export type Milestone = { n: number; emoji: string; label: string; blurb: string };
 
@@ -37,11 +37,23 @@ export function tapcapLabel(n: number | null | undefined, when: string): string 
   return n ? `TapCap No. ${n} · ${when}` : `TapCap · ${when}`;
 }
 
-/** Map of day (YYYY-MM-DD in `tz`) -> that person's TapCap number. Empty if the database function isn't installed yet. */
+/** Map of day (YYYY-MM-DD in `tz`) -> that person's TapCap number, counting from LAUNCH_DAY. Empty if the database function isn't installed yet. */
 export async function tapcapNumbers(supabase: SupabaseClient, userId: string, tz: string): Promise<Map<string, number>> {
   const out = new Map<string, number>();
-  const { data, error } = await supabase.rpc("tapcap_numbers", { p_user: userId, p_tz: tz });
+  let { data, error } = await supabase.rpc("tapcap_numbers", { p_user: userId, p_tz: tz, p_from: LAUNCH_DAY });
+  let renumber = false;
+  if (error) {
+    // Database function not updated yet: fall back to the old one and renumber here.
+    ({ data, error } = await supabase.rpc("tapcap_numbers", { p_user: userId, p_tz: tz }));
+    renumber = true;
+  }
   if (error || !Array.isArray(data)) return out;
-  for (const r of data as { day: string; n: number }[]) out.set(r.day, r.n);
+  let i = 0;
+  for (const r of data as { day: string; n: number }[]) {
+    if (renumber) {
+      if (LAUNCH_DAY && r.day < LAUNCH_DAY) continue;
+      out.set(r.day, ++i);
+    } else out.set(r.day, r.n);
+  }
   return out;
 }

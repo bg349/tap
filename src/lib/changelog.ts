@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.38.0",
+    date: "2026-11-29",
+    title: "TapCap starts fresh",
+    notes: ["TapCap numbering restarted for everyone. Saturday, Nov 28 is No. 1, and milestones now count from there. Earlier days stay in your archive, just without a number."],
+  },
+  {
     version: "1.37.0",
     date: "2026-11-29",
     title: "TapCap opens as a picture",
