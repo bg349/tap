@@ -7,6 +7,7 @@ import { StreakChip } from "@/components/streaks/Flame";
 import { isLive, settle, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { ReactionBar } from "./ReactionBar";
+import { Caption } from "./Caption";
 import { Comments } from "./Comments";
 import { DeleteItemButton } from "./DeleteItemButton";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -51,6 +52,7 @@ export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "
           <div className="rounded-2xl bg-[var(--surface-2)] p-4 font-semibold">{post.title}</div>
         )}
       </div>
+      <Caption itemId={post.id} authorId={post.author.id} caption={raw.caption} isMe={isMe} className="mt-3" />
       {common && !isMe && (
         <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs text-[var(--muted)]"><span aria-hidden>🤝</span>{common}</p>
       )}

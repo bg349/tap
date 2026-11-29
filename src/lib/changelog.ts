@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.31.0",
+    date: "2026-11-29",
+    title: "Captions",
+    notes: [
+      "Add a short caption (up to 140 characters, emoji welcome) to any of your own taps with + Add caption.",
+      "Tap Edit to change it or Remove to delete it. There are one-tap starters if you're stuck.",
+      "Friends see it under your card and in Live now. Only people who can already see the tap can see its caption.",
+    ],
+  },
+  {
     version: "1.30.0",
     date: "2026-11-29",
     title: "See what you have in common",

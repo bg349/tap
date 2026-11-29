@@ -73,6 +73,8 @@ export interface FeedItem {
   detail: string | null;
   payload: Record<string, unknown>;
   occurredAt: string;
+  /** Owner's short caption, if they added one. */
+  caption?: string | null;
   /** Clock the viewer's feed is using, so live checks agree with the rest of the page. */
   now?: number;
 }

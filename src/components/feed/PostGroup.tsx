@@ -9,6 +9,7 @@ import { isLive, settle } from "./activity";
 import { GroupToggle } from "./GroupToggle";
 import { GroupVisual, Tile, artistOf } from "./GroupVisual";
 import { LivePill } from "./LivePill";
+import { Caption } from "./Caption";
 import { DeleteItemButton } from "./DeleteItemButton";
 import { ReactionBar } from "./ReactionBar";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -50,6 +51,7 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false }: { p
         {live && <LivePill />}
       </header>
       <GroupVisual posts={posts} detail={detail} accent={accent} live={live} />
+      <Caption itemId={newest.id} authorId={newest.author.id} caption={newest.caption} isMe={isMe} className="mt-3" />
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>

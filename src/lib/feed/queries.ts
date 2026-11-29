@@ -50,6 +50,8 @@ export async function loadPosts(
     .in("item_id", rows.map((r) => r.id));
   // Comment counts (zero if the comments table isn't there yet).
   const { data: cm } = await supabase.from("comments").select("item_id").in("item_id", rows.map((r) => r.id));
+  const { data: caps } = await supabase.from("item_captions").select("item_id,body").in("item_id", rows.map((r) => r.id));
+  const captions = new Map<string, string>((caps ?? []).map((c: { item_id: string; body: string }) => [c.item_id, c.body]));
   const commentCounts = new Map<string, number>();
   for (const c of cm ?? []) commentCounts.set(c.item_id, (commentCounts.get(c.item_id) ?? 0) + 1);
   const byItem = new Map<string, { emoji: string; user_id: string }[]>();
@@ -70,6 +72,7 @@ export async function loadPosts(
       detail: r.detail,
       payload: r.payload ?? {},
       occurredAt: r.occurred_at,
+      caption: captions.get(r.id) ?? null,
       author: {
         id: r.user_id,
         handle: r.profiles?.handle ?? "unknown",
