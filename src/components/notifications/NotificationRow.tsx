@@ -6,6 +6,7 @@ import { Avatar } from "@/components/feed/Avatar";
 import { markNotificationRead } from "@/lib/notifications/actions";
 import { acceptFriendRequest, removeFriendship, tapBack } from "@/lib/social/actions";
 import { joinInPhrase, tapBackPhrase } from "@/lib/notifications/join";
+import { milestoneFor } from "@/lib/tapcap/number";
 import { ping } from "./NotificationsLive";
 
 export interface RowData {
@@ -22,6 +23,12 @@ export interface RowData {
   pendingFriendshipId: string | null;
 }
 
+function tapcapMilestone(detail: string | null): string | null {
+  const ms = /^milestone:(\d+)$/.exec(detail ?? "");
+  const m = ms ? milestoneFor(Number(ms[1])) : null;
+  return m ? `${m.emoji} TapCap No. ${m.n}, ${m.label.toLowerCase()}.` : null;
+}
+
 export function NotificationRow({ n }: { n: RowData }) {
   const [busy, start] = useTransition();
   const [replied, setReplied] = useState<null | "sent" | "expired" | "unavailable">(null);
@@ -29,7 +36,7 @@ export function NotificationRow({ n }: { n: RowData }) {
 
   const text =
     n.type === "tapcap" ? (
-      <>Your TapCap is ready. <Link href="/tapcap" className="font-semibold text-[var(--brand-text)] hover:underline">See it and share →</Link></>
+      <>{tapcapMilestone(n.detail) ?? "Your TapCap is ready."} <Link href="/tapcap" className="font-semibold text-[var(--brand-text)] hover:underline">See it and share →</Link></>
     ) : n.type === "friend_request" ? (
       <>wants to be friends.</>
     ) : n.type === "friend_accepted" ? (
