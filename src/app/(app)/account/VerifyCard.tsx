@@ -89,9 +89,26 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
       {blurb && <p className="mt-3 text-sm text-[var(--muted)]">{blurb}</p>}
 
       {verified ? (
-        <p className="mt-4 text-sm">
-          Linked to <span className="font-medium">{view.account}</span>. Ownership confirmed.
-        </p>
+        <>
+          <p className="mt-4 text-sm">
+            Linked to <span className="font-medium">{view.account}</span>. Ownership confirmed.
+          </p>
+          {view.failing && !view.paused && !masterPaused && (
+            <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm">
+              <p className="font-medium">{svc.name} isn&apos;t updating right now</p>
+              <p className="mt-1 text-[var(--muted)]">
+                The service may be having a moment, your profile may be private, or your username may have changed. Tap keeps trying on its own. If you changed your username, reconnect below.
+              </p>
+              <form action={startAction} className="mt-3">
+                <input type="hidden" name="source" value={source} />
+                <input type="hidden" name="account" value={view.account ?? ""} />
+                <button type="submit" disabled={starting} className="h-11 rounded-full border border-[var(--border)] px-5 text-sm font-medium">
+                  {starting ? "Working…" : "Reconnect"}
+                </button>
+              </form>
+            </div>
+          )}
+        </>
       ) : (
         signIn ? (
           <div className="mt-5">

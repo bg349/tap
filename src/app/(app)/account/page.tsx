@@ -54,7 +54,7 @@ interface Row {
   verify_expires_at: string | null;
 }
 
-function toView(row: Row | undefined): LinkView {
+function toView(row: Row | undefined, failing = false): LinkView {
   const expired = row?.verify_expires_at ? new Date(row.verify_expires_at) < new Date() : false;
   return {
     account: row?.external_username ?? null,
@@ -63,6 +63,7 @@ function toView(row: Row | undefined): LinkView {
     expiresAt: row?.verify_expires_at ?? null,
     paused: Boolean(row?.paused),
     audience: row?.audience === "friends" ? "friends" : "only-me",
+    failing,
   };
 }
 
@@ -105,8 +106,11 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     friend_request: pp?.friend_request ?? true, friend_accepted: pp?.friend_accepted ?? true,
     reaction: pp?.reaction ?? true, comment: pp?.comment ?? true, join_in: pj?.join_in ?? true, tapcap: pt?.tapcap ?? true,
   };
+  // Separate read so Account keeps working if the column is ever missing.
+  const { data: fc } = await supabase.from("connections").select("source, fail_count").eq("user_id", user.id).gte("fail_count", 3);
+  const failing = new Set(((fc ?? []) as { source: string }[]).map((r) => r.source));
   const by = new Map((data ?? []).map((r) => [r.source, r]));
-  const view = (s: string) => toView(by.get(s));
+  const view = (s: string) => toView(by.get(s), failing.has(s));
   // An old link with no code and no verification still needs proving: show it as "needs verification".
   const legacy = (s: string) => {
     const r = by.get(s);

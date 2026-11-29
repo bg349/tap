@@ -147,4 +147,6 @@ export interface LinkView {
   expiresAt: string | null;
   audience: "only-me" | "friends";
   paused: boolean;
+  /** True after several failed background refreshes in a row (provider down, username changed, or profile private). */
+  failing?: boolean;
 }
