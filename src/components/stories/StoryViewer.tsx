@@ -6,6 +6,9 @@ import { Avatar } from "@/components/Avatar";
 import { PlayButton } from "@/components/player/PlayButton";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { shareCard } from "@/components/recap/RecapShare";
+
+// TapCap sharing is off to keep the daily TapCap exclusive. Flip to true to bring the Share button back.
+const TAPCAP_SHARE_ENABLED = false;
 import { toggleReaction } from "@/lib/social/actions";
 import { addComment } from "@/lib/social/comments";
 import { ProviderIcon } from "@/components/ProviderIcon";
@@ -332,10 +335,10 @@ export function StoryViewer({
           {anthem && (
             <button type="button" aria-label={muted ? "Unmute background song" : "Mute background song"} title={hasSong || muted ? `${anthem.title} · ${anthem.artist}` : "Loading song…"} onPointerDown={stop} onPointerUp={stop} onClick={() => setMuted((m) => { const v = !m; try { localStorage.setItem("tap_story_muted", v ? "1" : "0"); } catch {} return v; })} className="ml-auto flex size-9 items-center justify-center rounded-full text-base text-white/80 hover:bg-white/10">{muted ? "🔇" : "🔊"}</button>
           )}
-          {story.userId === "__me__" && me?.handle && (
+          {TAPCAP_SHARE_ENABLED && story.userId === "__me__" && me?.handle && (
             <button type="button" aria-label="Share my TapCap" onPointerDown={stop} onPointerUp={stop} onClick={() => { const intro = story.slides[0]; void shareCard({ name: me.name, handle: me.handle, label: story.label ?? "TapCap · today", lines: [{ big: intro.big, small: intro.sub ?? "today" }, ...(intro.breakdown ?? []).slice(0, 4).map((b) => ({ big: `${b.emoji} ${b.n} ${b.unit ?? b.label}`.slice(0, 20), small: b.label }))] }); }} className={`${anthem ? "" : "ml-auto "}h-8 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-[var(--brand-ink)]`}>Share</button>
           )}
-          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
+          <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (TAPCAP_SHARE_ENABLED && story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
         </div>
 
         <div className="pointer-events-none absolute inset-y-0 right-3 left-3 z-10 hidden items-center justify-between opacity-0 transition-opacity group-hover/card:opacity-100 sm:flex">
