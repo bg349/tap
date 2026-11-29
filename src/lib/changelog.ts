@@ -7,20 +7,19 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
-    version: "1.39.0",
-    date: "2026-11-29",
-    title: "Your profile is your public page",
-    notes: ["Tapping Profile now opens your page exactly as friends see it. Use the Edit profile button there to change your name, photo or bio."],
-  },
-  {
     version: "1.40.0",
     date: "2026-11-29",
-
     title: "Daily leaderboards",
     notes: [
       "The leaderboard now opens on Today, with a fresh board every day at midnight Eastern, for you and your friends and inside each circle. Week, Month and All time are still a tap away.",
       "Only what people share with you counts, paused apps stay out, and Calm mode still hides the leaderboard on your device.",
     ],
+  },
+  {
+    version: "1.39.0",
+    date: "2026-11-29",
+    title: "Your profile is your public page",
+    notes: ["Tapping Profile now opens your page exactly as friends see it. Use the Edit profile button there to change your name, photo or bio."],
   },
   {
     version: "1.38.0",
