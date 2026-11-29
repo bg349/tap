@@ -177,7 +177,8 @@ export function drawTapcapCard(data: TapcapCardData): HTMLCanvasElement {
 
   // Hero dial.
   const dcx = W / 2 + (L.flip ? -50 : 50), dcy = 640, R = 250;
-  const frac = Math.min(1, Math.max(0.1, data.taps / 30));
+  // Gentle curve so a quiet day (1-3 taps) still shows a visibly filled dial.
+  const frac = Math.min(1, 0.2 + 0.8 * Math.sqrt(Math.min(1, data.taps / 30)));
   const start = -Math.PI / 2;
   x.save();
   x.fillStyle = "rgba(255,255,255,0.07)"; x.beginPath(); x.arc(dcx, dcy, R + 70, 0, Math.PI * 2); x.fill();
@@ -221,7 +222,8 @@ export function drawTapcapCard(data: TapcapCardData): HTMLCanvasElement {
 
   // Receipt reveal.
   const rx = padX, ry = 1040, rw = W - padX * 2;
-  const rows = data.highlights.slice(0, 4);
+  // Quiet day: no highlight slides, so list what you did per app instead of an empty receipt.
+  const rows = (data.highlights.length ? data.highlights : data.breakdown.map((b) => ({ label: b.label, text: `${b.n}${b.unit ? ` ${b.unit}` : ""}` }))).slice(0, 4);
   const rh = 120 + Math.max(1, rows.length) * 62 + 40;
   x.save();
   x.translate(rx + rw / 2, ry + rh / 2); x.rotate(L.tilt); x.translate(-(rx + rw / 2), -(ry + rh / 2));
@@ -271,6 +273,11 @@ export function drawTapcapCard(data: TapcapCardData): HTMLCanvasElement {
     x.fillStyle = "#fff"; x.textAlign = "right"; x.font = `800 32px ${FONT}`;
     x.fillText(`${b.n}${b.unit ? ` ${b.unit}` : ""}`, W - padX, iy + 26);
     iy += gap;
+  }
+
+  if (data.taps <= 3) {
+    x.textAlign = "center"; x.fillStyle = soft; x.globalAlpha = 0.9; x.font = `600 34px ${FONT}`;
+    x.fillText("Quiet days count too.", W / 2, Math.min(H - 220, iy + 40)); x.globalAlpha = 1;
   }
 
   // Footer, above Instagram's bottom safe zone.
