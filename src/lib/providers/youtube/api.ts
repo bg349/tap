@@ -28,18 +28,21 @@ export interface YtChannel {
 const decode = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
 
-/** Reads only the top of a (very large) page, up to the end of <head>. */
+/** Reads only the top of a (very large) page, stopping once the meta tags we need have arrived. */
 async function readHead(url: string): Promise<{ status: number; html: string }> {
   const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", Cookie: "CONSENT=YES+1" }, cache: "no-store", signal: AbortSignal.timeout(9000) });
   if (!res.ok || !res.body) return { status: res.status, html: "" };
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let html = "";
-  while (html.length < 400_000) {
+  let enough = false;
+  while (html.length < 1_500_000) {
     const { done, value } = await reader.read();
     if (done) break;
     html += dec.decode(value, { stream: true });
-    if (html.includes("</head>")) break;
+    // The tags we need sit inside a very large <head>; stop as soon as they have all arrived.
+    if (enough || html.includes("</head>")) break;
+    enough = html.includes('rel="canonical"') && html.includes("og:description") && html.includes("og:image"); // one more chunk, so the last tag is whole
   }
   await reader.cancel().catch(() => {});
   return { status: res.status, html };
