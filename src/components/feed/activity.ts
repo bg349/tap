@@ -11,6 +11,7 @@ const VERBS: Record<string, Record<string, string>> = {
   github: { push: "pushed code", pr: "worked on a pull request", issue: "worked on an issue", star: "starred a repo", create: "created a repo", fork: "forked a repo", release: "shipped a release", comment: "commented on GitHub", review: "reviewed code" },
   roblox: { badge: "earned a Roblox badge", playing: "is playing", played: "played" },
   duolingo: { practice: "practiced a language" },
+  anilist: { anime: "updated their anime list", manga: "updated their manga list" },
   xbox: { playing: "is playing", played: "played" },
   steam: { playing: "is playing", played: "played", achievement: "unlocked an achievement" },
 };

@@ -7,6 +7,7 @@ import { fetchTwitchProfile } from "@/lib/providers/twitch/api";
 import { fetchGithubProfile } from "@/lib/providers/github/api";
 import { fetchRobloxProfile } from "@/lib/providers/roblox/api";
 import { fetchDuolingoProfile } from "@/lib/providers/duolingo/api";
+import { fetchAnilistProfile } from "@/lib/providers/anilist/api";
 
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
 const CHESS_API = process.env.CHESSCOM_API_BASE ?? "https://api.chess.com/pub";
@@ -67,6 +68,11 @@ export async function findCode(source: CodeSource, account: string, code: string
       const p = await fetchRobloxProfile(account);
       if (!p) return "no_such_account";
       return hasCode(p.description, code) ? "found" : "missing";
+    }
+    if (source === "anilist") {
+      const p = await fetchAnilistProfile(account);
+      if (!p) return "no_such_account";
+      return hasCode(p.about, code) ? "found" : "missing";
     }
     if (source === "duolingo") {
       const p = await fetchDuolingoProfile(account);

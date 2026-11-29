@@ -12,6 +12,7 @@ function externalUrl(source: string, name: string): string | null {
     case "lastfm": return `https://www.last.fm/user/${n}`;
     case "letterboxd": return `https://letterboxd.com/${n}/`;
     case "twitch": return `https://www.twitch.tv/${n}`;
+    case "anilist": return `https://anilist.co/user/${n}`;
     case "duolingo": return `https://www.duolingo.com/profile/${n}`;
     case "xbox": return `https://www.xbox.com/play/user/${n}`;
     case "steam": return /^\d{17}$/.test(name) ? `https://steamcommunity.com/profiles/${name}` : null;

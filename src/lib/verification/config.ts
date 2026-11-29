@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox" | "anilist";
 
 export interface CodeService {
   name: string;
@@ -119,6 +119,18 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open roblox.com/my/account and sign in.",
       "Under Personal, paste the code into the “About” / description box. Click Save.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
+    ],
+  },
+  anilist: {
+    name: "AniList",
+    accountLabel: "Your AniList username",
+    placeholder: "e.g. Josh",
+    field: "About",
+    editUrl: "https://anilist.co/settings",
+    steps: [
+      "Open anilist.co/settings and sign in.",
+      "Paste the code into the About box (you can put it after your text). Click Save changes.",
       "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
