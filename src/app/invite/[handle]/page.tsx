@@ -14,7 +14,7 @@ export async function generateMetadata(props: PageProps<"/invite/[handle]">): Pr
   const who = await invitePreview(await createClient(), handle).catch(() => null);
   const title = who ? `${who.displayName} invited you to Tap` : "You're invited · Tap";
   const description = "See what your friends are playing, listening to and watching, live. Join them on Tap.";
-  return { title, description, openGraph: { title, description, type: "website", siteName: "Tap" } };
+  return { title, description, openGraph: { title, description, type: "website", siteName: "Tap" }, twitter: { card: "summary_large_image", title, description } };
 }
 
 export default function InvitePage(props: PageProps<"/invite/[handle]">) {
@@ -47,7 +47,7 @@ async function Invite({ params }: { params: PageProps<"/invite/[handle]">["param
         </h1>
         <p className="mt-1 text-[var(--muted)]">@{who.handle}</p>
         <p className="mx-auto mt-4 max-w-xs text-sm text-[var(--muted)]">
-          Tap puts what your friends are playing, listening to and watching in one calm feed. Their activity is shared only with friends, so join and send them a request to see it.
+          Tap is one calm feed of what your friends are playing, listening to and watching. Everything is private until it's shared, so join and send them a request.
         </p>
         <Link href="/signup" className="mt-6 block h-12 rounded-full bg-[var(--brand)] text-base leading-[3rem] font-semibold text-[var(--brand-ink)] shadow-[var(--shadow)]">
           Join {who.displayName.split(" ")[0]} on Tap
