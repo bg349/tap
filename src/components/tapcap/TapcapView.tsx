@@ -37,7 +37,7 @@ export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; to
       <section className={`${card} rise mt-10 text-center`}>
         <div className="text-4xl">🎬</div>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">No TapCap yet</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">Your TapCap appears on days you have taps. Link an app and come back tonight.</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">Each evening Tap wraps up your day in a little recap. Link an app, go enjoy it, and your first one will be waiting.</p>
         <Link href="/account" className="mt-4 inline-block rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
       </section>
     );

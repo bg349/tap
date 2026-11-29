@@ -61,10 +61,12 @@ export async function Feed({ userId }: { userId: string }) {
               ? "Tap is better with friends. Invite someone and you'll see what they're up to the moment they do it."
               : "When you or a friend finish a game, it lands here instantly. Make sure your accounts are shared with friends."}
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <InviteButton className="h-11 rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]" />
-            <Link href="/friends" className="h-11 rounded-full border border-[var(--border)] px-5 text-sm leading-[2.6rem] font-medium">Find friends</Link>
-            <Link href="/account" className="h-11 rounded-full border border-[var(--border)] px-5 text-sm leading-[2.6rem] font-medium">Link an account</Link>
+          <div className="mt-5 flex flex-col items-center gap-3">
+            <InviteButton className="h-11 rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]" />
+            <p className="text-xs text-[var(--muted)]">
+              or <Link href="/friends" className="font-medium text-[var(--fg)] underline underline-offset-4">find people you know</Link>
+              {" · "}<Link href="/account" className="font-medium text-[var(--fg)] underline underline-offset-4">link another app</Link>
+            </p>
           </div>
         </div>
         <div className={card}>

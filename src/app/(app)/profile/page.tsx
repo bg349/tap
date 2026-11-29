@@ -196,9 +196,11 @@ function ErrorNote({ message }: { message: string }) {
 function Empty() {
   return (
     <div className="mt-16 text-center">
-      <p className="text-[var(--muted)]">No accounts linked yet.</p>
-      <Link href="/" className="mt-3 inline-block font-medium underline underline-offset-4">
-        Link an account
+      <div className="text-4xl" aria-hidden>✨</div>
+      <p className="mt-2 text-lg font-semibold">Your profile starts with one app</p>
+      <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">Link a game, a playlist or a watchlist and it shows up here, shared only with the friends you choose.</p>
+      <Link href="/account" className="mt-4 inline-block rounded-full bg-[var(--brand)] px-5 py-2 text-sm font-semibold text-[var(--brand-ink)]">
+        Link an app
       </Link>
     </div>
   );
