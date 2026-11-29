@@ -13,11 +13,11 @@ import type { FeedItem } from "@/lib/providers/types";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Tapcap archive · Tap" };
+export const metadata: Metadata = { title: "TapCap archive · Tap" };
 
 const MAX_DAYS = 84; // 12 weeks
 
-export default function TapcapsPage(props: PageProps<"/u/[handle]/tapcaps">) {
+export default function TapCapsPage(props: PageProps<"/u/[handle]/tapcaps">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -85,7 +85,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
         const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
         story = {
           userId: isSelf ? "__me__" : p.id, handle: p.handle, name: isSelf ? "You" : p.display_name, avatarUrl: p.avatar_url,
-          sig: storySig(items), label: `Tapcap · ${pretty}`, slides,
+          sig: storySig(items), label: `TapCap · ${pretty}`, slides,
         };
         total++;
       }
@@ -98,14 +98,14 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
     <>
       <div className="mt-6">
         <Link href={isSelf ? "/profile" : `/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← {isSelf ? "Profile" : `@${p.handle}`}</Link>
-        <h1 className="truncate text-3xl font-semibold tracking-tight">{isSelf ? "Your" : `${p.display_name}'s`} Tapcaps</h1>
+        <h1 className="truncate text-3xl font-semibold tracking-tight">{isSelf ? "Your" : `${p.display_name}'s`} TapCaps</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">{total} {total === 1 ? "day" : "days"} to replay in the last {DAYS === 84 ? "12 weeks" : DAYS === 1 ? "day" : `${DAYS} days`}. Tap a highlighted day.</p>
       </div>
       <section className={`${card} rise mt-6`}>
         <div className="eyebrow mb-3">{DAYS === 84 ? (months.length > 1 ? "Last 12 weeks" : "This month") : DAYS === 1 ? "Today" : `Last ${DAYS} days`}</div>
         <TapcapArchive days={days} me={isSelf ? { name: p.display_name, handle: p.handle } : undefined} />
       </section>
-      {total === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No Tapcaps yet. They appear on days with shared taps.</p>}
+      {total === 0 && <p className="mt-6 text-center text-sm text-[var(--muted)]">No TapCaps yet. They appear on days with shared taps.</p>}
     </>
   );
 }

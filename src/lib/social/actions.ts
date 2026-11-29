@@ -144,7 +144,7 @@ export async function tapBack(notificationId: string): Promise<"sent" | "expired
   return data === "sent" || data === "expired" ? data : "unavailable";
 }
 
-/** How far back friends can browse my Tapcap archive: 1, 7, 30 or 90 days, or null for all time. */
+/** How far back friends can browse my TapCap archive: 1, 7, 30 or 90 days, or null for all time. */
 export async function setTapcapDays(days: number | null) {
   const { user, supabase } = await me();
   const v = days === null ? null : [1, 7, 30, 90].includes(days) ? days : null;

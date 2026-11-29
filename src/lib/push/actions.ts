@@ -30,7 +30,7 @@ export async function setPushPref(key: (typeof KEYS)[number], value: boolean) {
   await supabase.from("push_prefs").upsert({ user_id: user.id, [key]: value, updated_at: new Date().toISOString() });
 }
 
-/** Hour (0-23, local) for the daily Tapcap, or null for Auto. */
+/** Hour (0-23, local) for the daily TapCap, or null for Auto. */
 export async function setTapcapHour(hour: number | null) {
   const user = await getUser();
   if (!user) return;
@@ -39,7 +39,7 @@ export async function setTapcapHour(hour: number | null) {
   await supabase.from("push_prefs").upsert({ user_id: user.id, tapcap_hour: hour, updated_at: new Date().toISOString() });
 }
 
-/** Remembers the browser's time zone so the daily Tapcap arrives at the right local time. */
+/** Remembers the browser's time zone so the daily TapCap arrives at the right local time. */
 export async function saveTimeZone(tz: string) {
   const user = await getUser();
   if (!user || typeof tz !== "string" || tz.length > 64) return;

@@ -7,7 +7,7 @@ export type ArchiveDay = { day: string; count: number; story: Story | null };
 
 const WD = ["S", "M", "T", "W", "T", "F", "S"];
 
-/** Calendar grid of past days; days with a Tapcap are tappable and reopen it as a story. */
+/** Calendar grid of past days; days with a TapCap are tappable and reopen it as a story. */
 export function TapcapArchive({ days, me }: { days: ArchiveDay[]; me?: { name: string; handle: string } }) {
   const [open, setOpen] = useState<Story | null>(null);
   if (!days.length) return null;
@@ -26,7 +26,7 @@ export function TapcapArchive({ days, me }: { days: ArchiveDay[]; me?: { name: s
           if (!d.story) return <div key={i} className={`${base} bg-[var(--surface-2)] text-[var(--muted)] opacity-50`}>{n}</div>;
           const a = 0.35 + 0.65 * (d.count / max);
           return (
-            <button key={i} type="button" onClick={() => setOpen(d.story)} aria-label={`Open Tapcap for ${d.story.label?.replace("Tapcap · ", "")}, ${d.count} taps`}
+            <button key={i} type="button" onClick={() => setOpen(d.story)} aria-label={`Open TapCap for ${d.story.label?.replace("TapCap · ", "")}, ${d.count} taps`}
               className={`${base} font-semibold text-[var(--brand-ink)] transition-transform active:scale-95`} style={{ background: "var(--brand)", opacity: a }}>
               {n}
             </button>

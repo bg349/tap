@@ -44,7 +44,7 @@ export async function shareCard(data: ShareData): Promise<void> {
       const file = new File([blob], `tapcap-${data.handle}.png`, { type: "image/png" });
       try {
         if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: "My Tapcap", text: `My Tapcap on Tap. Join me: https://${SITE}/invite/${data.handle}` });
+          await navigator.share({ files: [file], title: "My TapCap", text: `My TapCap on Tap. Join me: https://${SITE}/invite/${data.handle}` });
           return;
         }
       } catch {

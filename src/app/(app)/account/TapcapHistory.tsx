@@ -11,17 +11,17 @@ const OPTIONS: { value: number | null; label: string }[] = [
   { value: null, label: "All time" },
 ];
 
-/** Privacy: how far back friends can browse your Tapcap archive. You always see all of it. */
+/** Privacy: how far back friends can browse your TapCap archive. You always see all of it. */
 export function TapcapHistory({ days }: { days: number | null }) {
   const [, start] = useTransition();
   const [value, setValue] = useOptimistic(days);
   return (
     <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
-      <div className="font-semibold">Tapcap history</div>
+      <div className="font-semibold">TapCap history</div>
       <p className="mt-1 text-sm text-[var(--muted)]">
-        How far back friends can replay your Tapcaps. You always see your full archive.
+        How far back friends can replay your TapCaps. You always see your full archive.
       </p>
-      <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Tapcap history">
+      <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="TapCap history">
         {OPTIONS.map((o) => (
           <button
             key={o.label}

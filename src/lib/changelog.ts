@@ -11,8 +11,8 @@ export const RELEASES: Release[] = [
     date: "2026-11-29",
     title: "Choose how far back friends can look",
     notes: [
-      "New Tapcap history setting in Account: Today only, 7 days, 30 days, 90 days or All time.",
-      "Friends can only replay Tapcaps inside the window you pick. You always see your whole archive.",
+      "New TapCap history setting in Account: Today only, 7 days, 30 days, 90 days or All time.",
+      "Friends can only replay TapCaps inside the window you pick. You always see your whole archive.",
     ],
   },
   {
@@ -29,8 +29,9 @@ export const RELEASES: Release[] = [
     date: "2026-11-29",
     title: "Everything is a tap",
     notes: [
-      "Updates and moments are now simply called taps, everywhere: your feed, stats, Tapcap, notifications, settings and the day reel.",
+      "Updates and moments are now simply called taps, everywhere: your feed, stats, TapCap, notifications, settings and the day reel.",
       "\"12 taps today\", \"Delete this tap\", \"Recent taps\". Same Tap, one clear word.",
+      "Tapcap is now spelled TapCap.",
     ],
   },
   {
@@ -55,21 +56,21 @@ export const RELEASES: Release[] = [
   {
     version: "1.23.0",
     date: "2026-11-29",
-    title: "Tapcap archive",
+    title: "TapCap archive",
     notes: [
-      "Missed a Tapcap? Every past day now lives in a calendar. Open it from \"Past Tapcaps\" next to your recap on your profile.",
-      "Tap any highlighted day to replay that day's Tapcap, and share it with your invite link.",
+      "Missed a TapCap? Every past day now lives in a calendar. Open it from \"Past TapCaps\" next to your recap on your profile.",
+      "Tap any highlighted day to replay that day's TapCap, and share it with your invite link.",
       "Friends can browse each other's archive too, and it follows the same privacy as everything else: paused apps, private sessions and deleted activity stay hidden.",
     ],
   },
   {
     version: "1.22.0",
     date: "2026-11-29",
-    title: "Tapcap drops at 8 PM",
+    title: "TapCap drops at 8 PM",
     notes: [
-      "Tapcap now drops for everyone at the same time: 8 PM in your own time zone, every day you were active.",
-      "You get \"Your Tapcap is ready\" as a notification, and the feed shows a live countdown to the next drop.",
-      "Open your Tapcap from the top of the feed and tap Share to send the card, with your invite link, to friends. You can turn the notification off under Notifications in your account.",
+      "TapCap now drops for everyone at the same time: 8 PM in your own time zone, every day you were active.",
+      "You get \"Your TapCap is ready\" as a notification, and the feed shows a live countdown to the next drop.",
+      "Open your TapCap from the top of the feed and tap Share to send the card, with your invite link, to friends. You can turn the notification off under Notifications in your account.",
     ],
   },
   {
@@ -89,14 +90,14 @@ export const RELEASES: Release[] = [
     notes: [
       "New \"Invite friends\" link in the sidebar: copy your personal link, share it from your phone, or show the QR code.",
       "Invite links now show a proper preview with your name when sent in chats.",
-      "Shared Tapcap cards now carry your invite link, so anyone who sees one can join and add you.",
+      "Shared TapCap cards now carry your invite link, so anyone who sees one can join and add you.",
     ],
   },
   {
     version: "1.19.0",
     date: "2026-11-28",
-    title: "Say hello to Tapcap",
-    notes: ["The daily recap now has a name: Tapcap (tap + recap). Tap a friend's circle at the top of the feed to watch their Tapcap, and share yours from your profile."],
+    title: "Say hello to TapCap",
+    notes: ["The daily recap now has a name: TapCap (tap + recap). Tap a friend's circle at the top of the feed to watch their TapCap, and share yours from your profile."],
   },
   {
     version: "1.18.3",

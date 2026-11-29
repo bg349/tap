@@ -10,7 +10,7 @@ const TYPES: { key: keyof PushPrefs; label: string }[] = [
   { key: "reaction", label: "Reactions" },
   { key: "comment", label: "Comments" },
   { key: "join_in", label: "Join-ins" },
-  { key: "tapcap", label: "Daily Tapcap (drops at 8 PM)" },
+  { key: "tapcap", label: "Daily TapCap (drops at 8 PM)" },
 ];
 
 function Switch({ on, label, onToggle, disabled }: { on: boolean; label: string; onToggle: () => void; disabled?: boolean }) {

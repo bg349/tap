@@ -29,7 +29,7 @@ export function NotificationRow({ n }: { n: RowData }) {
 
   const text =
     n.type === "tapcap" ? (
-      <>Your Tapcap is ready. <Link href="/" className="font-semibold text-[var(--brand)] hover:underline">See it and share →</Link></>
+      <>Your TapCap is ready. <Link href="/" className="font-semibold text-[var(--brand)] hover:underline">See it and share →</Link></>
     ) : n.type === "friend_request" ? (
       <>wants to be friends.</>
     ) : n.type === "friend_accepted" ? (

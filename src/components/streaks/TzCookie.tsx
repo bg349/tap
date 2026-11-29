@@ -10,7 +10,7 @@ export function TzCookie() {
       if (tz && !document.cookie.includes(`tap_tz=${encodeURIComponent(tz)}`)) {
         document.cookie = `tap_tz=${encodeURIComponent(tz)}; path=/; max-age=31536000; samesite=lax`;
       }
-      // Also keep it on the account so the daily Tapcap lands at the right local time.
+      // Also keep it on the account so the daily TapCap lands at the right local time.
       if (tz && localStorage.getItem("tap_tz_saved") !== tz) {
         void saveTimeZone(tz).then(() => { try { localStorage.setItem("tap_tz_saved", tz); } catch {} }).catch(() => {});
       }

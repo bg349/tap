@@ -31,7 +31,7 @@ export interface Story {
   avatarUrl?: string | null;
   /** Changes whenever new activity lands, so "seen" can be tracked locally. */
   sig: string;
-  /** Header text for archived days, e.g. "Tapcap · Nov 12". Defaults to "Tapcap · today". */
+  /** Header text for archived days, e.g. "TapCap · Nov 12". Defaults to "TapCap · today". */
   label?: string;
   slides: Slide[];
 }

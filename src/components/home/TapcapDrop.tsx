@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-/** "Tapcap drops daily at 8 PM" with a live countdown to the next 8 PM in the viewer's own time zone. */
+/** "TapCap drops daily at 8 PM" with a live countdown to the next 8 PM in the viewer's own time zone. */
 export function TapcapDrop() {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
@@ -21,7 +21,7 @@ export function TapcapDrop() {
   const eta = m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
   return (
     <p className="mt-1 text-xs text-[var(--muted)]">
-      🎬 Tapcap drops daily at <span className="font-semibold text-[var(--fg,inherit)]">8 PM</span> · next in {eta}
+      🎬 TapCap drops daily at <span className="font-semibold text-[var(--fg,inherit)]">8 PM</span> · next in {eta}
     </p>
   );
 }

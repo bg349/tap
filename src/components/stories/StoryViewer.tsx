@@ -326,14 +326,14 @@ export function StoryViewer({
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="font-display truncate text-base font-bold">{story.name}</span>
-              <span className="text-[11px] tracking-wide text-white/55 uppercase">{story.label ?? "Tapcap · today"}</span>
+              <span className="text-[11px] tracking-wide text-white/55 uppercase">{story.label ?? "TapCap · today"}</span>
             </span>
           </Link>
           {anthem && (
             <button type="button" aria-label={muted ? "Unmute background song" : "Mute background song"} title={hasSong || muted ? `${anthem.title} · ${anthem.artist}` : "Loading song…"} onPointerDown={stop} onPointerUp={stop} onClick={() => setMuted((m) => { const v = !m; try { localStorage.setItem("tap_story_muted", v ? "1" : "0"); } catch {} return v; })} className="ml-auto flex size-9 items-center justify-center rounded-full text-base text-white/80 hover:bg-white/10">{muted ? "🔇" : "🔊"}</button>
           )}
           {story.userId === "__me__" && me?.handle && (
-            <button type="button" aria-label="Share my Tapcap" onPointerDown={stop} onPointerUp={stop} onClick={() => { const intro = story.slides[0]; void shareCard({ name: me.name, handle: me.handle, label: story.label ?? "Tapcap · today", lines: [{ big: intro.big, small: intro.sub ?? "today" }, ...(intro.breakdown ?? []).slice(0, 4).map((b) => ({ big: `${b.emoji} ${b.n} ${b.unit ?? b.label}`.slice(0, 20), small: b.label }))] }); }} className={`${anthem ? "" : "ml-auto "}h-8 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-[var(--brand-ink)]`}>Share</button>
+            <button type="button" aria-label="Share my TapCap" onPointerDown={stop} onPointerUp={stop} onClick={() => { const intro = story.slides[0]; void shareCard({ name: me.name, handle: me.handle, label: story.label ?? "TapCap · today", lines: [{ big: intro.big, small: intro.sub ?? "today" }, ...(intro.breakdown ?? []).slice(0, 4).map((b) => ({ big: `${b.emoji} ${b.n} ${b.unit ?? b.label}`.slice(0, 20), small: b.label }))] }); }} className={`${anthem ? "" : "ml-auto "}h-8 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-[var(--brand-ink)]`}>Share</button>
           )}
           <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
         </div>
