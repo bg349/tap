@@ -42,7 +42,7 @@ export function ProviderIcon({ source, className = "size-5", style, image, title
   if (!l) return <span aria-hidden className={base} style={{ background: "var(--surface-2)", ...style }} />;
   return (
     <span aria-hidden={image && title ? undefined : true} data-tip={title ?? undefined} className={`${base} ${image ? "relative overflow-hidden" : ""}`} style={{ background: l.bg, ...style }}>
-      <svg viewBox="0 0 24 24" fill="#fff" className="size-[62%]">
+      <svg viewBox="0 0 24 24" fill="#fff" className="size-[62%] overflow-visible">
         <path d={l.path} />
       </svg>
       {/* A game's own icon sits over the brand logo, which remains as the fallback if it fails to load. */}
