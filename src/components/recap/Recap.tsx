@@ -29,9 +29,13 @@ export function RecapCard({ recap, range, handle, name }: { recap: RecapData; ra
 
   return (
     <section className="mt-8">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="eyebrow">TapCap <span className="normal-case tracking-normal font-normal opacity-60">· Weekly recap</span> · <Link href={`/u/${handle}/stats`} className="normal-case tracking-normal text-[var(--brand)] underline-offset-4 hover:underline">Full stats →</Link> · <Link href={`/u/${handle}/tapcaps`} className="normal-case tracking-normal text-[var(--brand)] underline-offset-4 hover:underline">Past TapCaps →</Link></h2>
-        <div className="flex items-center gap-1 rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="eyebrow whitespace-nowrap">TapCap</h2>
+        <div className="flex items-center gap-1.5">
+          <Link href={`/u/${handle}/stats`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Stats</Link>
+          <Link href={`/u/${handle}/tapcaps`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Past TapCaps</Link>
+        </div>
+        <div className="ml-auto flex items-center gap-1 rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">
           {(["week", "month"] as const).map((r) => (
             <Link
               key={r}
