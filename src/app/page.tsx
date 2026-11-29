@@ -4,7 +4,17 @@ import { HomeFeed } from "@/components/home/HomeFeed";
 import { AuthNav, GuestNav } from "@/components/AuthNav";
 import { InviteBanner } from "@/components/social/InviteBanner";
 import { Logo } from "@/components/Logo";
-import { providers } from "@/lib/providers/registry";
+import { providers as allProviders } from "@/lib/providers/registry";
+import { isShelved } from "@/lib/providers/shelved";
+import { twitchEnabled } from "@/lib/providers/twitch/api";
+import { xboxEnabled } from "@/lib/providers/xbox/api";
+
+// Only advertise services a visitor can actually link today (mirrors the Account page).
+const providers = allProviders.filter((p) =>
+  p.id === "steam" ? Boolean(process.env.STEAM_API_KEY)
+  : p.id === "xbox" ? xboxEnabled()
+  : p.id === "twitch" ? twitchEnabled()
+  : !isShelved(p.id));
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 export default function Home() {
@@ -69,7 +79,7 @@ function Landing() {
 
         <section className="mt-24 grid gap-4 sm:grid-cols-3">
           {[
-            ["1", "Link your apps", "Connect chess.com, Steam, Last.fm and Letterboxd. Public data only, no passwords. Everything starts private to you."],
+            ["1", "Link your apps", "Connect chess.com, Lichess, Last.fm, Letterboxd and more. Public data only, no passwords. Everything starts private to you."],
             ["2", "Add your friends", "Add friends by handle and choose which of your accounts they can see. Each one starts as only you."],
             ["3", "Watch it happen", "Games, songs and films from your friends gather in one calm feed, refreshed whenever you open Tap."],
           ].map(([n, t, d]) => (
