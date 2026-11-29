@@ -1,3 +1,4 @@
+import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { fetchGithubActivity, fetchGithubProfile, type GithubProfile } from "./api";
 
@@ -55,20 +56,7 @@ export const github: Provider<GithubProfile> = {
 
   renderEvent: (item) => {
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
-    const body = (
-      <>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#24292f] text-lg font-bold text-white" aria-hidden>{BADGE[item.kind] ?? "•"}</span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{item.title}</div>
-          {item.detail && <div className="truncate text-sm text-[var(--muted)]">{item.detail}</div>}
-        </div>
-      </>
-    );
-    return url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4 transition hover:bg-[var(--surface-3,var(--surface-2))]">{body}</a>
-    ) : (
-      <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4">{body}</div>
-    );
+    return <EventBlock accent="#8250df" icon={BADGE[item.kind] ?? "•"} title={item.title} sub={item.detail} href={url} />;
   },
 
   renderSection: (data) => (

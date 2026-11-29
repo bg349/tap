@@ -9,11 +9,12 @@ export const RELEASES: Release[] = [
   {
     version: "1.25.0",
     date: "2026-11-29",
-    title: "A better music card",
+    title: "A fresher, richer feed",
     notes: [
       "Listening cards now lead with the track playing right now: big cover art, a glowing backdrop pulled from the art, and a live equalizer.",
       "See your artists, your most-played artist and roughly how long you listened at a glance, with a smooth strip of covers to scroll.",
-      "\"Show all\" opens a clean track list with cover art. Film and game cards got the same look.",
+      "\"Show all\" opens a clean track list with cover art.",
+      "Every card in the feed now shares one look: art-tinted backgrounds, bold titles, and live equalizers for chess, films, games, Roblox, Twitch and more.",
     ],
   },
   {

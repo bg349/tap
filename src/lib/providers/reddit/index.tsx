@@ -1,3 +1,4 @@
+import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { fetchRedditActivity, fetchRedditProfile, type RedditProfile } from "./api";
 
@@ -57,21 +58,7 @@ export const reddit: Provider<RedditProfile> = {
   renderEvent: (item) => {
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
     const snippet = typeof item.payload.snippet === "string" ? item.payload.snippet : "";
-    const body = (
-      <>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#ff4500] text-lg font-bold text-white" aria-hidden>r/</span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{item.title}</div>
-          {item.detail && <div className="truncate text-sm text-[var(--muted)]">{item.detail}</div>}
-          {snippet && <div className="mt-1 line-clamp-2 text-sm text-[var(--muted)]">“{snippet}”</div>}
-        </div>
-      </>
-    );
-    return url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4 transition hover:bg-[var(--surface-3,var(--surface-2))]">{body}</a>
-    ) : (
-      <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4">{body}</div>
-    );
+    return <EventBlock accent="#ff4500" icon="r/" title={item.title} sub={item.detail} extra={snippet ? <p className="mt-1.5 line-clamp-2 text-sm italic text-[var(--fg)]/80">“{snippet}”</p> : undefined} href={url} />;
   },
 
   renderSection: (data) => (

@@ -1,3 +1,4 @@
+import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { ChessEvent } from "../chesscom/ChessEvent";
 import { modeName } from "../chesscom/events";
@@ -89,11 +90,7 @@ export const lichess: Provider<LichessData> = {
 
   renderEvent: (item) =>
     item.kind === "playing" ? (
-      <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4">
-        <span className="text-2xl" aria-hidden>♞</span>
-        <div className="min-w-0 flex-1 font-semibold">{item.title}</div>
-        <span className="size-2.5 shrink-0 animate-pulse rounded-full bg-[var(--win)]" aria-label="Playing now" />
-      </div>
+      <EventBlock accent="#e8e8e8" icon="♞" live eyebrow="Playing now" title={item.title} />
     ) : (
       <ChessEvent item={item} />
     ),

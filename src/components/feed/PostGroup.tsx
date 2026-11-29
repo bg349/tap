@@ -52,7 +52,7 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
-      <GroupToggle count={posts.length} noun={music ? "tracks" : undefined} flat={music}>
+      <GroupToggle count={posts.length} noun={music ? "tracks" : undefined} flat>
         {posts.map((p) => music ? (
           <div key={p.id} className="flex items-center gap-3 rounded-xl px-1 py-1">
             <Tile src={artOfPost(p)} label={p.title} w={44} h={44} accent={accent} />
@@ -64,12 +64,12 @@ export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: Feed
             {isMe && <DeleteItemButton itemId={p.id} />}
           </div>
         ) : (
-          <div key={p.id} className="rounded-xl border border-[var(--border)] px-3 py-2">
-            <div className="mb-1 flex items-center justify-between text-[11px] text-[var(--muted)]">
+          <div key={p.id}>
+            <div className="mb-1 flex items-center justify-between px-1 text-[11px] text-[var(--muted)]">
               <p>{timeAgo(p.occurredAt, now)}</p>
               {isMe && <DeleteItemButton itemId={p.id} />}
             </div>
-            {provider ? provider.renderEvent(p) : <div className="rounded-xl bg-[var(--surface-2)] p-2 text-sm font-semibold">{p.title}</div>}
+            {provider ? provider.renderEvent(p) : <div className="rounded-2xl bg-[var(--surface-2)] p-3 text-sm font-semibold">{p.title}</div>}
           </div>
         ))}
       </GroupToggle>

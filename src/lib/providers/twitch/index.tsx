@@ -1,3 +1,4 @@
+import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { fetchTwitchClips, fetchTwitchProfile, fetchTwitchVideos, type TwitchProfile } from "./api";
 
@@ -87,23 +88,7 @@ export const twitch: Provider<TwitchProfile> = {
   renderEvent: (item) => {
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
     const live = item.kind === "live";
-    const body = (
-      <>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl text-lg font-bold text-white" style={{ background: PURPLE }} aria-hidden>
-          {item.kind === "clip" ? "✂" : "▶"}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{live ? `Live: ${item.title}` : item.title}</div>
-          {item.detail && <div className="truncate text-sm text-[var(--muted)]">{item.detail}</div>}
-        </div>
-        {live && <span className="size-2.5 shrink-0 animate-pulse rounded-full bg-[var(--win)]" aria-label="Live now" />}
-      </>
-    );
-    return url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4 transition hover:bg-[var(--surface-3,var(--surface-2))]">{body}</a>
-    ) : (
-      <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4">{body}</div>
-    );
+    return <EventBlock accent={PURPLE} icon={item.kind === "clip" ? "✂" : "▶"} live={live} eyebrow={live ? "Live now" : undefined} title={item.title} sub={item.detail} href={url} />;
   },
 
   renderSection: (data) => (

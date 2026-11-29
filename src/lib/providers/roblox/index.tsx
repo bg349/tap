@@ -1,3 +1,4 @@
+import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, PriorItem, Provider, SyncContext } from "../types";
 import { LiveSince } from "@/components/feed/LiveSince";
 import { robloxArt } from "./art";
@@ -133,28 +134,18 @@ export const roblox: Provider<RobloxProfile> = {
     const game = item.kind === "played" || item.kind === "playing";
     const image = game ? robloxArt(item.payload) : null;
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
-    const body = (
-      <>
-        {game && image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" loading="lazy" className="size-10 shrink-0 rounded-xl object-cover" />
-        ) : (
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e2231a] text-lg text-white" aria-hidden>{game ? "🧱" : "🏅"}</span>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{item.title}</div>
-          {item.kind === "playing" && typeof item.payload.start === "number" ? (
-            <div className="truncate text-sm text-[var(--muted)]">Playing for <LiveSince start={item.payload.start} /></div>
-          ) : (
-            item.detail && <div className="truncate text-sm text-[var(--muted)]">{item.detail}</div>
-          )}
-        </div>
-      </>
-    );
-    return url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4 transition hover:bg-[var(--surface-3,var(--surface-2))]">{body}</a>
-    ) : (
-      <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-4">{body}</div>
+    const live = item.kind === "playing";
+    return (
+      <EventBlock
+        accent="#e2231a"
+        art={image}
+        icon={game ? "🧱" : "🏅"}
+        live={live}
+        eyebrow={live ? "Playing now" : undefined}
+        title={item.title}
+        sub={live && typeof item.payload.start === "number" ? <>Playing for <LiveSince start={item.payload.start} /></> : item.detail}
+        href={url}
+      />
     );
   },
 

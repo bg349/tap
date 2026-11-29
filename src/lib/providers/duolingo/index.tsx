@@ -1,3 +1,4 @@
+import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { fetchDuolingoProfile, type DuolingoProfile } from "./api";
 
@@ -62,15 +63,7 @@ export const duolingo: Provider<DuolingoProfile> = {
     ];
   },
 
-  renderEvent: (item) => (
-    <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-3">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl text-2xl text-white" style={{ background: GREEN }} aria-hidden>🦉</span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">{item.title}</div>
-        {item.detail && <div className="truncate text-sm text-[var(--muted)]">{item.detail}</div>}
-      </div>
-    </div>
-  ),
+  renderEvent: (item) => <EventBlock accent={GREEN} icon="🦉" title={item.title} sub={item.detail} />,
 
   renderSection: (data) => (
     <ul className="grid gap-2">

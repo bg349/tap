@@ -4,6 +4,7 @@ import { timeAgo } from "@/lib/feed/time";
 import { getProvider } from "@/lib/providers/registry";
 import { robloxArt } from "@/lib/providers/roblox/art";
 import { Avatar } from "./Avatar";
+import { Equalizer } from "./EventBlock";
 import { LIVE_MS, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { LiveSince } from "./LiveSince";
@@ -25,7 +26,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
   return (
     <section aria-label="Live now" className="rounded-3xl bg-[var(--fg)] p-4 text-[var(--bg)] shadow-[0_0_0_2px_var(--brand),0_8px_30px_-12px_var(--brand)]">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight"><span className="live-dot" style={{ width: 8, height: 8 }} />Live now</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight"><Equalizer />Live now</h2>
         <LivePill label={live.length ? `${live.length} active` : "quiet"} />
       </div>
       {live.length === 0 ? (

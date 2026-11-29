@@ -28,7 +28,7 @@ export function ReactionBar({ itemId, reactions }: { itemId: string; reactions: 
           type="button"
           aria-pressed={r.mine}
           onClick={() => start(async () => { flip(r.emoji); await toggleReaction(itemId, r.emoji); })}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors ${
+          className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm transition-[transform,background-color] active:scale-95 ${
             r.mine
               ? "border-[var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)]"
               : "border-[var(--border)] hover:bg-[var(--surface-2)]"
