@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -48,4 +49,27 @@ export async function saveMembers(groupId: string, formData: FormData) {
   for (const id of add) await supabase.from("friend_group_members").insert({ group_id: groupId, friend_id: id });
   revalidatePath("/", "layout");
   redirect(`/groups/${groupId}`);
+}
+
+export async function createCircleInvite(circleId: string, formData: FormData) {
+  const { supabase } = await me();
+  const raw = formData.get("days");
+  const days = raw === "never" ? null : [1, 7, 30].includes(Number(raw)) ? Number(raw) : 7;
+  await supabase.rpc("circle_invite_create", { p_circle: circleId, p_days: days });
+  revalidatePath(`/groups/${circleId}`);
+}
+
+export async function revokeCircleInvite(circleId: string) {
+  const { supabase } = await me();
+  await supabase.rpc("circle_invite_revoke", { p_circle: circleId });
+  revalidatePath(`/groups/${circleId}`);
+}
+
+/** Join through a link: returns to the circle page with the outcome. */
+export async function joinCircle(token: string) {
+  const { supabase } = await me();
+  const { data } = await supabase.rpc("circle_invite_redeem", { p_token: token });
+  (await cookies()).delete("tap_circle");
+  revalidatePath("/", "layout");
+  redirect(`/circle/${token}?r=${typeof data === "string" ? data : "invalid"}`);
 }

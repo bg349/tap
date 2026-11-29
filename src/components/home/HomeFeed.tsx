@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { pendingCircleToken } from "@/lib/social/circle-invites";
 import { SHELVED_IN } from "@/lib/providers/shelved";
 import { Feed, FeedSkeleton } from "@/components/feed/Feed";
 import { AppShell } from "@/components/shell/AppShell";
@@ -16,6 +18,8 @@ import { FriendsRow, type Friend } from "./FriendsRow";
 export async function HomeFeed() {
   const user = await getUser();
   if (!user) return null;
+  const circle = await pendingCircleToken();
+  if (circle) redirect(`/circle/${circle}`);
   const name =
     (typeof user.user_metadata?.chesscom === "string" && user.user_metadata.chesscom) ||
     user.email?.split("@")[0] ||

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { handleProblem } from "@/lib/handle";
+import { pendingCircleToken } from "@/lib/social/circle-invites";
 import { redeemInvite } from "@/lib/social/discovery";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -79,6 +80,8 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
     (await cookies()).set("tap_onboarded", "1", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     const from = await redeemInvite(supabase, user.id);
     (await cookies()).delete("tap_ref");
+    const circle = await pendingCircleToken();
+    if (circle) redirect(`/circle/${circle}`);
     redirect(from ? `/welcome?from=${encodeURIComponent(from)}` : "/welcome");
   }
   return { notice: "Saved." };

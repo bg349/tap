@@ -6,6 +6,7 @@ import { Avatar } from "@/components/feed/Avatar";
 import { LiveNow, livePosts } from "@/components/feed/LiveNow";
 import { PostCard } from "@/components/feed/PostCard";
 import { PostGroup } from "@/components/feed/PostGroup";
+import { CircleInviteCard } from "@/components/home/CircleInviteCard";
 import { GroupTabs } from "@/components/home/GroupTabs";
 import { Board } from "@/components/leaderboard/Board";
 import { Logo } from "@/components/Logo";
@@ -91,6 +92,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
           )}
           <button type="submit" className="mt-3 h-12 w-full rounded-xl bg-[var(--brand)] font-semibold text-[var(--brand-ink)]">Save members</button>
         </form>
+        <Suspense fallback={null}><CircleInviteCard circleId={id} /></Suspense>
         <form action={renameGroup.bind(null, id)} className={`${card} mt-4 flex gap-2`}>
           <input name="name" defaultValue={group.name} required maxLength={30} aria-label="Circle name" className={input} />
           <button type="submit" className="h-12 shrink-0 rounded-xl border border-[var(--border)] px-5 font-medium">Rename</button>

@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: "1.30.0",
     date: "2026-11-29",
+    title: "Invite people to a circle by link",
+    notes: [
+      "Open a circle, tap Edit, and create an invite link or QR code. Pick when it expires, and turn it off any time.",
+      "Whoever opens it signs up or logs in, then asks to join. They send you a friend request and join the circle once you accept.",
+      "People who join by link know the circle exists and who invited them. Circles you build yourself stay private.",
+    ],
+  },
+  {
+    version: "1.30.0",
+    date: "2026-11-29",
     title: "See what you have in common",
     notes: [
       "Friend profiles now show a music taste match, plus the games, artists, songs and films you both enjoyed lately.",
