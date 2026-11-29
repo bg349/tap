@@ -3,7 +3,6 @@ import "server-only";
 /** Duolingo's public profile endpoint: no key needed. DUOLINGO_API_BASE can point at a mock for testing. */
 const BASE = process.env.DUOLINGO_API_BASE ?? "https://www.duolingo.com/2017-06-30";
 const UA = "Mozilla/5.0 (compatible; Tap/0.1; +https://github.com/bg349/tap)";
-const FIELDS = "username,name,bio,streak,totalXp,picture,creationDate,courses,streakData,currentCourseId";
 
 export interface DuolingoCourse {
   title: string;
@@ -24,9 +23,10 @@ export interface DuolingoProfile {
   url: string;
 }
 
+/** Duolingo now returns an empty object when a `fields` filter is sent, so we ask for the full profile. */
 /** Public profile, or null if there's no such account. Throws if Duolingo can't be reached. */
 export async function fetchDuolingoProfile(username: string): Promise<DuolingoProfile | null> {
-  const res = await fetch(`${BASE}/users?username=${encodeURIComponent(username)}&fields=${FIELDS}`, {
+  const res = await fetch(`${BASE}/users?username=${encodeURIComponent(username)}`, {
     headers: { Accept: "application/json", "User-Agent": UA },
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
