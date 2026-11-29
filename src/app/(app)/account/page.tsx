@@ -173,15 +173,6 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         <Link href="/profile?edit=1" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Profile</Link>
         <Link href="/account/blocked" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Blocked &amp; muted</Link>
       </div>
-
-      {chess.status === "verified" && chess.account && (
-        <Link
-          href={`/profile?chesscom=${encodeURIComponent(chess.account)}`}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium"
-        >
-          View my card
-        </Link>
-      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { currentTime } from "@/lib/feed/time";
 import { SHELVED_IN, isShelved } from "@/lib/providers/shelved";
 import type { Metadata } from "next";
+import { ShareButton } from "@/components/ShareButton";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -102,6 +103,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
         )}
       </section>
       {p.bio && <p className="mt-4">{p.bio}</p>}
+      {relation.state === "self" && <div className="mt-3"><ShareButton /></div>}
       {relation.state !== "self" && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
           <ReportButton userId={p.id} />

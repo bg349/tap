@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.42.0",
+    date: "2026-11-29",
+    title: "Share your profile",
+    notes: ["Your public profile is now your card: tap Share profile on it to copy or send the link. The old View my card button is gone."],
+  },
+  {
     version: "1.41.0",
     date: "2026-11-29",
     title: "A proper welcome",
