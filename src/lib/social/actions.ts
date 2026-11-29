@@ -144,6 +144,13 @@ export async function tapBack(notificationId: string): Promise<"sent" | "expired
   return data === "sent" || data === "expired" ? data : "unavailable";
 }
 
+/** Hide me from friends' leaderboards (and circle boards). Friends are never told. */
+export async function setHideFromLeaderboards(hide: boolean) {
+  const { user, supabase } = await me();
+  await supabase.from("profiles").update({ hide_from_leaderboards: Boolean(hide) }).eq("id", user.id);
+  revalidatePath("/", "layout");
+}
+
 /** How far back friends can browse my TapCap archive: 1, 7, 30 or 90 days, or null for all time. */
 export async function setTapcapDays(days: number | null) {
   const { user, supabase } = await me();

@@ -20,13 +20,13 @@ import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "./PushSettings";
 import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
-import { CalmToggle } from "@/components/privacy/CalmMode";
+import { CalmToggle, LeaderboardOptOut } from "@/components/privacy/CalmMode";
 import { AppGrid, type AppItem } from "./AppGrid";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
-export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string }> }) {
+export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; tour?: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -66,10 +66,10 @@ function toView(row: Row | undefined): LinkView {
   };
 }
 
-async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string }> }) {
+async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; tour?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { steam: steamResult, xbox: xboxResult } = await searchParams;
+  const { steam: steamResult, xbox: xboxResult, tour } = await searchParams;
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -80,6 +80,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     .returns<Row[]>();
   const { data: prof } = await supabase.from("profiles").select("sharing_paused").eq("id", user.id).maybeSingle();
   const masterPaused = Boolean(prof?.sharing_paused);
+  const { data: lo } = await supabase.from("profiles").select("hide_from_leaderboards").eq("id", user.id).maybeSingle();
+  const hideLb = Boolean((lo as { hide_from_leaderboards?: boolean } | null)?.hide_from_leaderboards);
   const { data: pp } = await supabase
     .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", user.id).maybeSingle();
   // Separate read so the page keeps working before the join-in column exists.
@@ -138,6 +140,11 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
   return (
     <>
+      {tour && (
+        <Link href="/welcome?replay=1" className="mt-10 -mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-sm font-medium">
+          ← Back to the tour
+        </Link>
+      )}
       <h1 className="mt-14 text-4xl leading-[1.05] font-semibold tracking-tight">
         Link accounts
       </h1>
@@ -156,6 +163,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       </div>
 
       <CalmToggle />
+      <LeaderboardOptOut hidden={hideLb} />
       <p className="mt-3 px-1 text-sm text-[var(--muted)]">
         Sharing here is always optional. Nobody sees who looked at your stories, there are no public like counts, and muting a friend is silent. Pause whenever you like and nobody is told.
       </p>

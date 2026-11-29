@@ -16,7 +16,7 @@ function markDone() {
 }
 
 /** Skippable welcome sequence. Every step can be skipped; "Skip all" or finishing sets a cookie so it is never offered again. */
-export function WelcomeFlow({ steps }: { steps: WelcomeStep[] }) {
+export function WelcomeFlow({ steps, next = "/" }: { steps: WelcomeStep[]; next?: string }) {
   const router = useRouter();
   const [i, setI] = useState(0);
 
@@ -30,7 +30,7 @@ export function WelcomeFlow({ steps }: { steps: WelcomeStep[] }) {
   }, [steps.length]);
   useEffect(() => { try { sessionStorage.setItem(STEP_KEY, String(i)); } catch {} }, [i]);
 
-  const finish = () => { markDone(); router.push("/"); };
+  const finish = () => { markDone(); router.push(next); };
   const last = i === steps.length - 1;
   const s = steps[i];
 
@@ -59,7 +59,7 @@ export function WelcomeFlow({ steps }: { steps: WelcomeStep[] }) {
             Back
           </button>
         ) : (
-          <Link href="/" onClick={markDone} className="px-3 text-sm text-[var(--muted)]">Not now</Link>
+          <Link href={next} onClick={markDone} className="px-3 text-sm text-[var(--muted)]">Not now</Link>
         )}
         <div className="flex-1" />
         {!last && (
@@ -72,7 +72,7 @@ export function WelcomeFlow({ steps }: { steps: WelcomeStep[] }) {
           onClick={last ? finish : () => setI(i + 1)}
           className="h-11 rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]"
         >
-          {last ? "Go to my feed" : "Next"}
+          {last ? (next === "/" ? "Go to my feed" : "Continue") : "Next"}
         </button>
       </div>
     </div>

@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const CIRCLE_COOKIE = "tap_circle";
-const TOKEN = /^[a-f0-9]{40}$/;
-export const validToken = (t: string) => TOKEN.test(t);
+export { validToken } from "./circle-token";
+import { validToken } from "./circle-token";
 
 export interface CircleInvitePreview {
   circleName: string;

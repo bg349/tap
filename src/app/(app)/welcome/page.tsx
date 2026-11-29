@@ -9,6 +9,8 @@ import { card } from "@/components/ui";
 import { CalmToggle } from "@/components/privacy/CalmMode";
 import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "../account/PushSettings";
+import { TourLink } from "./TourLink";
+import { validToken } from "@/lib/social/circle-token";
 import { WelcomeFlow, type WelcomeStep } from "./WelcomeFlow";
 import { invitePreview } from "@/lib/social/discovery";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -32,9 +34,12 @@ const ghost = "inline-flex h-11 items-center rounded-full border border-[var(--b
 async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { from, replay } = await searchParams;
+  const { from, replay, circle: circleParam } = await searchParams;
+  // A circle invite that was waiting for sign-up: the tour is skippable, then the person lands on the circle.
+  const circle = typeof circleParam === "string" && validToken(circleParam) ? circleParam : null;
+  const next = circle ? `/circle/${circle}` : "/";
   // Finished or skipped once: never offered again (unless opened on purpose with ?replay=1).
-  if (!replay && (await cookies()).get("tap_welcomed")?.value === "1") redirect("/");
+  if (!replay && (await cookies()).get("tap_welcomed")?.value === "1") redirect(next);
 
   const supabase = await createClient();
   const inviter = typeof from === "string" ? await invitePreview(supabase, from) : null;
@@ -55,7 +60,8 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
       body: (
         <div className={card}>
           <p className="text-sm text-[var(--muted)]">Pick one to start. You can add the rest any time from Account, and come back to finish this tour after.</p>
-          <Link href="/account" className={`${cta} mt-4`}>Choose apps to link</Link>
+          <TourLink href="/account?tour=1" next={1} className={`${cta} mt-4`}>Choose apps to link</TourLink>
+          <p className="mt-3 text-xs text-[var(--muted)]">There&apos;s a &ldquo;Back to the tour&rdquo; link at the top of that page.</p>
         </div>
       ),
     },
@@ -104,5 +110,5 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
     },
   ];
 
-  return <WelcomeFlow steps={steps} />;
+  return <WelcomeFlow steps={steps} next={next} />;
 }

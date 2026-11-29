@@ -83,8 +83,10 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
     const from = await redeemInvite(supabase, user.id);
     (await cookies()).delete("tap_ref");
     const circle = await pendingCircleToken();
-    if (circle) redirect(`/circle/${circle}`);
-    redirect(from ? `/welcome?from=${encodeURIComponent(from)}` : "/welcome");
+    const q = new URLSearchParams();
+    if (from) q.set("from", from);
+    if (circle) q.set("circle", circle);
+    redirect(q.size ? `/welcome?${q}` : "/welcome");
   }
   return { notice: "Saved." };
 }

@@ -84,7 +84,11 @@ export async function loadLeaderboard(
   tz = "UTC",
 ): Promise<{ boards: Record<LbCategory, LbRow[]>; friendCount: number }> {
   const { friends } = await loadFriendships(supabase, me.id);
-  const people = [me, ...friends.map((f) => f.person).filter((p) => !only || only.has(p.id))];
+  // Separate read so the board keeps working before the opt-out column exists.
+  const { data: hiddenRows } = await supabase
+    .from("profiles").select("id").eq("hide_from_leaderboards", true).in("id", friends.map((f) => f.person.id));
+  const hidden = new Set((hiddenRows ?? []).map((r) => r.id as string));
+  const people = [me, ...friends.map((f) => f.person).filter((p) => !hidden.has(p.id) && (!only || only.has(p.id)))];
   const days = LB_RANGES.find((r) => r.id === range)?.days ?? null;
 
   let q = supabase

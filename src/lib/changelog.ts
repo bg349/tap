@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.44.0",
+    date: "2026-11-29",
+    title: "Your call on leaderboards",
+    notes: [
+      "New switch on Account: hide yourself from friends' leaderboards. Friends are never told.",
+      "The welcome tour now has a Back to the tour link when you go link your apps, and circle invites get the tour too.",
+    ],
+  },
+  {
     version: "1.43.0",
     date: "2026-11-29",
     title: "Late-night taps count",

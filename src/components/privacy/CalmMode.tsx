@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { setHideFromLeaderboards } from "@/lib/social/actions";
 
 const KEY = "tap_calm";
 
@@ -39,6 +40,32 @@ export function CalmToggle() {
         aria-checked={on}
         aria-label="Calm mode"
         onClick={() => { const v = !on; setOn(v); write(v); }}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-[var(--brand)]" : "bg-[var(--border)]"}`}
+      >
+        <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
+      </button>
+    </section>
+  );
+}
+
+/** Account switch: leave friends' leaderboards. Your own sharing and streaks are unaffected. */
+export function LeaderboardOptOut({ hidden }: { hidden: boolean }) {
+  const [, start] = useTransition();
+  const [on, setOn] = useOptimistic(hidden);
+  return (
+    <section className="mt-4 flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">Hide me from leaderboards</div>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          You won&apos;t appear on your friends&apos; or circles&apos; leaderboards. You can still see your own rank, and friends are never told.
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Hide me from leaderboards"
+        onClick={() => start(async () => { setOn(!on); await setHideFromLeaderboards(!on); })}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-[var(--brand)]" : "bg-[var(--border)]"}`}
       >
         <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
