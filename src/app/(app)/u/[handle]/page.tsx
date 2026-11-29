@@ -18,6 +18,9 @@ import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
 import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
 import { LinkedApps, type LinkedApp } from "@/components/profile/LinkedApps";
+import { InCommon } from "@/components/compare/InCommon";
+import { compare } from "@/lib/compare/compare";
+import { loadCompareRows } from "@/lib/compare/load";
 import { SafetyMenu } from "@/components/social/SafetyMenu";
 import { isMuted, relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -54,7 +57,8 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   }
 
   const since = new Date(currentTime() - RANGE_DAYS[range] * 86_400_000).toISOString();
-  const [relation, muted, posts, recapRows, linked] = await Promise.all([
+  const isFriend = p.id !== user.id;
+  const [relation, muted, posts, recapRows, linked, myRows, theirRows] = await Promise.all([
     relationTo(supabase, user.id, p.id),
     isMuted(supabase, user.id, p.id),
     loadPosts(supabase, user.id, { userId: p.id, limit: 20 }),
@@ -68,7 +72,11 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       .limit(1000),
     // Verified, unpaused apps this person shares with the viewer (checked in the database).
     supabase.rpc("profile_linked_apps", { p_user: p.id }),
+    // For "in common": recent comparable activity from both sides (RLS limits theirs to what they share with you).
+    isFriend ? loadCompareRows(supabase, user.id) : Promise.resolve([]),
+    isFriend ? loadCompareRows(supabase, p.id) : Promise.resolve([]),
   ]);
+  const common = relation.state === "friends" ? compare(myRows, theirRows) : null;
   const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source));
   const recap = buildRecap(
     (recapRows.data ?? []).map((r) => ({
@@ -102,6 +110,8 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       )}
 
       <LinkedApps apps={linkedApps} />
+
+      {common && <InCommon c={common} name={p.display_name} />}
 
       {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} />}
 

@@ -12,7 +12,7 @@ import { DeleteItemButton } from "./DeleteItemButton";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** One activity post: who, what they did, when, the provider's own rendering, and reactions. */
-export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "" }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string }) {
+export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "", common }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string; common?: string | null }) {
   const post = settle(raw, now);
   const provider = getProvider(post.source);
   const accent = provider?.accent ?? "var(--draw)";
@@ -51,6 +51,9 @@ export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "
           <div className="rounded-2xl bg-[var(--surface-2)] p-4 font-semibold">{post.title}</div>
         )}
       </div>
+      {common && !isMe && (
+        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs text-[var(--muted)]"><span aria-hidden>🤝</span>{common}</p>
+      )}
       <div className="mt-3">
         <ReactionBar itemId={post.id} reactions={post.reactions} />
       </div>

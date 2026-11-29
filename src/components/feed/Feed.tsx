@@ -13,6 +13,8 @@ import { LiveNow, livePosts } from "./LiveNow";
 import { groupPosts } from "@/lib/feed/group";
 import { PostCard } from "./PostCard";
 import { PostGroup } from "./PostGroup";
+import { commonLine, mySets } from "@/lib/compare/compare";
+import { loadCompareRows } from "@/lib/compare/load";
 
 export function FeedSkeleton() {
   return (
@@ -41,7 +43,8 @@ export function FeedSkeleton() {
 export async function Feed({ userId }: { userId: string }) {
   const supabase = await createClient();
   await Promise.race([syncFeed(supabase), new Promise((r) => setTimeout(r, 7000))]).catch(() => {});
-  const [posts, { friends }] = await Promise.all([loadPosts(supabase, userId), loadFriendships(supabase, userId)]);
+  const [posts, { friends }, myRows] = await Promise.all([loadPosts(supabase, userId), loadFriendships(supabase, userId), loadCompareRows(supabase, userId)]);
+  const mine = mySets(myRows);
   const now = currentTime();
   const liveIds = new Set(livePosts(posts, now, userId).map((p) => p.id));
 
@@ -87,7 +90,7 @@ export async function Feed({ userId }: { userId: string }) {
         e.type === "group" ? (
           <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={e.posts[0].author.id === userId} />
         ) : (
-          <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={e.post.author.id === userId} viewerId={userId} />
+          <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={e.post.author.id === userId} viewerId={userId} common={commonLine(e.post, mine)} />
         ),
       )}
       {friends.length === 0 && (
