@@ -444,7 +444,7 @@ function Reply({ itemId, onFocusChange, stop }: { itemId: string; onFocusChange:
           if (r.error) flash(r.error); else { setText(""); flash("Reply sent"); }
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} onFocus={() => onFocusChange(true)} onBlur={() => onFocusChange(false)} maxLength={500} placeholder="Send a quick reply…" className="min-w-0 flex-1 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none" />
+        <input value={text} onChange={(e) => setText(e.target.value)} onFocus={() => onFocusChange(true)} onBlur={() => onFocusChange(false)} maxLength={500} aria-label="Send a quick reply" placeholder="Send a quick reply…" className="min-w-0 flex-1 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none" />
         <button type="submit" disabled={!text.trim()} className="rounded-full bg-white px-4 text-sm font-semibold text-black disabled:opacity-40">Send</button>
       </form>
       {note && <p role="status" className="text-center text-xs text-white/70">{note}</p>}

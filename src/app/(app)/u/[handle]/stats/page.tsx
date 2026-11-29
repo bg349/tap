@@ -70,7 +70,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
           { v: best?.count ? best.count : 0, l: "Best day" },
         ].map((t) => (
           <div key={t.l} className={`${card} !p-4`}>
-            <div className="text-2xl font-extrabold text-[var(--brand)]">{t.v}</div>
+            <div className="text-2xl font-extrabold text-[var(--brand-text)]">{t.v}</div>
             <div className="text-xs text-[var(--muted)]">{t.l}</div>
           </div>
         ))}
@@ -116,7 +116,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
                     <li key={r.name + n} className="flex items-center gap-2">
                       <span className="w-4 text-xs text-[var(--muted)]">{n + 1}</span>
                       <span className="min-w-0 flex-1 truncate">{r.name}{r.sub ? <span className="text-[var(--muted)]"> · {r.sub}</span> : null}</span>
-                      {r.count > 1 && <span className="text-xs font-semibold text-[var(--brand)]">×{r.count}</span>}
+                      {r.count > 1 && <span className="text-xs font-semibold text-[var(--brand-text)]">×{r.count}</span>}
                     </li>
                   ))}
                 </ol>

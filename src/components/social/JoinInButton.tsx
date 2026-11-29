@@ -25,7 +25,7 @@ export function JoinInButton({ friendId, source, name, tone = "brand" }: { frien
           setState(r === "sent" ? "sent" : r === "slow" ? "slow" : "gone");
         });
       }}
-      className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold transition disabled:opacity-80 ${styles} ${state === "sent" ? "!bg-transparent !text-[var(--brand)] ring-1 ring-[var(--brand)]" : ""}`}
+      className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold transition disabled:opacity-80 ${styles} ${state === "sent" ? "!bg-transparent !text-[var(--brand-text)] ring-1 ring-[var(--brand)]" : ""}`}
     >
       {busy ? "…" : label}
     </button>

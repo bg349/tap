@@ -46,7 +46,7 @@ export function Caption({ itemId, authorId, caption, isMe, className = "" }: { i
           aria-label="Caption"
           className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
         />
-        {error && <p role="alert" className="mt-2 text-xs text-[var(--brand)]">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-xs text-[var(--brand-text)]">{error}</p>}
         <div className="mt-2 flex items-center gap-2 text-xs">
           <span className="tabular-nums text-[var(--muted)]">{[...text].length}/{CAPTION_MAX}</span>
           <span className="flex-1" />

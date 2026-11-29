@@ -17,7 +17,7 @@ export function Flame({ size = 16, lit = true }: { size?: number; lit?: boolean 
 export function StreakChip({ days, lit = true }: { days: number; lit?: boolean }) {
   if (days < 2) return null;
   return (
-    <span title={`${days}-day streak`} className="streak-ui inline-flex items-center gap-0.5 rounded-full bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--brand)]">
+    <span title={`${days}-day streak`} className="streak-ui inline-flex items-center gap-0.5 rounded-full bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--brand-text)]">
       <Flame size={12} lit={lit} />
       {days}
     </span>

@@ -29,7 +29,7 @@ export function TapcapHistory({ days }: { days: number | null }) {
             role="radio"
             aria-checked={value === o.value}
             onClick={() => start(async () => { setValue(o.value); await setTapcapDays(o.value); })}
-            className={`h-10 rounded-xl border px-4 text-sm font-medium transition-colors ${value === o.value ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-[var(--border)]"}`}
+            className={`h-10 rounded-xl border px-4 text-sm font-medium transition-colors ${value === o.value ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)]"}`}
           >
             {o.label}
           </button>

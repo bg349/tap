@@ -96,6 +96,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key !== "Enter" || e.nativeEvent.isComposing) return; e.preventDefault(); if (typed) pick(typed); else if (list[0]) pick(list[0][0]); }}
+            aria-label="Search emoji, or paste any"
             placeholder="Search emoji, or paste any"
             maxLength={16}
             className="mb-2 h-10 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 text-base outline-none sm:text-sm"

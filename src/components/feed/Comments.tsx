@@ -141,19 +141,20 @@ export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: 
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) submit(e); }}
               rows={1}
               maxLength={COMMENT_MAX}
+              aria-label="Add a comment"
               placeholder="Add a comment…"
               className="min-h-10 flex-1 resize-none rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm outline-none focus:border-[var(--brand)]"
             />
             <button
               type="submit"
               disabled={pending || !text.trim()}
-              className="h-10 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-white disabled:opacity-40"
+              className="h-10 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-40"
             >
               Post
             </button>
           </form>
           <div className="flex justify-between text-xs text-[var(--muted)]">
-            <span role="alert" className="text-[var(--brand)]">{error}</span>
+            <span role="alert" className="text-[var(--brand-text)]">{error}</span>
             {text.length > COMMENT_MAX - 100 && <span>{text.length}/{COMMENT_MAX}</span>}
           </div>
         </div>

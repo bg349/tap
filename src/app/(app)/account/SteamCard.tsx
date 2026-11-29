@@ -49,7 +49,7 @@ export function SteamCard({ view, result }: { view: LinkView; result?: string })
         </>
       )}
       {result && MESSAGES[result] && <p role="alert" className="mt-3 text-sm text-[var(--loss)]">{MESSAGES[result]}</p>}
-      {result === "ok" && <p className="mt-3 text-sm text-[var(--win)]">Steam verified.</p>}
+      {result === "ok" && <p className="mt-3 text-sm text-[var(--win-text)]">Steam verified.</p>}
       {verified && (
         <div className="mt-6 border-t border-[var(--border)] pt-5">
           <div className="text-sm font-medium">Who can see these taps?</div>

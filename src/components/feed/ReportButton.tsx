@@ -55,10 +55,11 @@ export function ReportButton({ userId, commentId, label = "Report" }: { userId: 
                   value={details}
                   onChange={(e) => setDetails(e.target.value.slice(0, 500))}
                   rows={3}
+                  aria-label="Anything else we should know? (optional)"
                   placeholder="Anything else we should know? (optional)"
                   className="mt-3 w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm outline-none focus:border-[var(--brand)]"
                 />
-                {msg && <p role="alert" className="mt-2 text-sm text-[var(--brand)]">{msg.text}</p>}
+                {msg && <p role="alert" className="mt-2 text-sm text-[var(--brand-text)]">{msg.text}</p>}
               </>
             )}
             <div className="mt-4 flex justify-end gap-2">

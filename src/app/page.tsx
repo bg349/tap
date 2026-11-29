@@ -136,7 +136,7 @@ function Preview() {
       <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--bg)]/80 p-3 shadow-[var(--shadow-lift)] backdrop-blur md:rotate-2">
         <div className="mb-3 flex items-center justify-between rounded-2xl bg-[var(--fg)] px-4 py-3 text-[var(--bg)]">
           <span className="font-display text-base font-bold">Sample feed</span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-[var(--brand)]">Example</span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-[var(--brand-text)]">Example</span>
         </div>
         <div className="flex flex-col gap-3">
           {rows.map((r, i) => (
@@ -149,7 +149,7 @@ function Preview() {
               </div>
               <div className="mt-2 flex items-center justify-between rounded-xl bg-[var(--surface-2)] px-3 py-2.5 text-sm">
                 <span className="font-medium">{r.t}</span>
-                <span className="text-[var(--muted)] tabular-nums">{r.s} <b className="text-[var(--win)]">{r.d}</b></span>
+                <span className="text-[var(--muted)] tabular-nums">{r.s} <b className="text-[var(--win-text)]">{r.d}</b></span>
               </div>
             </div>
           ))}

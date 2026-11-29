@@ -51,7 +51,7 @@ function RecordBar({ win, loss, draw }: { win: number; loss: number; draw: numbe
       </div>
       <div className="mt-2 flex justify-between text-xs text-[var(--muted)] tabular-nums">
         <span>
-          <b className="font-semibold text-[var(--win)]">{win.toLocaleString()}</b> W ·{" "}
+          <b className="font-semibold text-[var(--win-text)]">{win.toLocaleString()}</b> W ·{" "}
           {pct(win, total)}%
         </span>
         <span>

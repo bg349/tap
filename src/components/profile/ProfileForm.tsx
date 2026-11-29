@@ -56,7 +56,7 @@ export function ProfileForm({ initial, mode, suggestion }: { initial: Initial; m
           : { ok: null, text: "Checking…" };
 
   const canSave = !pending && name.trim().length > 0 && !nameIssue && !bioIssue && (unchanged || status.ok === true);
-  const color = status.ok === true ? "text-[var(--win)]" : status.ok === false ? "text-[var(--loss)]" : "text-[var(--muted)]";
+  const color = status.ok === true ? "text-[var(--win-text)]" : status.ok === false ? "text-[var(--loss)]" : "text-[var(--muted)]";
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -152,7 +152,7 @@ export function ProfileForm({ initial, mode, suggestion }: { initial: Initial; m
       </div>
 
       {state?.error && <p role="alert" className="text-sm text-[var(--loss)]">{state.error}</p>}
-      {state?.notice && <p className="text-sm text-[var(--win)]">{state.notice}</p>}
+      {state?.notice && <p className="text-sm text-[var(--win-text)]">{state.notice}</p>}
 
       <button type="submit" disabled={!canSave} className={`${button} w-full`}>
         {pending ? "Saving…" : mode === "onboarding" ? "Create my Tap" : "Save profile"}

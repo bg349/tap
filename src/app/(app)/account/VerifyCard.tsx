@@ -9,7 +9,7 @@ import { PauseToggle } from "./PauseControls";
 
 export function StatusBadge({ status }: { status: LinkView["status"] }) {
   const map = {
-    verified: ["Verified", "text-[var(--win)]"],
+    verified: ["Verified", "text-[var(--win-text)]"],
     pending: ["Pending verification", "text-amber-500"],
     expired: ["Code expired", "text-[var(--loss)]"],
     unverified: ["Needs verification", "text-amber-500"],
@@ -48,7 +48,7 @@ function Msg({ state }: { state: { error?: string; notice?: string } | undefined
   return (
     <>
       {state?.error && <p role="alert" className="mt-3 text-sm text-[var(--loss)]">{state.error}</p>}
-      {state?.notice && <p className="mt-3 text-sm text-[var(--win)]">{state.notice}</p>}
+      {state?.notice && <p className="mt-3 text-sm text-[var(--win-text)]">{state.notice}</p>}
     </>
   );
 }
@@ -114,7 +114,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
           <div className="mt-5">
             <p className="text-sm text-[var(--muted)]">Press the button, sign in on Microsoft&apos;s own page, and approve. Tap only learns your gamertag and never sees your password.</p>
             <a href={signIn.href} className={`${button} mt-4 inline-flex items-center`}>{view.account ? "Verify with Microsoft" : "Sign in with Microsoft"}</a>
-            {signIn.result === "ok" && <p className="mt-3 text-sm text-[var(--win)]">Xbox verified.</p>}
+            {signIn.result === "ok" && <p className="mt-3 text-sm text-[var(--win-text)]">Xbox verified.</p>}
             {signIn.result && signIn.result !== "ok" && (
               <p role="alert" className="mt-3 text-sm text-[var(--loss)]">
                 {signIn.result === "taken" ? "Another Tap account has already verified that gamertag." : signIn.result === "state" ? "That sign-in expired. Please try again." : "Microsoft couldn't confirm the sign-in. Please try again."}

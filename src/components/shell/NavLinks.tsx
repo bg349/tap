@@ -57,7 +57,7 @@ export function TabBar() {
         {navItems.filter((i) => !i.desktopOnly).map((item) => {
           const active = isActive(pathname, item.href);
           const cls = `${item.id === "leaderboard" ? "streak-ui " : ""}flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] ${
-            active ? "text-[var(--brand)]" : "text-[var(--muted)]"
+            active ? "text-[var(--brand-text)]" : "text-[var(--muted)]"
           }`;
           const inner = (
             <>

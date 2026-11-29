@@ -11,6 +11,8 @@
   --brand-2: #ff9a3c;
   --brand-3: #ff3d7f;
   --brand-ink: #ffffff;
+  --brand-text: #c93a14; /* brand colour for small text: 4.5:1+ on light surfaces */
+  --win-text: #2f7d46;
   --win: #3f9b5a;
   --loss: #d4473f;
   --draw: #c9c5bc;
@@ -29,6 +31,9 @@
     --surface-2: #251a35;
     --border: #33264a;
     --brand: #ff6a48;
+    --brand-ink: #1a0a14; /* dark ink on coral: 6.7:1 (white was 2.8:1) */
+    --brand-text: #ff6a48;
+    --win-text: #5cb874;
     --win: #5cb874;
     --loss: #e5625a;
     --draw: #4a4652;

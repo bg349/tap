@@ -77,6 +77,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
           type="search"
           autoComplete="off"
           autoCapitalize="none"
+          aria-label="Find people by username or name"
           placeholder="Find people by username or name"
           className={`${input} flex-1`}
         />
