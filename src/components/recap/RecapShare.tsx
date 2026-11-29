@@ -9,7 +9,7 @@ export interface ShareData {
   lines: { big: string; small: string }[];
 }
 
-const SITE = "tap-rouge-five.vercel.app";
+import { SITE_HOST as SITE } from "@/lib/site";
 
 /** Draws the card onto a canvas and shares/downloads it as a PNG; no external service involved. */
 export async function shareCard(data: ShareData): Promise<void> {

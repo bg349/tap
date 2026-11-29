@@ -1,3 +1,4 @@
+import { SITE_HOST } from "@/lib/site";
 import { createClient } from "@supabase/supabase-js";
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
 
   const vapid = await ensureVapid(db, secret);
   if (!vapid) return NextResponse.json({ error: "no keys" }, { status: 500 });
-  webpush.setVapidDetails("mailto:noreply@tap-rouge-five.vercel.app", vapid.public_key, vapid.private_key);
+  webpush.setVapidDetails(`mailto:noreply@${SITE_HOST}`, vapid.public_key, vapid.private_key);
   let sent = 0;
   await Promise.all(
     targets.map(async (t) => {

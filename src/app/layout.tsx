@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { CalmApply } from "@/components/privacy/CalmMode";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import type { Metadata, Viewport } from "next";
@@ -17,7 +18,7 @@ const title = "Tap — see what your friends are up to";
 const description = "One calm feed of what your friends are playing, listening to and watching. Private by default.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tap-rouge-five.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: { default: title, template: "%s" },
   description,
   applicationName: "Tap",

@@ -1,3 +1,4 @@
+import { SITE_HOST } from "@/lib/site";
 import type { TapcapCardData } from "./card";
 import { dayNumber, layoutFor, paletteFor, seasonFor, type Season, type SeasonId } from "./season";
 
@@ -84,7 +85,7 @@ function dateRight(e: Env, color = e.pal[3]) {
 function footer(e: Env, dark = false) {
   const { x, d } = e;
   x.textAlign = "center"; x.fillStyle = dark ? e.pal[4] : "#fff"; x.globalAlpha = 0.85; x.font = `600 30px ${FONT}`;
-  x.fillText(`tap-rouge-five.vercel.app/invite/${d.handle}`, W / 2, H - 120);
+  x.fillText(`${SITE_HOST}/invite/${d.handle}`, W / 2, H - 120);
   x.globalAlpha = 1;
 }
 function stamps(e: Env, px: number, py: number) {

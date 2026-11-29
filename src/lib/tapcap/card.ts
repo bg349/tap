@@ -16,7 +16,7 @@ export interface TapcapCardData {
   milestone?: string | null;
 }
 
-const SITE = "tap-rouge-five.vercel.app";
+import { SITE_HOST as SITE } from "@/lib/site";
 const COLORS: Record<string, string> = {
   music: "#e8344e", chess: "#7fa650", film: "#00c46a", reddit: "#ff4500", duo: "#58cc02",
   github: "#8b7bf0", roblox: "#e2231a",
