@@ -12,10 +12,11 @@ import { LivePill } from "./LivePill";
 import { Caption } from "./Caption";
 import { DeleteItemButton } from "./DeleteItemButton";
 import { ReactionBar } from "./ReactionBar";
+import { Comments } from "./Comments";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** Several same-service posts by one person, collapsed into one card that expands to the originals. */
-export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false }: { posts: FeedPost[]; now: number; index?: number; isMe?: boolean }) {
+export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewerId = "" }: { posts: FeedPost[]; now: number; index?: number; isMe?: boolean; viewerId?: string }) {
   const posts = rawPosts.map((p) => settle(p, now));
   const newest = rawPosts[0];
   const provider = getProvider(newest.source);
@@ -55,6 +56,7 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false }: { p
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
+      <Comments itemId={newest.id} ownerId={newest.author.id} viewerId={viewerId} initialCount={newest.commentCount} />
       <GroupToggle count={posts.length} noun={music ? "tracks" : undefined} flat>
         {posts.map((p) => music ? (
           <div key={p.id} className="flex items-center gap-3 rounded-xl px-1 py-1">

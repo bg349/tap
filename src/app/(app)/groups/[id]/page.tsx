@@ -169,7 +169,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
         {posts.length === 0 && <p className={`${card} text-center text-sm text-[var(--muted)]`}>Nothing from this circle yet.</p>}
         {groupPosts(posts.filter((p) => !liveIds.has(p.id))).map((e, i) =>
           e.type === "group" ? (
-            <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={false} />
+            <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={false} viewerId={user.id} />
           ) : (
             <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={false} viewerId={user.id} />
           ),

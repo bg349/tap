@@ -136,7 +136,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
         <div className="mt-3 flex flex-col gap-4">
           {groupPosts(posts).map((e, i) =>
             e.type === "group" ? (
-              <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={e.posts[0].author.id === user.id} />
+              <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={e.posts[0].author.id === user.id} viewerId={user.id} />
             ) : (
               <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={e.post.author.id === user.id} viewerId={user.id} />
             ),

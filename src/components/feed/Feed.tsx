@@ -88,7 +88,7 @@ export async function Feed({ userId }: { userId: string }) {
       {liveIds.size > 0 && <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-[var(--muted)] uppercase">Earlier</h2>}
       {groupPosts(posts.filter((p) => !liveIds.has(p.id))).map((e, i) =>
         e.type === "group" ? (
-          <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={e.posts[0].author.id === userId} />
+          <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={e.posts[0].author.id === userId} viewerId={userId} />
         ) : (
           <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={e.post.author.id === userId} viewerId={userId} common={commonLine(e.post, mine)} />
         ),
