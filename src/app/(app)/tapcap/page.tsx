@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Logo } from "@/components/Logo";
+import { card } from "@/components/ui";
+import { TapcapView, type TapcapDay } from "@/components/tapcap/TapcapView";
+import { buildSlides, storySig } from "@/lib/feed/stories";
+import { milestoneFor, tapcapLabel, tapcapNumbers } from "@/lib/tapcap/number";
+import { viewerTz } from "@/lib/feed/streaks-query";
+import { dayKey } from "@/lib/feed/streaks";
+import { SHELVED_IN, SHELVED_SOURCES } from "@/lib/providers/shelved";
+import type { FeedItem } from "@/lib/providers/types";
+import { createClient, getUser } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Your TapCap · Tap" };
+
+const DAYS = 84; // 12 weeks
+
+export default function TapcapPage(props: PageProps<"/tapcap">) {
+  return (
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
+      <header className="flex items-center justify-between">
+        <Logo />
+        <Link href="/" className="text-sm font-medium underline-offset-4 hover:underline">Home</Link>
+      </header>
+      <Suspense fallback={<div className={`${card} mt-10 h-96 animate-pulse`} />}>
+        <Content searchParams={props.searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+function addDays(day: string, delta: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["searchParams"] }) {
+  const sp = await searchParams;
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const supabase = await createClient();
+  const { data: p } = await supabase.from("profiles").select("id,handle,display_name").eq("id", user.id).maybeSingle();
+  if (!p) redirect("/onboarding");
+
+  const tz = await viewerTz();
+  const now = Date.now();
+  const since = new Date(now - (DAYS + 2) * 86_400_000).toISOString();
+  // Own activity only. RLS and the database function enforce what exists; nothing from friends is loaded.
+  const rpc = await supabase.rpc("tapcap_items", { p_user: p.id, p_since: since });
+  const data = rpc.error
+    ? (await supabase.from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
+        .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(3000)).data
+    : (rpc.data as { id: string; source: string; kind: string; title: string; detail: string | null; payload: unknown; occurred_at: string }[] | null)?.filter((r) => !(SHELVED_SOURCES as readonly string[]).includes(r.source));
+  const byDay = new Map<string, FeedItem[]>();
+  for (const r of data ?? []) {
+    const it = { id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail, payload: r.payload ?? {}, occurredAt: r.occurred_at } as FeedItem;
+    const k = dayKey(r.occurred_at, tz);
+    const list = byDay.get(k);
+    if (list) list.push(it); else byDay.set(k, [it]);
+  }
+
+  const numbers = await tapcapNumbers(supabase, p.id, tz);
+  const today = dayKey(now, tz);
+  const days: TapcapDay[] = [];
+  for (let i = 0; i < DAYS; i++) {
+    const day = addDays(today, -i);
+    const items = byDay.get(day) ?? [];
+    if (!items.length) continue;
+    const slides = buildSlides(items, tz, 0, new Date(items[0].occurredAt).getTime());
+    if (!slides.length) continue;
+    const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    days.push({
+      day, count: items.length,
+      story: {
+        userId: "__me__", handle: p.handle, name: "You", sig: storySig(items), day,
+        label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), slides,
+      },
+    });
+  }
+
+  const wanted = typeof sp.day === "string" ? sp.day : null;
+  const initial = days.find((d) => d.day === wanted)?.day ?? days[0]?.day ?? null;
+  return <TapcapView days={days} today={today} initial={initial} me={{ name: p.display_name, handle: p.handle }} />;
+}

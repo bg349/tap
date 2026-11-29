@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import type { Story } from "@/lib/feed/stories";
 import { StoryViewer } from "./StoryViewer";
@@ -25,6 +26,15 @@ export function TapcapArchive({ days, me }: { days: ArchiveDay[]; me?: { name: s
           const base = "relative flex aspect-square flex-col items-center justify-center rounded-xl text-xs";
           if (!d.story) return <div key={i} className={`${base} bg-[var(--surface-2)] text-[var(--muted)] opacity-50`}>{n}</div>;
           const a = 0.35 + 0.65 * (d.count / max);
+          if (me) {
+            // Your own days open the full card page (Save/share PNG); friends' days replay as a story.
+            return (
+              <Link key={i} href={`/tapcap?day=${d.day}`} aria-label={`Open your TapCap for ${d.story.label?.replace(/^TapCap (No\. \d+ )?· /, "")}, ${d.count} taps`}
+                className={`${base} font-semibold text-[var(--brand-ink)] transition-transform active:scale-95`} style={{ background: "var(--brand)", opacity: a }}>
+                {n}
+              </Link>
+            );
+          }
           return (
             <button key={i} type="button" onClick={() => setOpen(d.story)} aria-label={`Open TapCap for ${d.story.label?.replace(/^TapCap (No\. \d+ )?· /, "")}, ${d.count} taps`}
               className={`${base} font-semibold text-[var(--brand-ink)] transition-transform active:scale-95`} style={{ background: "var(--brand)", opacity: a }}>

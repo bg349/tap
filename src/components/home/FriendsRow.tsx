@@ -40,15 +40,13 @@ export function FriendsRow({
   }, []);
 
   const byId = new Map(stories.map((s, i) => [s.userId, i]));
-  // "/?tapcap=1" (from the TapCap notification or push) opens your own story straight away.
+  // old "/?tapcap=1" links (older notifications) now go to the TapCap page.
   const router = useRouter();
   const wantsTapcap = useSearchParams().get("tapcap") !== null;
-  const meIdx = byId.get("__me__");
   useEffect(() => {
     if (!wantsTapcap) return;
-    if (meIdx !== undefined) setOpen(meIdx);
-    router.replace("/", { scroll: false });
-  }, [wantsTapcap, meIdx, router]);
+    router.replace("/tapcap");
+  }, [wantsTapcap, router]);
   const markSeen = (s: Story) => {
     setSeen((cur) => {
       const next = { ...cur, [s.userId]: s.sig };

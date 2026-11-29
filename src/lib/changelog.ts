@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.36.0",
+    date: "2026-11-29",
+    title: "TapCap has its own page",
+    notes: [
+      "Your TapCap now opens as a full page: the whole daily card, with Save or share PNG and a replay as a story.",
+      "Tapping a day on your TapCap calendar opens that day's card with Save or share. Past TapCaps sit right on the page. Notifications and the TapCap button on your profile all go there.",
+    ],
+  },
+  {
     version: "1.35.0",
     date: "2026-11-29",
     title: "Calm mode",

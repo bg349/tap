@@ -1,0 +1,94 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { card } from "@/components/ui";
+import { StoryViewer } from "@/components/stories/StoryViewer";
+import type { Story } from "@/lib/feed/stories";
+import { cardDataFromStory, drawTapcapCard, saveTapcapCard } from "@/lib/tapcap/card";
+
+export type TapcapDay = { day: string; count: number; story: Story };
+
+function pretty(day: string, today: string) {
+  if (day === today) return "Today";
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+/** Your own TapCap as a page: the full daily card, Save/Share PNG, replay as a story, and past days. */
+export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; today: string; initial: string | null; me: { name: string; handle: string } }) {
+  const [sel, setSel] = useState(initial);
+  const [img, setImg] = useState<string | null>(null);
+  const [state, setState] = useState<null | "busy" | "done">(null);
+  const [replay, setReplay] = useState(false);
+  const cur = days.find((d) => d.day === sel) ?? null;
+
+  useEffect(() => {
+    if (!cur) return;
+    let live = true;
+    (async () => {
+      try { await document.fonts?.ready; } catch {}
+      if (!live) return;
+      try { setImg(drawTapcapCard(cardDataFromStory(cur.story, me, cur.day)).toDataURL("image/png")); } catch { setImg(null); }
+    })();
+    return () => { live = false; };
+  }, [cur, me]);
+
+  if (!cur) {
+    return (
+      <section className={`${card} rise mt-10 text-center`}>
+        <div className="text-4xl">🎬</div>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">No TapCap yet</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">Your TapCap appears on days you have taps. Link an app and come back tonight.</p>
+        <Link href="/account" className="mt-4 inline-block rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
+      </section>
+    );
+  }
+
+  const s = cur.story;
+  return (
+    <>
+      <div className="mt-6">
+        <h1 className="text-3xl font-semibold tracking-tight">Your TapCap</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {s.tapcapNo ? `No. ${s.tapcapNo} · ` : ""}{pretty(cur.day, today)} · {cur.count} {cur.count === 1 ? "tap" : "taps"}
+          {s.milestone ? ` · ${s.milestone.emoji} ${s.milestone.label}` : ""}
+        </p>
+      </div>
+
+      <section className="rise mt-5 flex flex-col items-center gap-4">
+        <div className="w-full max-w-[320px] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] shadow-lg" style={{ aspectRatio: "9 / 16" }}>
+          {img
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={img} alt={`Your TapCap for ${pretty(cur.day, today)}`} className="h-full w-full object-cover" />
+            : <div className="h-full w-full animate-pulse" />}
+        </div>
+        <div className="flex w-full max-w-[320px] flex-col gap-2">
+          <button type="button" disabled={state === "busy"} onClick={async () => {
+            setState("busy");
+            const r = await saveTapcapCard(cardDataFromStory(s, me, cur.day));
+            if (r === "failed") { setState(null); return; }
+            setState("done"); setTimeout(() => setState(null), 1800);
+          }} className="h-11 rounded-full bg-[var(--brand)] text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-60">
+            {state === "busy" ? "Making…" : state === "done" ? "Saved ✓" : "Save or share PNG"}
+          </button>
+          <button type="button" onClick={() => setReplay(true)} className="h-11 rounded-full border border-[var(--border)] text-sm font-medium hover:border-[var(--brand)]">▶ Replay as story</button>
+        </div>
+      </section>
+
+      {days.length > 1 && (
+        <section className={`${card} mt-8`}>
+          <div className="eyebrow mb-3">Past TapCaps</div>
+          <div className="flex flex-wrap gap-2">
+            {days.map((d) => (
+              <button key={d.day} type="button" onClick={() => setSel(d.day)} aria-pressed={d.day === sel}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${d.day === sel ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
+                {d.story.tapcapNo ? `No. ${d.story.tapcapNo} · ` : ""}{pretty(d.day, today)}
+              </button>
+            ))}
+          </div>
+          <Link href={`/u/${me.handle}/tapcaps`} className="mt-3 inline-block text-xs text-[var(--muted)] underline-offset-4 hover:underline">Calendar view →</Link>
+        </section>
+      )}
+      {replay && <StoryViewer stories={[s]} start={0} me={me} onSeen={() => {}} onClose={() => setReplay(false)} />}
+    </>
+  );
+}

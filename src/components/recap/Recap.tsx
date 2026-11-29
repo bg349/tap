@@ -11,7 +11,7 @@ function Tile({ big, small, i }: { big: string; small: string; i: number }) {
   );
 }
 
-export function RecapCard({ recap, range, handle, name }: { recap: RecapData; range: RecapRange; handle: string; name: string }) {
+export function RecapCard({ recap, range, handle, name, isSelf }: { recap: RecapData; range: RecapRange; handle: string; name: string; isSelf?: boolean }) {
   const label = range === "week" ? "This week" : "This month";
   const tiles: { big: string; small: string }[] = [];
   if (recap.songs) tiles.push({ big: `${recap.songs} songs`, small: recap.topArtists[0] ? `Most played: ${recap.topArtists[0].name}` : "Scrobbled" });
@@ -33,6 +33,7 @@ export function RecapCard({ recap, range, handle, name }: { recap: RecapData; ra
         <h2 className="eyebrow whitespace-nowrap">TapCap</h2>
         <div className="flex items-center gap-1.5">
           <Link href={`/u/${handle}/stats`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Stats</Link>
+          {isSelf && <Link href="/tapcap" className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Your TapCap</Link>}
           <Link href={`/u/${handle}/tapcaps`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Past TapCaps</Link>
         </div>
         <div className="ml-auto flex items-center gap-1 rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">

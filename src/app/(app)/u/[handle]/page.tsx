@@ -116,7 +116,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} />}
 
       {(relation.state === "friends" || relation.state === "self") && (
-        <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} />
+        <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} isSelf={relation.state === "self"} />
       )}
 
       <h2 className="eyebrow mt-8">Recent taps</h2>
