@@ -92,16 +92,22 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
             </ul>
           )}
           <button type="submit" className="mt-3 h-12 w-full rounded-xl bg-[var(--brand)] font-semibold text-[var(--brand-ink)]">Save members</button>
+          <p className="mt-3 text-xs text-[var(--muted)]">
+            Circles only organize your own feed. Taking someone out here doesn&apos;t unfriend them or tell them. To stop sharing with a person, remove them from your <Link href="/friends" className="underline underline-offset-4">Friends</Link>.
+          </p>
         </form>
         <Suspense fallback={null}><CircleInviteCard circleId={id} /></Suspense>
         <form action={renameGroup.bind(null, id)} className={`${card} mt-4 flex gap-2`}>
           <input name="name" defaultValue={group.name} required maxLength={30} aria-label="Circle name" className={input} />
           <button type="submit" className="h-12 shrink-0 rounded-xl border border-[var(--border)] px-5 font-medium">Rename</button>
         </form>
-        <form action={deleteGroup.bind(null, id)} className="mt-4 text-center">
-          <button type="submit" className="text-sm font-medium text-red-600 underline-offset-4 hover:underline">Delete this circle</button>
-          <p className="mt-1 text-xs text-[var(--muted)]">Your friends stay friends. Only the circle goes.</p>
-        </form>
+        <details className="mt-4 text-center">
+          <summary className="cursor-pointer text-sm font-medium text-[var(--muted)]">Delete this circle</summary>
+          <form action={deleteGroup.bind(null, id)} className="mt-3">
+            <p className="text-xs text-[var(--muted)]">Your friends stay friends, and any invite link for this circle stops working. Only the circle goes.</p>
+            <button type="submit" className="mt-3 h-11 rounded-full border border-red-600 px-5 text-sm font-medium text-red-600">Yes, delete {group.name}</button>
+          </form>
+        </details>
       </>
     );
   }
@@ -167,7 +173,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
       {tabs}
       <div className="mt-4 flex flex-col gap-4">
         <LiveNow posts={posts} now={now} myId={user.id} />
-        {posts.length === 0 && <p className={`${card} text-center text-sm text-[var(--muted)]`}>Nothing from this circle yet.</p>}
+        {posts.length === 0 && <p className={`${card} text-center text-sm text-[var(--muted)]`}>Nothing from this circle yet. When these friends do something, it shows up here.</p>}
         {groupPosts(posts.filter((p) => !liveIds.has(p.id))).map((e, i) =>
           e.type === "group" ? (
             <PostGroup key={e.key} posts={e.posts} now={now} index={i} isMe={false} viewerId={user.id} />
