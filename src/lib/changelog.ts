@@ -7,6 +7,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.49.0",
+    date: "2026-11-29",
+    title: "TapCaps get a new look every day",
+    notes: [
+      "Every day's TapCap now has its own layout, not just new colours: a poster, a ticket, a newspaper front page and more.",
+      "TapCaps follow the seasons. All of December is winter and holiday themed, with other months getting their own look.",
+      "Today's TapCap opens at 8 PM in your time zone. Before then you'll see a countdown. Past days are always open.",
+    ],
+  },
+  {
     version: "1.48.0",
     date: "2026-11-29",
     title: "Join in, simplified",

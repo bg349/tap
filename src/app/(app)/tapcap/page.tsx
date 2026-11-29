@@ -13,6 +13,7 @@ import { SHELVED_IN, SHELVED_SOURCES } from "@/lib/providers/shelved";
 import type { FeedItem } from "@/lib/providers/types";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { currentTime } from "@/lib/feed/time";
+import { isTapcapOpen, unlockAt } from "@/lib/tapcap/schedule";
 
 export const metadata: Metadata = { title: "Your TapCap · Tap" };
 
@@ -67,9 +68,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
   }
 
   const today = dayKey(now, tz);
+  // Today's TapCap opens at 8 PM in the viewer's time zone. Until then it is not even sent to the page.
+  const lockedUntil = isTapcapOpen(today, now, tz) ? null : unlockAt(today, tz);
   const days: TapcapDay[] = [];
   for (let i = 0; i < DAYS; i++) {
     const day = addDays(today, -i);
+    if (lockedUntil && day === today) continue;
     const items = byDay.get(day) ?? [];
     if (!items.length) continue;
     const slides = buildSlides(items, tz, 0, new Date(items[0].occurredAt).getTime());
@@ -85,6 +89,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
   }
 
   const wanted = typeof sp.day === "string" ? sp.day : null;
-  const initial = days.find((d) => d.day === wanted)?.day ?? days[0]?.day ?? null;
-  return <TapcapView days={days} today={today} initial={initial} me={{ name: p.display_name, handle: p.handle }} />;
+  // While today is locked, the default view is the countdown (no selection), not the latest past day.
+  const initial = days.find((d) => d.day === wanted)?.day ?? (lockedUntil ? null : days[0]?.day ?? null);
+  return <TapcapView days={days} today={today} initial={initial} me={{ name: p.display_name, handle: p.handle }} lockedUntil={lockedUntil} />;
 }

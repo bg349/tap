@@ -6,6 +6,7 @@ import { card } from "@/components/ui";
 import type { Story } from "@/lib/feed/stories";
 import { cardDataFromStory, drawTapcapCard, saveTapcapCard } from "@/lib/tapcap/card";
 import dynamic from "next/dynamic";
+import { TapcapCountdown } from "./TapcapCountdown";
 
 // Only needed once someone opens a story, so keep it out of the first-load bundle.
 const StoryViewer = dynamic(() => import("@/components/stories/StoryViewer").then((m) => m.StoryViewer), { ssr: false });
@@ -18,7 +19,7 @@ function pretty(day: string, today: string) {
 }
 
 /** Your own TapCap as a page: the full daily card, Save/Share PNG, replay as a story, and past days. */
-export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; today: string; initial: string | null; me: { name: string; handle: string } }) {
+export function TapcapView({ days, today, initial, me, lockedUntil = null }: { days: TapcapDay[]; today: string; initial: string | null; me: { name: string; handle: string }; lockedUntil?: number | null }) {
   const [sel, setSel] = useState(initial);
   const [img, setImg] = useState<string | null>(null);
   const [state, setState] = useState<null | "busy" | "done">(null);
@@ -35,6 +36,35 @@ export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; to
     })();
     return () => { live = false; };
   }, [cur, me]);
+
+  const pastChips = (
+    <section className={`${card} mt-8`}>
+      <div className="eyebrow mb-3">Past TapCaps</div>
+      <div className="flex flex-wrap gap-2">
+        {lockedUntil && <button type="button" onClick={() => setSel(null)} aria-pressed={!cur}
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${!cur ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
+          Today · 8 PM
+        </button>}
+        {days.map((d) => (
+          <button key={d.day} type="button" onClick={() => setSel(d.day)} aria-pressed={d.day === sel}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${d.day === sel ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
+            {d.story.tapcapNo ? `No. ${d.story.tapcapNo} · ` : ""}{pretty(d.day, today)}
+          </button>
+        ))}
+      </div>
+      <Link href={`/u/${me.handle}/tapcaps`} className="mt-3 inline-block text-xs text-[var(--muted)] underline-offset-4 hover:underline">Calendar view →</Link>
+    </section>
+  );
+
+  // Before 8 PM today's TapCap stays closed: show the countdown (past days remain viewable below).
+  if (!cur && lockedUntil) {
+    return (
+      <>
+        <TapcapCountdown unlockAt={lockedUntil} />
+        {days.length > 0 && pastChips}
+      </>
+    );
+  }
 
   if (!cur) {
     return (
@@ -57,7 +87,7 @@ export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; to
           {s.milestone ? ` · ${s.milestone.emoji} ${s.milestone.label}` : ""}
         </p>
         {cur.day === today && (
-          <p className="mt-1 text-xs text-[var(--muted)]">Still counting until midnight: anything you do after the 8 PM drop joins this TapCap, so reopen it before bed.</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">Anything you do after the 8 PM drop still joins this TapCap until midnight, so reopen it before bed.</p>
         )}
       </div>
 
@@ -81,20 +111,7 @@ export function TapcapView({ days, today, initial, me }: { days: TapcapDay[]; to
         </div>
       </section>
 
-      {days.length > 1 && (
-        <section className={`${card} mt-8`}>
-          <div className="eyebrow mb-3">Past TapCaps</div>
-          <div className="flex flex-wrap gap-2">
-            {days.map((d) => (
-              <button key={d.day} type="button" onClick={() => setSel(d.day)} aria-pressed={d.day === sel}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${d.day === sel ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
-                {d.story.tapcapNo ? `No. ${d.story.tapcapNo} · ` : ""}{pretty(d.day, today)}
-              </button>
-            ))}
-          </div>
-          <Link href={`/u/${me.handle}/tapcaps`} className="mt-3 inline-block text-xs text-[var(--muted)] underline-offset-4 hover:underline">Calendar view →</Link>
-        </section>
-      )}
+      {(days.length > 1 || lockedUntil) && pastChips}
       {replay && <StoryViewer stories={[s]} start={0} me={me} onSeen={() => {}} onClose={() => setReplay(false)} />}
     </>
   );

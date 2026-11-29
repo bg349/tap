@@ -14,6 +14,7 @@ import type { FeedItem } from "@/lib/providers/types";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { currentTime } from "@/lib/feed/time";
+import { isTapcapOpen } from "@/lib/tapcap/schedule";
 
 export const metadata: Metadata = { title: "TapCap archive · Tap" };
 
@@ -75,6 +76,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
 
   const numbers = await tapcapNumbers(supabase, p.id, tz);
   const today = dayKey(now, tz);
+  const todayLocked = !isTapcapOpen(today, now, tz); // today's TapCap opens at 8 PM (viewer's time zone)
   const days: ArchiveDay[] = [];
   let total = 0;
   for (let i = DAYS - 1; i >= 0; i--) {
@@ -84,7 +86,12 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
     if (items.length) {
       const ts = new Date(items[0].occurredAt).getTime();
       const slides = buildSlides(items, tz, 0, ts);
-      if (slides.length) {
+      if (slides.length && day === today && todayLocked) {
+        // Locked until 8 PM: your own cell still links to the countdown, but no content is sent; friends see nothing yet.
+        if (isSelf) {
+          story = { userId: "__me__", handle: p.handle, name: "You", avatarUrl: p.avatar_url, sig: "locked", day, label: tapcapLabel(numbers.get(day), "today"), slides: [] };
+        }
+      } else if (slides.length) {
         const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
         story = {
           userId: isSelf ? "__me__" : p.id, handle: p.handle, name: isSelf ? "You" : p.display_name, avatarUrl: p.avatar_url,

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { dayKey, streakFromDays, buildStreaks, milestoneFor as streakMilestone } from "../src/lib/feed/streaks.ts";
 import { startOfDay } from "../src/lib/feed/day.ts";
 import { milestoneFor, nextMilestone, tapcapLabel } from "../src/lib/tapcap/number.ts";
+import { isTapcapOpen, unlockAt, formatCountdown, DROP_HOUR } from "../src/lib/tapcap/schedule.ts";
+import { LAYOUT_COUNT, layoutFor, seasonFor, paletteFor } from "../src/lib/tapcap/season.ts";
 import { groupPosts, GROUP_GAP_MS } from "../src/lib/feed/group.ts";
 
 const iso = (s: string) => new Date(s).getTime();
@@ -96,4 +98,56 @@ test("groupPosts: collapses runs of 3+ from one person and app, not fewer", () =
   // Different people never merge
   const mixed = groupPosts([post("a", "u1", "lastfm", T(0)), post("b", "u2", "lastfm", T(0)), post("c", "u1", "lastfm", T(1))]);
   assert.ok(mixed.every((e) => e.type === "post"));
+});
+
+test("TapCap 8 PM lock: closed before, open at and after 8 PM local time", () => {
+  const tz = "America/New_York";
+  assert.equal(DROP_HOUR, 20);
+  // 8 PM EST on 2026-11-29 = 01:00Z on the 30th
+  assert.equal(new Date(unlockAt("2026-11-29", tz)).toISOString(), "2026-11-30T01:00:00.000Z");
+  assert.equal(isTapcapOpen("2026-11-29", iso("2026-11-29T18:00:00Z"), tz), false); // 1 PM
+  assert.equal(isTapcapOpen("2026-11-29", iso("2026-11-30T00:59:59Z"), tz), false); // 7:59:59 PM
+  assert.equal(isTapcapOpen("2026-11-29", iso("2026-11-30T01:00:00Z"), tz), true); // exactly 8 PM
+  assert.equal(isTapcapOpen("2026-11-29", iso("2026-11-30T04:30:00Z"), tz), true); // 11:30 PM
+});
+
+test("TapCap lock: past days open, future days closed, zones and DST", () => {
+  const tz = "Asia/Tokyo";
+  assert.equal(isTapcapOpen("2026-11-28", iso("2026-11-29T01:00:00Z"), tz), true); // yesterday, 10 AM there
+  assert.equal(isTapcapOpen("2026-11-30", iso("2026-11-29T23:00:00Z"), tz), false); // tomorrow
+  // Same instant, different viewers: 19:00Z is 4 AM next day in Tokyo (locked), 2 PM in New York (locked), 8 PM in London? (no: 19:00 GMT)
+  const t = iso("2026-11-29T20:00:00Z");
+  assert.equal(isTapcapOpen("2026-11-29", t, "UTC"), true);
+  assert.equal(isTapcapOpen("2026-11-29", t, "America/Los_Angeles"), false);
+  // Spring-forward day in New York: 8 PM is EDT (00:00Z next day)
+  assert.equal(new Date(unlockAt("2026-03-08", "America/New_York")).toISOString(), "2026-03-09T00:00:00.000Z");
+});
+
+test("formatCountdown", () => {
+  assert.equal(formatCountdown(0), "under a minute");
+  assert.equal(formatCountdown(61_000), "2m");
+  assert.equal(formatCountdown(3 * 3600_000 + 5 * 60_000), "3h 5m");
+});
+
+test("TapCap layouts: neighbouring days differ and all layouts come round", () => {
+  const seen = new Set<number>();
+  let prev = -1;
+  for (let i = 0; i < 64; i++) {
+    const d = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+    const l = layoutFor(d);
+    assert.ok(l >= 0 && l < LAYOUT_COUNT);
+    assert.notEqual(l, prev);
+    prev = l; seen.add(l);
+  }
+  assert.equal(seen.size, LAYOUT_COUNT);
+  assert.equal(layoutFor("2026-12-05"), layoutFor("2026-12-05"));
+});
+
+test("TapCap seasons: all of December is the winter holiday theme", () => {
+  for (let d = 1; d <= 31; d++) assert.equal(seasonFor(`2026-12-${String(d).padStart(2, "0")}`).id, "holiday");
+  assert.equal(seasonFor("2026-01-01").id, "newyear");
+  assert.equal(seasonFor("2026-02-14").id, "valentine");
+  assert.equal(seasonFor("2026-07-04").id, "summer");
+  assert.equal(seasonFor("2026-10-31").id, "spooky");
+  assert.equal(paletteFor("2026-12-03").length, 5);
 });
