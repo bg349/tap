@@ -4,7 +4,7 @@ import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
 import { Avatar } from "./Avatar";
 import { StreakChip } from "@/components/streaks/Flame";
-import { LIVE_MS, verbFor } from "./activity";
+import { isLive, settle, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { ReactionBar } from "./ReactionBar";
 import { Comments } from "./Comments";
@@ -12,10 +12,11 @@ import { DeleteItemButton } from "./DeleteItemButton";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** One activity post: who, what they did, when, the provider's own rendering, and reactions. */
-export function PostCard({ post, now, index = 0, isMe = false, viewerId = "" }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string }) {
+export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "" }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string }) {
+  const post = settle(raw, now);
   const provider = getProvider(post.source);
   const accent = provider?.accent ?? "var(--draw)";
-  const live = now - new Date(post.occurredAt).getTime() < LIVE_MS;
+  const live = isLive(raw.source, raw.kind, raw.occurredAt, now);
   return (
     <article
       data-live={live || undefined}

@@ -129,7 +129,7 @@ export async function fetchLastfmAccount(username: string): Promise<ProviderResu
 /** Only look back this far, and cap rows, so a new link doesn't flood the feed. */
 const WINDOW_HOURS = 24;
 const MAX_TRACKS = 15;
-const NOW_BUCKET_S = 15 * 60;
+const NOW_BUCKET_S = 5 * 60;
 
 /** Pure: now-playing + recent scrobbles -> feed events. */
 export function eventsFromTracks(tracks: LastfmTrack[], now = Date.now() / 1000): FeedEvent[] {
@@ -145,7 +145,7 @@ export function eventsFromTracks(tracks: LastfmTrack[], now = Date.now() / 1000)
     };
     if (t.nowPlaying) {
       events.push({
-        // One row per track per 15 minutes while it's on, so a long listen isn't re-posted every sync.
+        // One row per track per 5 minutes while it's on (the row's age is what "now playing" freshness is judged by), so a long listen isn't re-posted every sync.
         externalId: `np:${t.url}:${Math.floor(now / NOW_BUCKET_S)}`,
         kind: "listening",
         title: t.title,

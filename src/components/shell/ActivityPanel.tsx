@@ -5,7 +5,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/feed/Avatar";
-import { LIVE_MS } from "@/components/feed/activity";
+import { isLive, pastKind } from "@/components/feed/activity";
 import { timeAgo } from "@/lib/feed/time";
 import { fmtDuration } from "@/lib/feed/duration";
 import { robloxArt } from "@/lib/providers/roblox/art";
@@ -49,10 +49,10 @@ function describe(r: Row, now: number): string {
   switch (r.source) {
     case "steam":
     case "xbox":
-      return `Playing ${r.title}`;
+      return `${r.kind === "playing" ? "Playing" : "Played"} ${r.title}`;
     case "lastfm":
     case "spotify":
-      return `Listening to ${r.title}${r.detail ? ` · ${r.detail}` : ""}`;
+      return `${r.kind === "listening" ? "Listening to" : "Played"} ${r.title}${r.detail ? ` · ${r.detail}` : ""}`;
     case "twitch":
       return r.kind === "live" ? `Streaming ${r.title}` : r.kind === "clip" ? `Clipped ${r.title}` : `Streamed ${r.title}`;
     case "roblox":
@@ -177,8 +177,11 @@ export function ActivityPanel() {
     const byUser = new Map<string, Row[]>();
     for (const r of rows) byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r]);
     const build = (friend: Friend): Entry => {
-      const mine = byUser.get(friend.id) ?? [];
-      const recent = mine.filter((r) => now - new Date(r.occurred_at).getTime() <= LIVE_MS);
+      const raw = byUser.get(friend.id) ?? [];
+      const flags = raw.map((r) => isLive(r.source, r.kind, r.occurred_at, now));
+      // Stale "playing"/"listening" rows read as past tense, never as live.
+      const mine = raw.map((r, i) => (flags[i] ? r : { ...r, kind: pastKind(r.kind) }));
+      const recent = mine.filter((_, i) => flags[i]);
       const pool = recent.length ? recent : mine.slice(0, 1);
       const seen = new Set<string>();
       const lines: Line[] = [];

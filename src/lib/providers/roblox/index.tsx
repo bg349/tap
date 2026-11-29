@@ -1,5 +1,6 @@
 import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, PriorItem, Provider, SyncContext } from "../types";
+import { isLive } from "@/components/feed/activity";
 import { LiveSince } from "@/components/feed/LiveSince";
 import { robloxArt } from "./art";
 import { fmtDuration } from "@/lib/feed/duration";
@@ -134,7 +135,7 @@ export const roblox: Provider<RobloxProfile> = {
     const game = item.kind === "played" || item.kind === "playing";
     const image = game ? robloxArt(item.payload) : null;
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
-    const live = item.kind === "playing";
+    const live = isLive("roblox", item.kind, item.occurredAt, item.now);
     return (
       <EventBlock
         accent="#e2231a"
@@ -143,7 +144,7 @@ export const roblox: Provider<RobloxProfile> = {
         live={live}
         eyebrow={live ? "Playing now" : undefined}
         title={item.title}
-        sub={live && typeof item.payload.start === "number" ? <>Playing for <LiveSince start={item.payload.start} /></> : item.detail}
+        sub={live && typeof item.payload.start === "number" ? <>Playing for <LiveSince start={item.payload.start} /></> : item.kind === "playing" ? "Recent session" : item.detail}
         href={url}
       />
     );

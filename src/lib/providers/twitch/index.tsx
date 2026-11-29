@@ -1,4 +1,5 @@
 import { EventBlock } from "@/components/feed/EventBlock";
+import { isLive } from "@/components/feed/activity";
 import type { FeedEvent, Provider } from "../types";
 import { fetchTwitchClips, fetchTwitchProfile, fetchTwitchVideos, type TwitchProfile } from "./api";
 
@@ -87,7 +88,7 @@ export const twitch: Provider<TwitchProfile> = {
 
   renderEvent: (item) => {
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
-    const live = item.kind === "live";
+    const live = isLive("twitch", item.kind, item.occurredAt, item.now);
     return <EventBlock accent={PURPLE} icon={item.kind === "clip" ? "✂" : "▶"} live={live} eyebrow={live ? "Live now" : undefined} title={item.title} sub={item.detail} href={url} />;
   },
 

@@ -5,7 +5,7 @@ import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
 import { StreakChip } from "@/components/streaks/Flame";
 import { Avatar } from "./Avatar";
-import { LIVE_MS } from "./activity";
+import { isLive, settle } from "./activity";
 import { GroupToggle } from "./GroupToggle";
 import { GroupVisual, Tile, artistOf } from "./GroupVisual";
 import { LivePill } from "./LivePill";
@@ -14,11 +14,12 @@ import { ReactionBar } from "./ReactionBar";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** Several same-service posts by one person, collapsed into one card that expands to the originals. */
-export function PostGroup({ posts, now, index = 0, isMe = false }: { posts: FeedPost[]; now: number; index?: number; isMe?: boolean }) {
-  const newest = posts[0];
+export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false }: { posts: FeedPost[]; now: number; index?: number; isMe?: boolean }) {
+  const posts = rawPosts.map((p) => settle(p, now));
+  const newest = rawPosts[0];
   const provider = getProvider(newest.source);
   const accent = provider?.accent ?? "var(--draw)";
-  const live = now - new Date(newest.occurredAt).getTime() < LIVE_MS;
+  const live = isLive(newest.source, newest.kind, newest.occurredAt, now);
   const { headline, detail } = summarize(posts);
   const music = newest.source === "lastfm" || newest.source === "spotify";
   const artOfPost = (p: FeedPost): string | null => {

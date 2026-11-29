@@ -5,17 +5,17 @@ import { getProvider } from "@/lib/providers/registry";
 import { robloxArt } from "@/lib/providers/roblox/art";
 import { Avatar } from "./Avatar";
 import { Equalizer } from "./EventBlock";
-import { LIVE_MS, verbFor } from "./activity";
+import { isLive, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { LiveSince } from "./LiveSince";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { JoinInButton } from "@/components/social/JoinInButton";
 
-/** Friends with activity in the last 15 minutes: the latest post per friend. */
+/** Friends who are doing something right now (fresh live-kind rows only): one post per friend. */
 export function livePosts(posts: FeedPost[], now: number, myId: string) {
   const seen = new Set<string>();
   return posts.filter((p) => {
-    if (p.author.id === myId || seen.has(p.author.id) || now - new Date(p.occurredAt).getTime() > LIVE_MS) return false;
+    if (p.author.id === myId || seen.has(p.author.id) || !isLive(p.source, p.kind, p.occurredAt, now)) return false;
     seen.add(p.author.id);
     return true;
   });
@@ -30,7 +30,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
         <LivePill label={live.length ? `${live.length} active` : "quiet"} />
       </div>
       {live.length === 0 ? (
-        <p className="mt-2 text-sm opacity-70">No one&apos;s active this minute. When a friend plays, listens or runs, they light up here.</p>
+        <p className="mt-2 text-sm opacity-70">No one&apos;s live this minute. When a friend starts playing or listening, they light up here.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {live.map((p) => (

@@ -1,4 +1,5 @@
 import { EventBlock } from "@/components/feed/EventBlock";
+import { isLive } from "@/components/feed/activity";
 import type { FeedEvent, Provider } from "../types";
 import { ChessEvent } from "../chesscom/ChessEvent";
 import { modeName } from "../chesscom/events";
@@ -90,7 +91,7 @@ export const lichess: Provider<LichessData> = {
 
   renderEvent: (item) =>
     item.kind === "playing" ? (
-      <EventBlock accent="#e8e8e8" icon="♞" live eyebrow="Playing now" title={item.title} />
+      <EventBlock accent="#e8e8e8" icon="♞" live={isLive("lichess", item.kind, item.occurredAt, item.now)} eyebrow={isLive("lichess", item.kind, item.occurredAt, item.now) ? "Playing now" : "Game"} title={item.title} />
     ) : (
       <ChessEvent item={item} />
     ),
