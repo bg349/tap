@@ -9,7 +9,7 @@ import { isLive, verbFor } from "./activity";
 import { LivePill } from "./LivePill";
 import { LiveSince } from "./LiveSince";
 import { ProviderIcon } from "@/components/ProviderIcon";
-import { JoinInButton } from "@/components/social/JoinInButton";
+import { OpenLink, joinLink } from "@/components/social/OpenLink";
 
 /** Friends who are doing something right now (fresh live-kind rows only): one post per friend. */
 export function livePosts(posts: FeedPost[], now: number, myId: string) {
@@ -53,7 +53,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
                   </span>
                 </span>
               </Link>
-              <JoinInButton friendId={p.author.id} source={p.source} name={p.author.displayName} />
+              {joinLink(p.payload) && <OpenLink href={joinLink(p.payload)!} source={p.source} name={p.author.displayName} />}
             </li>
           ))}
         </ul>

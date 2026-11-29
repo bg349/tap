@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.48.0",
+    date: "2026-11-29",
+    title: "Join in, simplified",
+    notes: ["\"Join in\" no longer pings your friend. It now opens what they are doing, like the Roblox game, the track or the stream, so you can actually join. Nothing is sent and nobody is nudged."],
+  },
+  {
     version: "1.47.0",
     date: "2026-11-29",
     title: "Easier on the eyes",

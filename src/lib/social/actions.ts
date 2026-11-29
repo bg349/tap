@@ -127,23 +127,6 @@ export async function unmuteUser(userId: string) {
   revalidatePath("/", "layout");
 }
 
-/** Ask to join a friend's live activity. The database checks friendship, blocks, mutes, private sessions and rate limits. */
-export async function joinIn(friendId: string, source: string): Promise<"sent" | "slow" | "unavailable"> {
-  const { supabase } = await me();
-  const { data, error } = await supabase.rpc("join_in", { p_friend: friendId, p_source: source });
-  if (error) return "unavailable";
-  return data === "sent" || data === "slow" ? data : "unavailable";
-}
-
-/** Reply to someone who asked to join you. */
-export async function tapBack(notificationId: string): Promise<"sent" | "expired" | "unavailable"> {
-  const { supabase } = await me();
-  const { data, error } = await supabase.rpc("tap_back", { p_notification: notificationId });
-  if (error) return "unavailable";
-  revalidatePath("/notifications");
-  return data === "sent" || data === "expired" ? data : "unavailable";
-}
-
 /** Hide me from friends' leaderboards (and circle boards). Friends are never told. */
 export async function setHideFromLeaderboards(hide: boolean) {
   const { user, supabase } = await me();

@@ -10,7 +10,7 @@ import { timeAgo } from "@/lib/feed/time";
 import { fmtDuration } from "@/lib/feed/duration";
 import { robloxArt } from "@/lib/providers/roblox/art";
 import { ProviderIcon } from "@/components/ProviderIcon";
-import { JoinInButton } from "@/components/social/JoinInButton";
+import { OpenLink, joinLink } from "@/components/social/OpenLink";
 
 interface Friend {
   id: string;
@@ -28,6 +28,7 @@ interface Row {
   occurred_at: string;
 }
 interface Line {
+  url?: string;
   source: string;
   text: string;
   at: string;
@@ -190,7 +191,7 @@ export function ActivityPanel() {
       for (const r of pool) {
         if (seen.has(r.source)) continue;
         seen.add(r.source);
-        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, title: r.title ?? undefined, image: r.source === "roblox" && (r.kind === "playing" || r.kind === "played") ? robloxArt(r.payload) ?? undefined : undefined, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
+        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, url: joinLink(r.payload) ?? undefined, title: r.title ?? undefined, image: r.source === "roblox" && (r.kind === "playing" || r.kind === "played") ? robloxArt(r.payload) ?? undefined : undefined, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
       }
       return { friend, lines, live: recent.length > 0 };
     };
@@ -337,9 +338,9 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
           </span>
         )}
       </Link>
-      {open && e.live && !self && first && (
+      {open && e.live && !self && first?.url && (
         <span className="absolute top-2 right-3">
-          <JoinInButton friendId={e.friend.id} source={first.source} name={e.friend.displayName} tone="soft" />
+          <OpenLink href={first.url} source={first.source} name={e.friend.displayName} tone="soft" />
         </span>
       )}
       {tip && e.lines.length > 0 && (
