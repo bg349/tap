@@ -3,8 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { chesscom } from "@/lib/providers/chesscom";
-import { ensureProfile } from "@/lib/supabase/profile";
-import { createClient, getUser, supabaseConfig } from "@/lib/supabase/server";
+import { createClient, supabaseConfig } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; notice?: string; values?: Record<string, string> } | undefined;
 

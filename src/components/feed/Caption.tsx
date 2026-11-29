@@ -19,7 +19,7 @@ export function Caption({ itemId, authorId, caption, isMe, className = "" }: { i
   // Rotate the placeholder while the editor is open and empty (starts on a random prompt).
   useEffect(() => {
     if (!editing || text) return;
-    setPromptIdx((i) => (i === 0 ? Math.floor(Math.random() * PROMPTS.length) : i));
+    queueMicrotask(() => setPromptIdx((i) => (i === 0 ? Math.floor(Math.random() * PROMPTS.length) : i)));
     const t = setInterval(() => setPromptIdx((i) => (i + 1) % PROMPTS.length), 3500);
     return () => clearInterval(t);
   }, [editing, text]);

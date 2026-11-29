@@ -12,6 +12,7 @@ import { dayKey } from "@/lib/feed/streaks";
 import { SHELVED_IN, SHELVED_SOURCES } from "@/lib/providers/shelved";
 import type { FeedItem } from "@/lib/providers/types";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { currentTime } from "@/lib/feed/time";
 
 export const metadata: Metadata = { title: "Your TapCap · Tap" };
 
@@ -43,7 +44,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
   if (!user) redirect("/login");
   const supabase = await createClient();
   const tz = await viewerTz();
-  const now = Date.now();
+  const now = currentTime();
   const since = new Date(now - (DAYS + 2) * 86_400_000).toISOString();
   // Own activity only. RLS and the database function enforce what exists; nothing from friends is loaded.
   // The three reads are independent, so they run together instead of one after another.

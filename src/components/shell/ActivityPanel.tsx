@@ -102,7 +102,7 @@ export function ActivityPanel() {
     });
   }, []);
   useEffect(() => {
-    try { if (localStorage.getItem("tap_panel_pinned") === "1") setPinnedState(true); } catch {}
+    queueMicrotask(() => { try { if (localStorage.getItem("tap_panel_pinned") === "1") setPinnedState(true); } catch {} });
   }, []);
   const [error, setError] = useState(false);
   const clientRef = useRef<ReturnType<typeof createBrowserClient> | null>(null);

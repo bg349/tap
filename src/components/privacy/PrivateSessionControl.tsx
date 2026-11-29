@@ -31,7 +31,7 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
   const end = endsAt ? new Date(endsAt).getTime() : null;
 
   useEffect(() => {
-    setNow(Date.now());
+    queueMicrotask(() => setNow(Date.now()));
     if (!end) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);

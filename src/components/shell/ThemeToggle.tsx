@@ -24,7 +24,7 @@ export function ThemeToggle() {
   useEffect(() => {
     try {
       const v = localStorage.getItem(KEY);
-      if (v === "light" || v === "dark") setMode(v);
+      if (v === "light" || v === "dark") queueMicrotask(() => setMode(v));
     } catch {}
   }, []);
   const choose = (m: Mode) => {

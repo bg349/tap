@@ -25,7 +25,7 @@ export function CalmApply() {
 /** Account switch: Calm mode. Streaks and rankings disappear from this device; nothing changes for anyone else. */
 export function CalmToggle() {
   const [on, setOn] = useState(false);
-  useEffect(() => { setOn(read()); }, []);
+  useEffect(() => { queueMicrotask(() => setOn(read())); }, []);
   return (
     <section className="mt-4 flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
       <div className="min-w-0 flex-1">

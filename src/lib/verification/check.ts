@@ -12,7 +12,6 @@ import { fetchAnilistProfile } from "@/lib/providers/anilist/api";
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
 const CHESS_API = process.env.CHESSCOM_API_BASE ?? "https://api.chess.com/pub";
 const LETTERBOXD = process.env.LETTERBOXD_BASE ?? "https://letterboxd.com";
-const LASTFM_SITE = process.env.LASTFM_SITE_BASE ?? "https://www.last.fm";
 
 export type ProofResult = "found" | "missing" | "no_such_account" | "unreachable";
 

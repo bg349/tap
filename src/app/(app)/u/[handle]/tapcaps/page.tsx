@@ -13,6 +13,7 @@ import { SHELVED_IN, SHELVED_SOURCES } from "@/lib/providers/shelved";
 import type { FeedItem } from "@/lib/providers/types";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { currentTime } from "@/lib/feed/time";
 
 export const metadata: Metadata = { title: "TapCap archive · Tap" };
 
@@ -55,7 +56,7 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
   const DAYS = isSelf || !limit ? MAX_DAYS : Math.min(MAX_DAYS, limit);
 
   const tz = await viewerTz();
-  const now = Date.now();
+  const now = currentTime();
   const since = new Date(now - (DAYS + 2) * 86_400_000).toISOString();
   // RLS hides anything this viewer isn't allowed to see (paused apps, private sessions, audience, blocks, deleted rows).
   // Enforced in the database: tapcap_items clamps friends to the owner's window.

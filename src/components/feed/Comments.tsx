@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { COMMENT_MAX } from "@/lib/social/comment-limits";
 import { addComment, deleteComment } from "@/lib/social/comments";
-import { timeAgo } from "@/lib/feed/time";
+import { currentTime, timeAgo } from "@/lib/feed/time";
 import { ReportButton } from "./ReportButton";
 import { Avatar } from "./Avatar";
 
@@ -60,7 +60,7 @@ export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: 
     if (!open) return;
     const sb = getClient();
     if (!sb) return;
-    void load();
+    queueMicrotask(() => void load());
     const channel = sb
       .channel(`comments-${itemId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "comments", filter: `item_id=eq.${itemId}` }, () => void load())
@@ -94,7 +94,7 @@ export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: 
     });
   }
 
-  const now = Date.now();
+  const now = currentTime();
   return (
     <div className="mt-2">
       <button
