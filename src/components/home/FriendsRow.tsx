@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { Story } from "@/lib/feed/stories";
 import { TapcapDrop } from "./TapcapDrop";
 import { StoryViewer } from "@/components/stories/StoryViewer";
@@ -39,6 +40,15 @@ export function FriendsRow({
   }, []);
 
   const byId = new Map(stories.map((s, i) => [s.userId, i]));
+  // "/?tapcap=1" (from the TapCap notification or push) opens your own story straight away.
+  const router = useRouter();
+  const wantsTapcap = useSearchParams().get("tapcap") !== null;
+  const meIdx = byId.get("__me__");
+  useEffect(() => {
+    if (!wantsTapcap) return;
+    if (meIdx !== undefined) setOpen(meIdx);
+    router.replace("/", { scroll: false });
+  }, [wantsTapcap, meIdx, router]);
   const markSeen = (s: Story) => {
     setSeen((cur) => {
       const next = { ...cur, [s.userId]: s.sig };

@@ -25,7 +25,7 @@ function message(t: Target): { title: string; body: string; url: string } {
     case "friend_request": return { title: "New friend request", body: `${who} wants to be friends.`, url: "/notifications" };
     case "friend_accepted": return { title: "Request accepted", body: `${who} accepted your friend request.`, url: "/notifications" };
     case "reaction": return { title: "New reaction", body: `${who} reacted ${t.emoji ?? ""} to ${what}.`, url: "/notifications" };
-    case "tapcap": return { title: "Your TapCap is ready", body: "See your day in a card and share it with friends.", url: "/" };
+    case "tapcap": return { title: "Your TapCap is ready", body: "See your day in a card and share it with friends.", url: "/?tapcap=1" };
     case "join_in": return { title: "Join in", body: `${who} ${joinInPhrase(t.detail)}.`, url: "/notifications" };
     case "join_back": return { title: "Tapped back", body: `${who} ${tapBackPhrase}`, url: "/notifications" };
     default: return { title: `${who} commented`, body: t.detail ? `“${t.detail.slice(0, 120)}”` : `on ${what}.`, url: "/notifications" };
