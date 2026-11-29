@@ -7,6 +7,7 @@ import { UnreadBadge } from "@/components/notifications/UnreadProvider";
 import { navItems } from "./nav";
 
 function isActive(pathname: string, href: string) {
+  if (href === "/friends" && pathname.startsWith("/invite")) return true;
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
