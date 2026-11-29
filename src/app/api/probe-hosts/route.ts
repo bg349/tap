@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 const T: Record<string, string> = {
   bsky: "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=bsky.app",
   bskyFeed: "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=bsky.app&limit=3",
@@ -14,7 +15,7 @@ const T: Record<string, string> = {
   mal: "https://api.jikan.moe/v4/users/Xinil",
 };
 export async function GET() {
-  await (await import("next/headers")).connection();
+  await connection();
   const out: Record<string, string> = {};
   await Promise.all(Object.entries(T).map(async ([k, u]) => {
     try {
