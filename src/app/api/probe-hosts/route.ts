@@ -14,6 +14,7 @@ const T: Record<string, string> = {
   mal: "https://api.jikan.moe/v4/users/Xinil",
 };
 export async function GET() {
+  await (await import("next/headers")).connection();
   const out: Record<string, string> = {};
   await Promise.all(Object.entries(T).map(async ([k, u]) => {
     try {
