@@ -220,7 +220,7 @@ export function StoryViewer({
   // A tapped preview takes over: the background song fades out and returns when the preview ends or stops.
   const hasSong = useAnthem(anthem, muted, typing || pv === "playing" || pv === "loading");
   const color = THEME[slide.id] ?? THEME.intro;
-  const down = useRef<{ x: number; y: number } | null>(null);
+  const down = useRef<{ x: number; y: number; t: number } | null>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -243,11 +243,6 @@ export function StoryViewer({
     if (pi > 0) setPi(pi - 1);
     else if (si > 0) { setSi(si - 1); setPi(0); }
   }, [pi, si]);
-  const person = useCallback((d: 1 | -1) => {
-    const n = si + d;
-    if (n < 0 || n >= stories.length) return d === 1 ? onClose() : undefined;
-    setProgress(0); setDir(d === 1 ? "left" : "right"); setSi(n); setPi(0);
-  }, [si, stories.length, onClose]);
   const jump = (i: number) => { setProgress(0); setDir(i > pi ? "up" : "down"); setPi(i); };
 
   // Auto-advance (skipped for reduced motion: viewers move on themselves).
@@ -292,7 +287,7 @@ export function StoryViewer({
       <div
         className="story-card group/card relative flex cursor-pointer h-full w-full max-w-md flex-col overflow-hidden bg-[#0e0d12] text-white sm:h-[min(100%,820px)] sm:rounded-[2rem]"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, touchAction: "none" }}
-        onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; setPaused(true); }}
+        onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY, t: Date.now() }; setPaused(true); }}
         onPointerMove={(e) => {
           if (!down.current) return;
           const dy = e.clientY - down.current.y;
@@ -307,9 +302,14 @@ export function StoryViewer({
           if (!d) return;
           const dx = e.clientX - d.x;
           const dy = e.clientY - d.y;
-          // Mouse click (no drag) on the card moves to the next tap, then the next person.
-          if (e.pointerType === "mouse" && Math.abs(dx) < 8 && Math.abs(dy) < 8) return next();
-          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) return person(dx < 0 ? 1 : -1);
+          // Tap and swipe do the same thing for every pointer: right tap / swipe left = forward, left tap / swipe right = back.
+          // A tap is a short press with no drag; a long hold only pauses.
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+            if (Date.now() - d.t > 450) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            return e.clientX - r.left < r.width / 3 ? prev() : next();
+          }
+          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) return dx < 0 ? next() : prev();
           if (dy < -50) return next();
           if (dy > 50) return pi === 0 && si === start ? (dy > 100 ? onClose() : undefined) : prev();
         }}
@@ -419,7 +419,7 @@ export function StoryViewer({
         {story.userId !== "__me__" && slide.itemId && (
           <Reply key={slide.itemId} itemId={slide.itemId} onFocusChange={(v) => { setPaused(v); setTyping(v); }} stop={stop} />
         )}
-        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap, click or swipe up for the next tap · sideways for the next person · hold to pause</p>
+        <p className="relative px-4 pb-5 text-center text-[11px] text-white/40">Tap right or swipe left for next · tap left or swipe right for back · hold to pause</p>
       </div>
     </div>
   );
