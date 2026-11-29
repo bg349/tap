@@ -160,7 +160,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         </p>
       )}
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 [&>*]:!mt-0">
+      <div id="pause" className="mt-8 grid scroll-mt-6 gap-4 md:grid-cols-2 [&>*]:!mt-0">
         <MasterPause paused={masterPaused} />
         <PrivateSession variant="card" />
       </div>
@@ -177,7 +177,14 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
       <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} quiet={quiet} />
 
-      <DataPrivacy />
+      <DataPrivacy
+        masterPaused={masterPaused}
+        rows={apps.flatMap((a) => {
+          const v = view(a.id);
+          if (v.status !== "verified") return [];
+          return [{ source: a.id, name: a.name, state: v.paused ? "paused" as const : v.audience }];
+        })}
+      />
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/friends" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Friends</Link>
