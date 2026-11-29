@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { handleProblem } from "@/lib/handle";
+import { bioProblem, displayNameProblem } from "@/lib/social/profanity";
 import { pendingCircleToken } from "@/lib/social/circle-invites";
 import { redeemInvite } from "@/lib/social/discovery";
 import { ensureProfile } from "@/lib/supabase/profile";
@@ -43,10 +44,10 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
 
   const problem = handleProblem(handle);
   if (problem) return { error: problem, field: "handle" };
-  if (displayName.length < 1 || displayName.length > 40) {
-    return { error: "Display name should be 1 to 40 characters.", field: "display_name" };
-  }
-  if (bio.length > 160) return { error: "Keep your bio to 160 characters.", field: "bio" };
+  const nameProblem = displayNameProblem(displayName);
+  if (nameProblem) return { error: nameProblem, field: "display_name" };
+  const bioIssue = bioProblem(bio);
+  if (bioIssue) return { error: bioIssue, field: "bio" };
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -70,6 +71,7 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   if (error) {
     if (error.code === "23505") return { error: "That username was just taken. Try another.", field: "handle" };
     if (error.code === "23514") return { error: handleProblem(handle) ?? "That username isn't allowed.", field: "handle" };
+    if (error.code === "P0001") return { error: error.message, field: error.message.includes("bio") ? "bio" : "display_name" };
     return { error: "Couldn't save right now. Try again." };
   }
 

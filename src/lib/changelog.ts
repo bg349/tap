@@ -7,6 +7,15 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.32.0",
+    date: "2026-11-29",
+    title: "Friendlier names and bios",
+    notes: [
+      "Bios now follow the same friendly-language rules as comments and captions.",
+      "Emoji are welcome in your display name, as long as there are at least 3 letters alongside them.",
+    ],
+  },
+  {
     version: "1.31.0",
     date: "2026-11-29",
     title: "Captions",

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { button, input, label } from "@/components/ui";
 import { handleProblem } from "@/lib/handle";
+import { bioProblem, displayNameProblem } from "@/lib/social/profanity";
 import { checkHandle, saveProfile, type HandleCheck } from "@/app/onboarding/actions";
 
 type Initial = { handle: string; displayName: string; bio: string; avatarUrl: string | null };
@@ -31,6 +32,8 @@ export function ProfileForm({ initial, mode, suggestion }: { initial: Initial; m
   const picked = useRef<File | null>(null);
 
   const localProblem = handle ? handleProblem(handle) : null;
+  const nameIssue = name.trim() ? displayNameProblem(name) : null;
+  const bioIssue = bio.trim() ? bioProblem(bio) : null;
   const unchanged = mode === "account" && handle === initial.handle;
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export function ProfileForm({ initial, mode, suggestion }: { initial: Initial; m
           ? { ok: check.ok, text: check.ok ? `@${handle} is available` : check.message }
           : { ok: null, text: "Checking…" };
 
-  const canSave = !pending && name.trim().length > 0 && (unchanged || status.ok === true);
+  const canSave = !pending && name.trim().length > 0 && !nameIssue && !bioIssue && (unchanged || status.ok === true);
   const color = status.ok === true ? "text-[var(--win)]" : status.ok === false ? "text-[var(--loss)]" : "text-[var(--muted)]";
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -129,6 +132,7 @@ export function ProfileForm({ initial, mode, suggestion }: { initial: Initial; m
           className={`${input} mt-2`}
           placeholder="What friends see"
         />
+        {nameIssue ? <p className="mt-1 text-xs text-[var(--loss)]">{nameIssue}</p> : <p className="mt-1 text-xs text-[var(--muted)]">Emoji are welcome with at least 3 letters.</p>}
       </div>
 
       <div>
@@ -143,6 +147,7 @@ export function ProfileForm({ initial, mode, suggestion }: { initial: Initial; m
           className={`${input} mt-2 h-auto resize-none py-3`}
           placeholder="A line about you"
         />
+        {bioIssue && <p className="mt-1 text-xs text-[var(--loss)]">{bioIssue}</p>}
         <p className="mt-1 text-right text-xs text-[var(--muted)]">{bio.length}/160</p>
       </div>
 
