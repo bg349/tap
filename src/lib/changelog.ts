@@ -7,6 +7,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.39.0",
+    date: "2026-11-29",
+    title: "Your profile is your public page",
+    notes: ["Tapping Profile now opens your page exactly as friends see it. Use the Edit profile button there to change your name, photo or bio."],
+  },
+  {
     version: "1.38.0",
     date: "2026-11-29",
     title: "TapCap starts fresh",

@@ -142,7 +142,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         Link accounts
       </h1>
       <p className="mt-4 max-w-xl text-[var(--muted)]">
-        Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile" className="underline underline-offset-4">Profile</Link>.
+        Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
       </p>
       {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(twitchEnabled() ? ["twitch"] : []), ...(process.env.STEAM_API_KEY ? ["steam"] : []), ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
@@ -170,7 +170,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/friends" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Friends</Link>
-        <Link href="/profile" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Profile</Link>
+        <Link href="/profile?edit=1" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Profile</Link>
         <Link href="/account/blocked" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Blocked &amp; muted</Link>
       </div>
 

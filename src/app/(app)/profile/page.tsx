@@ -36,7 +36,7 @@ type Linked = {
 async function Profile({ searchParams }: { searchParams: PageProps<"/profile">["searchParams"] }) {
   const params = await searchParams;
 
-  if (!providers.some((p) => params[p.id])) return <OwnProfile />;
+  if (!providers.some((p) => params[p.id])) return <OwnProfile edit={params.edit === "1"} />;
 
   const linked: Linked[] = providers.flatMap((provider) => {
     const raw = params[provider.id];
@@ -221,13 +221,15 @@ function CardSkeleton() {
   );
 }
 
-async function OwnProfile() {
+async function OwnProfile({ edit }: { edit: boolean }) {
   const user = await getUser();
   if (!user) redirect("/login");
   const supabase = await createClient();
   await ensureProfile(supabase, user);
   const { data: p } = await supabase
     .from("profiles").select("handle, display_name, bio, avatar_url").eq("id", user.id).maybeSingle();
+  // Default: your profile is the public view, same as friends see. Editing lives at /profile?edit=1.
+  if (!edit && p?.handle) redirect(`/u/${p.handle}`);
   return (
     <>
       <section className="mt-10 flex items-center gap-4">

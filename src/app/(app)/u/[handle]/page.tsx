@@ -96,7 +96,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
           <div className="text-[var(--muted)]">@{p.handle}</div>
         </div>
         {relation.state === "self" ? (
-          <Link href="/profile" className="h-10 rounded-full border border-[var(--border)] px-4 text-sm leading-10 font-medium">Edit</Link>
+          <Link href="/profile?edit=1" className="h-10 rounded-full border border-[var(--brand)] px-4 text-sm leading-10 font-semibold">Edit profile</Link>
         ) : (
           <FriendButton relation={relation} userId={p.id} />
         )}
