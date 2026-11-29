@@ -1,4 +1,3 @@
-export const dynamic = "force-dynamic";
 const T: Record<string, string> = {
   bsky: "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=bsky.app",
   bskyFeed: "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=bsky.app&limit=3",
