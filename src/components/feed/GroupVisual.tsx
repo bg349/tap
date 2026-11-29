@@ -1,6 +1,9 @@
 import type { FeedPost } from "@/lib/feed/queries";
 import { tidy } from "@/lib/feed/group";
 import { robloxArt } from "@/lib/providers/roblox/art";
+import { timeAgo } from "@/lib/feed/time";
+import { CoverStrip } from "./CoverStrip";
+import { DeleteItemButton } from "./DeleteItemButton";
 
 const artOf = (p: FeedPost): string | null => {
   const pl = (p.payload ?? {}) as Record<string, unknown>;
@@ -31,7 +34,7 @@ export function Tile({ src, label, tip, w, h, accent, className = "" }: { src: s
 }
 
 /** Rich body for a collapsed group: art strip + "+N", mini rows, or result pips. Falls back to the text summary. */
-export function GroupVisual({ posts, detail, accent, live = false }: { posts: FeedPost[]; detail: string; accent: string; live?: boolean }) {
+export function GroupVisual({ posts, detail, accent, live = false, isMe = false, now = 0 }: { posts: FeedPost[]; detail: string; accent: string; live?: boolean; isMe?: boolean; now?: number }) {
   const source = posts[0].source;
   const isChess = source === "chesscom" || source === "lichess";
 
@@ -56,7 +59,9 @@ export function GroupVisual({ posts, detail, accent, live = false }: { posts: Fe
   // Unique art (newest first), excluding the hero, for the scroll strip.
   const hero = artOf(posts[0]);
   const seen = new Set<string>(hero ? [hero] : []);
+  const isMusic = MUSIC.has(source);
   const rest = posts.slice(1).filter((p) => {
+    if (isMusic) return true; // every track stays reachable, even with repeated art
     const a = artOf(p);
     if (!a || seen.has(a)) return false;
     seen.add(a);
@@ -105,6 +110,7 @@ export function GroupVisual({ posts, detail, accent, live = false }: { posts: Fe
             <p className="mt-1 line-clamp-2 text-lg font-bold leading-snug text-white">{tidy(top.title ?? "", 60)}</p>
             {sub && <p className="mt-0.5 truncate text-sm text-white/70">{sub}</p>}
           </div>
+          {music && isMe && <DeleteItemButton itemId={top.id} />}
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {chips.map((c) => (
@@ -112,16 +118,13 @@ export function GroupVisual({ posts, detail, accent, live = false }: { posts: Fe
           ))}
         </div>
         {rest.length > 0 && (
-          <div
-            className="no-scrollbar -mx-4 mt-3 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 pb-0.5"
-            style={{ maskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 28px), transparent)" }}
-          >
-            {rest.slice(0, MAX_COVERS).map((p) => (
-              <span key={p.id} className="block snap-start">
-                <Tile src={artOf(p)} label={p.title} tip={`${p.title}${artistOf(p) ? ` — ${artistOf(p)}` : ""}`} w={poster ? 44 : 56} h={poster ? 66 : 56} accent={accent} className="!rounded-lg shadow-md ring-1 ring-white/10" />
-              </span>
-            ))}
-          </div>
+          <CoverStrip
+            items={(music ? rest : rest.slice(0, MAX_COVERS)).map((p) => ({ id: p.id, src: artOf(p), title: p.title ?? "", artist: artistOf(p), ago: now ? timeAgo(p.occurredAt, now) : "" }))}
+            accent={accent}
+            w={poster ? 44 : 56}
+            h={poster ? 66 : 56}
+            canDelete={isMe}
+          />
         )}
       </div>
     </div>

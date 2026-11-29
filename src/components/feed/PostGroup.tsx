@@ -7,7 +7,7 @@ import { StreakChip } from "@/components/streaks/Flame";
 import { Avatar } from "./Avatar";
 import { isLive, settle } from "./activity";
 import { GroupToggle } from "./GroupToggle";
-import { GroupVisual, Tile, artistOf } from "./GroupVisual";
+import { GroupVisual } from "./GroupVisual";
 import { LivePill } from "./LivePill";
 import { Caption } from "./Caption";
 import { DeleteItemButton } from "./DeleteItemButton";
@@ -24,10 +24,6 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewe
   const live = isLive(newest.source, newest.kind, newest.occurredAt, now);
   const { headline, detail } = summarize(posts);
   const music = newest.source === "lastfm" || newest.source === "spotify";
-  const artOfPost = (p: FeedPost): string | null => {
-    const v = (p.payload as Record<string, unknown> | null)?.imageUrl;
-    return typeof v === "string" && v.startsWith("http") ? v : null;
-  };
   return (
     <article
       data-live={live || undefined}
@@ -51,24 +47,15 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewe
         </div>
         {live && <LivePill />}
       </header>
-      <GroupVisual posts={posts} detail={detail} accent={accent} live={live} />
+      <GroupVisual posts={posts} detail={detail} accent={accent} live={live} isMe={isMe} now={now} />
       <Caption itemId={newest.id} authorId={newest.author.id} caption={newest.caption} isMe={isMe} className="mt-3" />
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
       <Comments itemId={newest.id} ownerId={newest.author.id} viewerId={viewerId} initialCount={newest.commentCount} />
-      <GroupToggle count={posts.length} noun={music ? "tracks" : undefined} flat>
-        {posts.map((p) => music ? (
-          <div key={p.id} className="flex items-center gap-3 rounded-xl px-1 py-1">
-            <Tile src={artOfPost(p)} label={p.title} tip={`${p.title}${artistOf(p) ? ` — ${artistOf(p)}` : ""}`} w={44} h={44} accent={accent} />
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-semibold">{p.title}</p>
-              <p className="truncate text-xs text-[var(--muted)]">{artistOf(p)}</p>
-            </div>
-            <span className="shrink-0 text-[11px] tabular-nums text-[var(--muted)]">{timeAgo(p.occurredAt, now)}</span>
-            {isMe && <DeleteItemButton itemId={p.id} />}
-          </div>
-        ) : (
+      {!music && (
+      <GroupToggle count={posts.length} flat>
+        {posts.map((p) => (
           <div key={p.id}>
             <div className="mb-1 flex items-center justify-between px-1 text-[11px] text-[var(--muted)]">
               <p>{timeAgo(p.occurredAt, now)}</p>
@@ -78,6 +65,7 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewe
           </div>
         ))}
       </GroupToggle>
+      )}
     </article>
   );
 }
