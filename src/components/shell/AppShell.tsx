@@ -8,6 +8,7 @@ import { MusicPulse } from "./MusicPulse";
 import { UnreadProvider } from "@/components/notifications/UnreadProvider";
 import { TzCookie } from "@/components/streaks/TzCookie";
 import { SidebarLinks, TabBar } from "./NavLinks";
+import { InstallHint } from "./InstallHint";
 
 /** Logged-in frame: top bar (mobile), left sidebar (desktop), bottom tabs (mobile). */
 export function AppShell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
@@ -45,6 +46,7 @@ export function AppShell({ children, wide }: { children: React.ReactNode; wide?:
             <MeChip compact />
           </Suspense>
         </header>
+        <InstallHint />
         {wide ? (
           // Pages inside render their own <main>; just drop the duplicate logo header.
           <div className="shell-page flex-1 pb-20 md:pb-0">{children}</div>
