@@ -94,7 +94,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
         <Avatar name={p.display_name} src={p.avatar_url} size={72} />
         <div className="min-w-0 flex-1 leading-tight">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{p.display_name}</h1>
-          <div className="text-[var(--muted)]">@{p.handle}</div>
+          <div className="truncate text-[var(--muted)]">@{p.handle}</div>
         </div>
         {relation.state === "self" ? (
           <Link href="/profile?edit=1" className="h-10 rounded-full border border-[var(--brand)] px-4 text-sm leading-10 font-semibold">Edit profile</Link>
@@ -102,7 +102,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
           <FriendButton relation={relation} userId={p.id} />
         )}
       </section>
-      {p.bio && <p className="mt-4">{p.bio}</p>}
+      {p.bio && <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{p.bio}</p>}
       {relation.state === "self" && <div className="mt-3"><ShareButton /></div>}
       {relation.state !== "self" && (
         <div className="mt-2 flex flex-wrap items-center gap-1">

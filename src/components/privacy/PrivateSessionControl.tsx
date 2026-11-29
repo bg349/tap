@@ -96,7 +96,7 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
     <div className={`relative ${variant === "top" ? "ml-auto mr-3" : "mx-3 mb-2"}`}>
       {trigger}
       {open && (
-        <div className={`absolute z-30 w-72 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] ${variant === "top" ? "right-0 top-10" : "bottom-10 left-0"}`}>
+        <div className={`absolute z-30 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] ${variant === "top" ? "right-0 top-10" : "bottom-10 left-0"}`}>
           <div className="font-semibold">{active ? "Private session is on" : "Go private"}</div>
           <p className="mt-1 mb-3 text-xs text-[var(--muted)]">{blurb}</p>
           {active ? (

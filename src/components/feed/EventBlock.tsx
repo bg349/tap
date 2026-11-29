@@ -70,7 +70,7 @@ export function EventBlock({ accent, art, poster, icon, tile, title, artTitle, s
             {eyebrow}
           </p>
         )}
-        <p className="line-clamp-2 text-[15px] font-bold leading-snug">{title}</p>
+        <p className="line-clamp-2 text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{title}</p>
         {sub && <p className="mt-0.5 truncate text-[13px] text-[var(--muted)]">{sub}</p>}
         {extra}
       </div>

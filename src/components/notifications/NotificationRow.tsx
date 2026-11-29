@@ -61,7 +61,7 @@ export function NotificationRow({ n }: { n: RowData }) {
         <Avatar name={n.name} src={n.avatarUrl} />
       </Link>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] leading-snug">
+        <p className="text-[15px] leading-snug [overflow-wrap:anywhere]">
           <Link href={`/u/${n.handle}`} className="font-semibold hover:underline" onClick={() => !n.read && run(() => markNotificationRead(n.id))}>
             {n.name}
           </Link>{" "}

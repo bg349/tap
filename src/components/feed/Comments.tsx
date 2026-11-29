@@ -114,7 +114,7 @@ export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: 
               <Link href={`/u/${c.handle}`} aria-label={c.displayName}>
                 <Avatar name={c.displayName} src={c.avatarUrl} size={28} />
               </Link>
-              <div className="min-w-0 flex-1 text-sm leading-snug">
+              <div className="min-w-0 flex-1 text-sm leading-snug [overflow-wrap:anywhere]">
                 <p>
                   <Link href={`/u/${c.handle}`} className="font-semibold hover:underline">{c.displayName}</Link>{" "}
                   <span className="text-xs text-[var(--muted)]">@{c.handle} · {timeAgo(c.created_at, now)}</span>

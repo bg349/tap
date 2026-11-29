@@ -31,7 +31,7 @@ export function RecapCard({ recap, range, handle, name, isSelf }: { recap: Recap
     <section className="mt-8">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="eyebrow whitespace-nowrap">TapCap</h2>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Link href={`/u/${handle}/stats`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Stats</Link>
           {isSelf && <Link href="/tapcap" className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Your TapCap</Link>}
           <Link href={`/u/${handle}/tapcaps`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Past TapCaps</Link>

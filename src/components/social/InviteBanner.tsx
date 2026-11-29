@@ -11,7 +11,7 @@ export async function InviteBanner() {
   return (
     <div className="mt-6 flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 pr-4 shadow-[var(--shadow)]">
       <Avatar name={who.displayName} src={who.avatarUrl} className="size-11" />
-      <p className="min-w-0 text-sm leading-snug">
+      <p className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]">
         <span className="font-semibold">{who.displayName}</span> invited you to Tap.
         <span className="block text-[var(--muted)]">You&apos;ll be able to add each other once you&apos;re in.</span>
       </p>

@@ -41,8 +41,8 @@ export function Board({ rows, unit, emoji, source, friendCount }: { rows: LbRow[
             <div className="mt-0.5 truncate text-xl font-extrabold tracking-tight">{leader.isMe ? "You" : leader.person.displayName}</div>
             {leader.sub && <div className="mt-0.5 truncate text-xs opacity-90">{leader.sub}</div>}
           </div>
-          <div className="text-right leading-none">
-            <div className="text-3xl font-extrabold">{leader.score.toLocaleString()}</div>
+          <div className="max-w-[45%] shrink-0 text-right leading-none">
+            <div className="text-3xl font-extrabold [overflow-wrap:anywhere]">{leader.score.toLocaleString()}</div>
             <div className="mt-1 text-[11px] font-medium opacity-90">{unit}</div>
           </div>
         </div>
@@ -72,8 +72,8 @@ export function Board({ rows, unit, emoji, source, friendCount }: { rows: LbRow[
                   <span className="block truncate text-xs text-[var(--muted)]">{r.sub || `@${r.person.handle}`}</span>
                 </span>
               </Link>
-              <span className="text-right leading-none">
-                <span className="block text-xl font-bold tabular-nums">{r.score.toLocaleString()}</span>
+              <span className="max-w-[40%] shrink-0 text-right leading-none">
+                <span className="block text-xl font-bold tabular-nums [overflow-wrap:anywhere]">{r.score.toLocaleString()}</span>
                 <span className="mt-1 block text-[10px] text-[var(--muted)]">{unit}</span>
               </span>
             </li>

@@ -32,7 +32,7 @@ export default function FriendsPage(props: PageProps<"/friends">) {
 
 function PersonRow({ person, children }: { person: Person; children?: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3 py-3">
+    <li className="flex items-center gap-3 py-3 [&>:not(a)]:shrink-0">
       <Link href={`/u/${person.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar name={person.displayName} src={person.avatarUrl} />
         <span className="min-w-0 leading-tight">
@@ -163,7 +163,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
               <PersonRow key={friendshipId} person={person}>
                 <details className="relative">
                   <summary aria-label={`More for ${person.displayName}`} className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-lg text-[var(--muted)] hover:bg-[var(--surface-2)] [&::-webkit-details-marker]:hidden">⋯</summary>
-                  <div className="absolute right-0 z-10 mt-1 flex w-64 flex-wrap items-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow)]">
+                  <div className="absolute right-0 z-10 mt-1 flex w-64 max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow)]">
                     <SafetyMenu userId={person.id} name={person.displayName} muted={mutedIds.has(person.id)} />
                     <form action={removeFriendship.bind(null, friendshipId)}>
                       <button className="h-7 rounded-full px-2 text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--fg)]" title="Unfriend. They won't be told.">Remove</button>
