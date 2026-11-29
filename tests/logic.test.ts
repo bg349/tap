@@ -159,3 +159,33 @@ test("stories are never gated by the 8 PM TapCap lock", async () => {
   const feed = readFileSync(new URL("../src/components/home/HomeFeed.tsx", import.meta.url), "utf8");
   assert.match(feed, /live: true/, "pre-8 PM stories are marked live (no TapCap label/PNG)");
 });
+
+import { buildSlides } from "../src/lib/feed/stories.ts";
+import { mostPlayedLine } from "../src/lib/feed/recap.ts";
+
+const scrobble = (id: string, artist: string, track: string, at: string, kind = "track") => ({
+  id, source: "lastfm", kind, title: track, detail: artist, payload: { artist, track }, occurredAt: at,
+});
+
+test("story Listening card: count, list and most-played agree", () => {
+  const now = iso("2026-11-29T20:00:00Z");
+  const items = [
+    scrobble("1", "Def Leppard", "Heaven Is", "2026-11-29T15:00:00Z"),
+    scrobble("2", "Justice", "Neverender", "2026-11-29T15:05:00Z"),
+    scrobble("3", "Bad Bunny", "DÁKITI", "2026-11-29T15:10:00Z"),
+    scrobble("4", "Bad Bunny", "Now blip", "2026-11-29T15:11:00Z", "nowplaying"),
+  ];
+  const s = buildSlides(items, "UTC", 0, now).find((x) => x.id === "music")!;
+  assert.equal(s.big, "3 songs");
+  assert.equal(s.tracks?.length, 3);
+  assert.ok(!s.sub?.startsWith("Most played"), "no repeats means no Most played");
+  items.push(scrobble("5", "Justice", "Neverender", "2026-11-29T16:00:00Z"));
+  const s2 = buildSlides(items, "UTC", 0, now).find((x) => x.id === "music")!;
+  assert.equal(s2.big, "4 songs");
+  assert.equal(s2.sub, "Most played: Justice");
+});
+
+test("mostPlayedLine needs 2+ plays", () => {
+  assert.equal(mostPlayedLine({ topArtists: [{ name: "A", count: 1 }] }, "x"), "x");
+  assert.equal(mostPlayedLine({ topArtists: [{ name: "A", count: 2 }] }), "Most played: A");
+});

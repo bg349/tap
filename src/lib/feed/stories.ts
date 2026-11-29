@@ -1,6 +1,6 @@
 import { playMinutes } from "./duration";
 import type { FeedItem } from "@/lib/providers/types";
-import { buildRecap, cap } from "./recap";
+import { buildRecap, cap, mostPlayedLine } from "./recap";
 import { dayKey, isValidTz } from "./streaks";
 
 export interface Slide {
@@ -91,7 +91,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   if (r.songs) {
     const seen = new Set<string>();
     const tracks = todays
-      .filter((i) => i.source === "lastfm")
+      .filter((i) => i.source === "lastfm" && i.kind === "track")
       .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
       .flatMap((i) => {
         const p = i.payload as Record<string, string | null>;
@@ -119,7 +119,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
       anthem: top ? { title: top.title, artist: top.artist, art: top.art } : undefined,
       tracks, itemId: idOf((i) => i.source === "lastfm"),
       id: "music", emoji: "🎧", label: "Listening", big: plural(r.songs, "song"),
-      sub: r.topArtists[0] ? `Most played: ${r.topArtists[0].name}` : undefined,
+      sub: mostPlayedLine(r, tracks[0] ? `Latest: ${tracks[0].title}` : undefined),
       lines: r.topTracks.slice(0, 3).map((t) => (t.sub ? `${t.name} · ${t.sub}` : t.name)),
     });
   }

@@ -100,3 +100,11 @@ export function buildRecap(items: FeedItem[]): Recap {
     sources: [...sources],
   };
 }
+
+/** "Most played: X" only when that artist really repeats (2+ plays); otherwise a neutral fallback. */
+export function mostPlayedLine(r: Pick<Recap, "topArtists">, fallback: string): string;
+export function mostPlayedLine(r: Pick<Recap, "topArtists">, fallback?: string): string | undefined;
+export function mostPlayedLine(r: Pick<Recap, "topArtists">, fallback?: string): string | undefined {
+  const t = r.topArtists[0];
+  return t && t.count >= 2 ? `Most played: ${t.name}` : fallback;
+}

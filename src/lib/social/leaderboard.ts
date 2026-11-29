@@ -1,7 +1,7 @@
 import "server-only";
 import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { buildRecap, modeBreakdown, type Recap } from "@/lib/feed/recap";
+import { buildRecap, modeBreakdown, mostPlayedLine, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
 import { startOfDay } from "@/lib/feed/day";
 import { loadFriendships, type Person } from "./queries";
@@ -37,7 +37,7 @@ function metric(cat: LbCategory, r: Recap): { score: number; sub: string } {
     case "overall":
       return { score: r.total, sub: `${r.activeDays} active day${r.activeDays === 1 ? "" : "s"}` };
     case "music":
-      return { score: r.songs, sub: r.topArtists[0] ? `Most played: ${r.topArtists[0].name}` : "" };
+      return { score: r.songs, sub: mostPlayedLine(r, "") };
     case "chess":
       return {
         score: r.chess?.wins ?? 0,

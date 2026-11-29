@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { modeBreakdown, type Recap as RecapData, type RecapRange } from "@/lib/feed/recap";
+import { modeBreakdown, mostPlayedLine, type Recap as RecapData, type RecapRange } from "@/lib/feed/recap";
 import { RecapShare, type ShareData } from "./RecapShare";
 
 function Tile({ big, small, i }: { big: string; small: string; i: number }) {
@@ -14,7 +14,7 @@ function Tile({ big, small, i }: { big: string; small: string; i: number }) {
 export function RecapCard({ recap, range, handle, name, isSelf }: { recap: RecapData; range: RecapRange; handle: string; name: string; isSelf?: boolean }) {
   const label = range === "week" ? "This week" : "This month";
   const tiles: { big: string; small: string }[] = [];
-  if (recap.songs) tiles.push({ big: `${recap.songs} songs`, small: recap.topArtists[0] ? `Most played: ${recap.topArtists[0].name}` : "Scrobbled" });
+  if (recap.songs) tiles.push({ big: `${recap.songs} songs`, small: mostPlayedLine(recap, "Scrobbled") });
   if (recap.topTracks[0]) tiles.push({ big: recap.topTracks[0].name, small: `Top track${recap.topTracks[0].sub ? ` · ${recap.topTracks[0].sub}` : ""}` });
   if (recap.chess) {
     const c = recap.chess;
