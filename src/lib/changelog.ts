@@ -25,6 +25,15 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
 export const RELEASES: Release[] = [
   ...NEW_APPS,
   {
+    version: "1.51.0",
+    date: "2026-11-30",
+    title: "Smoother and tidier",
+    notes: [
+      "Pages now show a skeleton shaped like the page while they load, so nothing jumps around.",
+      "If a page hits a problem, you stay in the app with a clear Try again button instead of a dead end.",
+    ],
+  },
+  {
     version: "1.49.0",
     date: "2026-11-29",
     title: "TapCaps get a new look every day",
