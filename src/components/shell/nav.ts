@@ -13,6 +13,7 @@ export const navItems: NavItem[] = [
   { id: "friends", label: "Friends", href: "/friends", ready: true },
   { id: "groups", label: "Circles", href: "/groups", ready: true, desktopOnly: true },
   { id: "leaderboard", label: "Leaderboard", href: "/leaderboard", ready: true },
+  { id: "tapcap", label: "TapCap", href: "/tapcap", ready: true, desktopOnly: true },
   { id: "link", label: "Link accounts", href: "/account", ready: true },
   { id: "notifications", label: "Notifications", href: "/notifications", ready: true },
   { id: "profile", label: "Profile", href: "/profile", ready: true },
