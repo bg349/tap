@@ -19,10 +19,10 @@ begin
     'new_7d', (select count(*) from public.profiles where created_at > now() - interval '7 days'),
     'signups_by_day', coalesce((select jsonb_agg(jsonb_build_object('day', d::date, 'n', coalesce(c.n,0)) order by d)
       from generate_series(current_date - 29, current_date, '1 day') d
-      left join (select created_at::date day, count(*) n from public.profiles group by 1) c on c.day = d::date), '[]'),
+      left join (select created_at::date as dy, count(*) n from public.profiles group by 1) c on c.dy = d::date), '[]'),
     'active_by_day', coalesce((select jsonb_agg(jsonb_build_object('day', d::date, 'n', coalesce(c.n,0)) order by d)
       from generate_series(current_date - 29, current_date, '1 day') d
-      left join (select last_sign_in_at::date day, count(*) n from auth.users group by 1) c on c.day = d::date), '[]'),
+      left join (select last_sign_in_at::date as dy, count(*) n from auth.users group by 1) c on c.dy = d::date), '[]'),
     'dau', (select count(distinct user_id) from public.items where created_at > now() - interval '1 day'),
     'wau', (select count(distinct user_id) from public.items where created_at > now() - interval '7 days'),
     'mau', (select count(distinct user_id) from public.items where created_at > now() - interval '30 days'),
