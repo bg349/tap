@@ -11,6 +11,38 @@ import { currentTime, timeAgo } from "@/lib/feed/time";
 import { loadNotifications } from "@/lib/notifications/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { MarkAll } from "./MarkAll";
+import { PushSettings } from "@/components/notifications/PushSettings";
+import { ensureVapid } from "@/lib/push/vapid";
+
+async function Settings({ userId }: { userId: string }) {
+  const supabase = await createClient();
+  const { data: pp } = await supabase
+    .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", userId).maybeSingle();
+  const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", userId).maybeSingle();
+  const { data: pt } = await supabase.from("push_prefs").select("tapcap,tapcap_hour").eq("user_id", userId).maybeSingle();
+  const { data: pq } = await supabase.from("push_prefs").select("quiet_start,quiet_end").eq("user_id", userId).maybeSingle();
+  const quiet = pq && typeof pq.quiet_start === "number" && typeof pq.quiet_end === "number" ? { start: pq.quiet_start, end: pq.quiet_end } : null;
+  let vapidKey = "";
+  try {
+    const { data: pk } = await supabase.rpc("push_public_key");
+    vapidKey = (pk as string | null) ?? "";
+    if (!vapidKey && process.env.CRON_SECRET) {
+      const v = await ensureVapid(supabase, process.env.CRON_SECRET);
+      vapidKey = v?.public_key ?? "";
+    }
+  } catch {}
+  const prefs = {
+    friend_request: pp?.friend_request ?? true, friend_accepted: pp?.friend_accepted ?? true,
+    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true, join_in: pj?.join_in ?? true, tapcap: pt?.tapcap ?? true,
+  };
+  return (
+    <section id="settings" className="scroll-mt-6">
+      <h2 className="eyebrow mt-10 mb-1">Settings</h2>
+      <p className="mb-3 text-sm text-[var(--muted)]">Pick what Tap may nudge you about, and when.</p>
+      <PushSettings initial={prefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} quiet={quiet} />
+    </section>
+  );
+}
 
 export const metadata: Metadata = { title: "Notifications · Tap" };
 
@@ -82,6 +114,9 @@ async function Notifications() {
           );
         })
       )}
+      <Suspense fallback={<div className={`${card} mt-10 h-48 animate-pulse`} />}>
+        <Settings userId={user.id} />
+      </Suspense>
     </>
   );
 }

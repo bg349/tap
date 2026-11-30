@@ -16,8 +16,6 @@ import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
 import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
 import { DataPrivacy } from "./DataPrivacy";
-import { ensureVapid } from "@/lib/push/vapid";
-import { PushSettings } from "./PushSettings";
 import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
 import { CalmToggle, LeaderboardOptOut } from "@/components/privacy/CalmMode";
@@ -85,29 +83,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   const masterPaused = Boolean(prof?.sharing_paused);
   const { data: lo } = await supabase.from("profiles").select("hide_from_leaderboards").eq("id", user.id).maybeSingle();
   const hideLb = Boolean((lo as { hide_from_leaderboards?: boolean } | null)?.hide_from_leaderboards);
-  const { data: pp } = await supabase
-    .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", user.id).maybeSingle();
-  // Separate read so the page keeps working before the join-in column exists.
-  const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", user.id).maybeSingle();
-  const { data: pt } = await supabase.from("push_prefs").select("tapcap,tapcap_hour").eq("user_id", user.id).maybeSingle();
-  // Separate read so the page keeps working before the quiet-hours columns exist.
-  const { data: pq } = await supabase.from("push_prefs").select("quiet_start,quiet_end").eq("user_id", user.id).maybeSingle();
-  const quiet = pq && typeof pq.quiet_start === "number" && typeof pq.quiet_end === "number" ? { start: pq.quiet_start, end: pq.quiet_end } : null;
   const { data: th } = await supabase.from("profiles").select("tapcap_days").eq("id", user.id).maybeSingle();
   const tapcapDays = (th as { tapcap_days?: number | null } | null)?.tapcap_days ?? null;
-  let vapidKey = "";
-  try {
-    const { data: pk } = await supabase.rpc("push_public_key");
-    vapidKey = (pk as string | null) ?? "";
-    if (!vapidKey && process.env.CRON_SECRET) {
-      const v = await ensureVapid(supabase, process.env.CRON_SECRET);
-      vapidKey = v?.public_key ?? "";
-    }
-  } catch {}
-  const pushPrefs = {
-    friend_request: pp?.friend_request ?? true, friend_accepted: pp?.friend_accepted ?? true,
-    reaction: pp?.reaction ?? true, comment: pp?.comment ?? true, join_in: pj?.join_in ?? true, tapcap: pt?.tapcap ?? true,
-  };
   // Separate read so Account keeps working if the column is ever missing.
   const { data: fc } = await supabase.from("connections").select("source, fail_count").eq("user_id", user.id).gte("fail_count", 3);
   const failing = new Set(((fc ?? []) as { source: string }[]).map((r) => r.source));
@@ -178,9 +155,10 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <AppGrid items={apps} />
       <TapcapHistory days={tapcapDays} />
 
-      <h2 className="mt-12 text-xl font-semibold tracking-tight">Notifications</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">Pick what Tap may nudge you about, and when.</p>
-      <PushSettings initial={pushPrefs} vapidKey={vapidKey} tapcapHour={pt?.tapcap_hour ?? null} quiet={quiet} />
+      <Link href="/notifications#settings" className="mt-12 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
+        <span><span className="font-semibold">Notification settings</span><span className="block text-[var(--muted)]">Push, quiet hours and TapCap reminders now live on the Notifications page.</span></span>
+        <span aria-hidden>→</span>
+      </Link>
 
       <h2 className="mt-12 text-xl font-semibold tracking-tight">Privacy</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">Pause sharing, go quiet, or step back from leaderboards. Nothing is public.</p>

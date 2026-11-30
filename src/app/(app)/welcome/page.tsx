@@ -8,7 +8,7 @@ import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
 import { card } from "@/components/ui";
 import { CalmToggle } from "@/components/privacy/CalmMode";
 import { ensureVapid } from "@/lib/push/vapid";
-import { PushSettings } from "../account/PushSettings";
+import { PushSettings } from "@/components/notifications/PushSettings";
 import { TourLink } from "./TourLink";
 import { validToken } from "@/lib/social/circle-token";
 import { WelcomeFlow, type WelcomeStep } from "./WelcomeFlow";
