@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
   // Signed-in users without a finished profile go to onboarding. A cookie caches
   // "done" so most requests skip the database. Lookup failures never block anyone.
   const path = request.nextUrl.pathname;
-  const exempt = ["/onboarding", "/auth", "/login", "/signup", "/terms", "/privacy"].some(
+  const exempt = ["/onboarding", "/auth", "/login", "/signup", "/forgot-password", "/reset-password", "/terms", "/privacy"].some(
     (p) => path === p || path.startsWith(`${p}/`),
   );
   if (exempt || request.cookies.get("tap_onboarded")?.value === "1") return response;

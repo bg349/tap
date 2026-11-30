@@ -52,6 +52,11 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           className={`${input} mt-2`}
         />
         {isSignup && <p className="mt-2 text-xs text-[var(--muted)]">At least 8 characters.</p>}
+        {!isSignup && (
+          <Link href="/forgot-password" className="mt-2 inline-block text-xs text-[var(--muted)] underline underline-offset-4">
+            Forgot password?
+          </Link>
+        )}
       </div>
       {isSignup && (
         <div>

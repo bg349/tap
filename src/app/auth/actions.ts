@@ -66,6 +66,33 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   redirect("/");
 }
 
+export async function requestPasswordReset(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = field(form, "email");
+  if (!email.includes("@")) return { error: "Enter a valid email.", values: { email } };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await siteOrigin()}/auth/confirm?next=/reset-password`,
+  });
+  if (error && /rate|seconds|too many/i.test(error.message)) {
+    return { error: "Too many requests. Wait a minute and try again.", values: { email } };
+  }
+  // Same message whether or not the email has an account, so nobody can probe for accounts.
+  return { notice: "If that email has a Tap account, a reset link is on its way. Check your inbox and spam." };
+}
+
+export async function updatePassword(_prev: FormState, form: FormData): Promise<FormState> {
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Use at least 8 characters for your password." };
+  if (password !== confirm) return { error: "The two passwords don't match." };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "This reset link has expired. Request a new one." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+  redirect("/?reset=1");
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
