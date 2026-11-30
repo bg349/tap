@@ -25,6 +25,15 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
 export const RELEASES: Release[] = [
   ...NEW_APPS,
   {
+    version: "1.53.0",
+    date: "2026-11-30",
+    title: "Xbox is here",
+    notes: [
+      "Link your Xbox gamertag to show what you are playing right now and your recent games.",
+      "Add it in Account, under Linked apps. You will message a one-time code to Tap's Xbox account to prove it is you.",
+    ],
+  },
+  {
     version: "1.52.0",
     date: "2026-11-30",
     title: "Better people suggestions",

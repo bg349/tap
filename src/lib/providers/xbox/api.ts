@@ -28,8 +28,8 @@ export interface XboxData {
   recent: XboxTitle[];
 }
 
-/** Xbox is shelved for now. Set XBOX_SHELVED = false (and keep XBL_API_KEY set) to bring the card back. */
-export const XBOX_SHELVED = true;
+/** Xbox is live: it needs XBL_API_KEY. Set XBOX_SHELVED = true to hide the card again. */
+export const XBOX_SHELVED = false;
 export const xboxEnabled = () => !XBOX_SHELVED && Boolean(process.env.XBL_API_KEY);
 
 async function call<T>(path: string): Promise<T | null> {
