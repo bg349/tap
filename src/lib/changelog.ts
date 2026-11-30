@@ -25,6 +25,15 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
 export const RELEASES: Release[] = [
   ...NEW_APPS,
   {
+    version: "1.52.0",
+    date: "2026-11-30",
+    title: "Better people suggestions",
+    notes: [
+      "People you may know now also looks at the apps you both use, so you find friends who share your taste.",
+      "Each suggestion says why: mutual friends or apps in common. Only the app names are used, never anyone's account.",
+    ],
+  },
+  {
     version: "1.51.0",
     date: "2026-11-30",
     title: "Smoother and tidier",

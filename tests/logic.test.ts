@@ -189,3 +189,12 @@ test("mostPlayedLine needs 2+ plays", () => {
   assert.equal(mostPlayedLine({ topArtists: [{ name: "A", count: 1 }] }, "x"), "x");
   assert.equal(mostPlayedLine({ topArtists: [{ name: "A", count: 2 }] }), "Most played: A");
 });
+
+import { suggestionReason } from "../src/lib/social/suggest-label.ts";
+test("suggestionReason combines mutual friends and shared apps", () => {
+  assert.equal(suggestionReason(0, []), "New on Tap");
+  assert.equal(suggestionReason(1, []), "1 mutual friend");
+  assert.equal(suggestionReason(3, ["Last.fm"]), "3 mutual friends · Also on Last.fm");
+  assert.equal(suggestionReason(0, ["Last.fm", "Chess.com"]), "Also on Last.fm and Chess.com");
+  assert.equal(suggestionReason(2, ["a", "b", "c"]), "2 mutual friends · 3 apps in common");
+});

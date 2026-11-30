@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { FriendButton } from "@/components/feed/FriendButton";
 import { Avatar } from "@/components/home/Avatar";
+import { getProvider } from "@/lib/providers/registry";
 import { loadSuggestions } from "@/lib/social/discovery";
+import { suggestionReason } from "@/lib/social/suggest-label";
 import { createClient } from "@/lib/supabase/server";
 
-/** Friends of friends first, then newest members. Everyone already in a friendship with you is left out. */
+/** Friends of friends and people on the same apps first, then newest members. Everyone already in a friendship with you is left out. */
 export async function PeopleYouMayKnow({ limit = 6, title = "People you may know" }: { limit?: number; title?: string }) {
   const people = await loadSuggestions(await createClient(), limit);
   if (people.length === 0) return null;
@@ -19,7 +21,7 @@ export async function PeopleYouMayKnow({ limit = 6, title = "People you may know
               <span className="min-w-0 leading-tight">
                 <span className="block truncate font-semibold">{p.displayName}</span>
                 <span className="block truncate text-sm text-[var(--muted)]">
-                  {p.mutual > 0 ? `${p.mutual} mutual friend${p.mutual === 1 ? "" : "s"}` : "New on Tap"} · @{p.handle}
+                  {suggestionReason(p.mutual, p.sharedSources.map((id) => getProvider(id)?.name).filter((n): n is string => !!n))} · @{p.handle}
                 </span>
               </span>
             </Link>

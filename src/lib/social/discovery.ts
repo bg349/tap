@@ -11,6 +11,8 @@ export interface Suggestion {
   displayName: string;
   avatarUrl: string | null;
   mutual: number;
+  /** App ids you both have linked (types only, never account names). */
+  sharedSources: string[];
 }
 
 export interface InvitePreview {
@@ -19,11 +21,15 @@ export interface InvitePreview {
   avatarUrl: string | null;
 }
 
+type SuggestionRow = { id: string; handle: string; display_name: string; avatar_url: string | null; mutual_count: number; shared_sources?: string[] | null };
+
 export async function loadSuggestions(supabase: SupabaseClient, limit = 8): Promise<Suggestion[]> {
-  const { data } = await supabase.rpc("people_you_may_know", { max_rows: limit });
-  return ((data ?? []) as { id: string; handle: string; display_name: string; avatar_url: string | null; mutual_count: number }[]).map(
-    (r) => ({ id: r.id, handle: r.handle, displayName: r.display_name, avatarUrl: r.avatar_url, mutual: r.mutual_count }),
-  );
+  // v2 also ranks by shared apps; fall back to the original function until its SQL has been run.
+  let { data, error } = await supabase.rpc("people_you_may_know_v2", { max_rows: limit });
+  if (error) ({ data } = await supabase.rpc("people_you_may_know", { max_rows: limit }));
+  return ((data ?? []) as SuggestionRow[]).map((r) => ({
+    id: r.id, handle: r.handle, displayName: r.display_name, avatarUrl: r.avatar_url, mutual: r.mutual_count, sharedSources: r.shared_sources ?? [],
+  }));
 }
 
 export async function invitePreview(supabase: SupabaseClient, handle: string): Promise<InvitePreview | null> {
