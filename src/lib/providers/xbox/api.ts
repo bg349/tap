@@ -41,7 +41,10 @@ async function call<T>(path: string): Promise<T | null> {
     signal: AbortSignal.timeout(8000),
   });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`OpenXBL returned ${res.status}`);
+  if (!res.ok) {
+    console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    throw new Error(`OpenXBL returned ${res.status}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -49,23 +52,34 @@ interface Setting { id: string; value: string }
 interface ProfileUser { id: string; settings?: Setting[] }
 const setting = (u: ProfileUser, id: string) => u.settings?.find((s) => s.id === id)?.value ?? null;
 
-/** Looks up a gamertag; returns its xuid and public profile text, or null if there is no such gamertag. */
+/** Looks up a gamertag; returns its xuid and public profile text, or null if there is no such gamertag. Throws on real errors (rate limit, bad key, outage) so they are not reported as "doesn't exist". */
 export async function lookupGamertag(gamertag: string) {
-  const found = await call<{ people?: { xuid: string; gamertag: string }[]; profileUsers?: ProfileUser[] }>(
-    `/search/${encodeURIComponent(gamertag)}`,
+  const gt = gamertag.trim();
+  // OpenXBL's documented exact lookup is /friends/search?gt=; the older /search/ route is only a fallback.
+  const exact = await call<{ profileUsers?: ProfileUser[]; people?: { xuid: string; gamertag: string }[] }>(
+    `/friends/search?gt=${encodeURIComponent(gt)}`,
   );
-  const person = found?.people?.find((p) => p.gamertag.toLowerCase() === gamertag.toLowerCase());
-  const xuid = person?.xuid ?? found?.profileUsers?.[0]?.id;
+  let user: ProfileUser | undefined = exact?.profileUsers?.[0];
+  let xuid = user?.id ?? exact?.people?.find((p) => p.gamertag.toLowerCase() === gt.toLowerCase())?.xuid;
+  if (!xuid) {
+    const found = await call<{ people?: { xuid: string; gamertag: string }[]; profileUsers?: ProfileUser[] }>(
+      `/search/${encodeURIComponent(gt)}`,
+    );
+    xuid = found?.people?.find((p) => p.gamertag.toLowerCase() === gt.toLowerCase())?.xuid ?? found?.profileUsers?.[0]?.id;
+    user = found?.profileUsers?.[0];
+  }
   if (!xuid) return null;
-  const acct = await call<{ profileUsers?: ProfileUser[] }>(`/account/${xuid}`);
-  const user = acct?.profileUsers?.[0];
+  if (!user?.settings?.length) {
+    const acct = await call<{ profileUsers?: ProfileUser[] }>(`/account/${xuid}`).catch(() => null);
+    user = acct?.profileUsers?.[0] ?? user;
+  }
   return {
     xuid,
-    gamertag: (user && setting(user, "Gamertag")) ?? person?.gamertag ?? gamertag,
+    gamertag: (user && setting(user, "Gamertag")) ?? gt,
     bio: (user && setting(user, "Bio")) ?? "",
     /** Every editable free-text field (Bio, Location, Real name...), so the code can go in whichever one the user can reach. */
     proofText: user
-      ? ["Bio", "Location", "RealName", "RealNameOverride", "FirstName", "LastName"].map((id) => setting(user, id) ?? "").join(" ")
+      ? ["Bio", "Location", "RealName", "RealNameOverride", "FirstName", "LastName"].map((id) => setting(user!, id) ?? "").join(" ")
       : "",
     avatar: (user && setting(user, "GameDisplayPicRaw")) ?? null,
     gamerscore: user ? Number(setting(user, "Gamerscore")) || null : null,

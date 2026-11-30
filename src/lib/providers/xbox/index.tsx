@@ -25,7 +25,7 @@ export const xbox: Provider<XboxData> = {
     try {
       const who = await lookupGamertag(gamertag);
       if (!who) return { ok: false, error: "not_found", message: "No Xbox account with that gamertag." };
-      const [nowPlaying, recent] = await Promise.all([fetchNowPlaying(who.xuid), fetchRecentTitles(who.xuid)]);
+      const [nowPlaying, recent] = await Promise.all([fetchNowPlaying(who.xuid), fetchRecentTitles(who.xuid).catch(() => [])]);
       return {
         ok: true,
         identity: {

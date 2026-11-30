@@ -25,6 +25,12 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
 export const RELEASES: Release[] = [
   ...NEW_APPS,
   {
+    version: "1.53.4",
+    date: "2026-11-30",
+    title: "Xbox linking fixed",
+    notes: ["Linking an Xbox gamertag now finds real accounts correctly. If Xbox is briefly unavailable you will see that, instead of being told the gamertag does not exist."],
+  },
+  {
     version: "1.53.3",
     date: "2026-11-30",
     title: "Xbox link fix",
