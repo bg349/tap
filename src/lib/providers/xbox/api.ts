@@ -40,7 +40,10 @@ async function call<T>(path: string): Promise<T | null> {
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
-  if (res.status === 404) return null;
+  if (res.status === 404) {
+    console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned 404 ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    return null;
+  }
   if (!res.ok) {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
     throw new Error(`OpenXBL returned ${res.status}`);
