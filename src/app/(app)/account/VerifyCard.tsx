@@ -149,7 +149,16 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
               <div className="text-sm font-medium">Prove it&apos;s you: put this code in your {svc.name} {svc.field}</div>
               <CopyCode code={view.code} />
               <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-[var(--muted)]">
-                {svc.steps.map((s) => <li key={s}>{s.replaceAll("{TAP}", tap ? `“${tap}”` : "Tap's Xbox account")}</li>)}
+                {svc.steps.map((s) => (
+                  <li key={s}>
+                    {s.split("{TAP}").flatMap((part, i) => i === 0 ? [part] : [
+                      tap ? (
+                        <a key={i} href={`https://www.xbox.com/en-US/play/user/${encodeURIComponent(tap)}`} target="_blank" rel="noreferrer" className="font-medium text-[var(--brand-text)] underline underline-offset-2">{tap}</a>
+                      ) : "Tap's Xbox account",
+                      part,
+                    ])}
+                  </li>
+                ))}
               </ol>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a href={svc.editUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-xl border border-[var(--border)] px-4 text-sm font-medium">
