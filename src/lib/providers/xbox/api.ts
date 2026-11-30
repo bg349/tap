@@ -101,12 +101,10 @@ export async function fetchRecentTitles(xuid: string): Promise<XboxTitle[]> {
     .slice(0, 6);
 }
 
-/** The gamertag that owns the OpenXBL key: the account users message to prove ownership. */
+/** The gamertag of Tap's own Xbox account (owner of the OpenXBL key): users message their code to it. Fixed, so no API call (and no rate limit) per page view. */
 export async function ownerGamertag(): Promise<string | null> {
   if (!xboxEnabled()) return null;
-  const acct = await call<{ profileUsers?: ProfileUser[] }>("/account").catch(() => null);
-  const user = acct?.profileUsers?.[0];
-  return (user && setting(user, "Gamertag")) || null;
+  return process.env.XBOX_TAP_GAMERTAG || "TapAppXbox";
 }
 
 /** Text of the conversation between the key owner and this xuid (what they sent to Tap's account). */
