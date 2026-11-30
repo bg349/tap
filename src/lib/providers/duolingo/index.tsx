@@ -1,6 +1,7 @@
 import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { duolingoIcon } from "./flags";
+import { CartoonFlag, hasCartoonFlag } from "./CartoonFlag";
 import { fetchDuolingoProfile, type DuolingoProfile } from "./api";
 
 const GREEN = "#58cc02";
@@ -64,7 +65,10 @@ export const duolingo: Provider<DuolingoProfile> = {
     ];
   },
 
-  renderEvent: (item) => <EventBlock accent={GREEN} icon={duolingoIcon((item.payload as { language?: string | null } | null)?.language)} title={item.title} sub={item.detail} />,
+  renderEvent: (item) => {
+    const language = (item.payload as { language?: string | null } | null)?.language;
+    return <EventBlock accent={GREEN} icon={duolingoIcon(language)} tile={hasCartoonFlag(language) ? <CartoonFlag language={language} size={60} /> : undefined} title={item.title} sub={item.detail} />;
+  },
 
   renderSection: (data) => (
     <ul className="grid gap-2">
