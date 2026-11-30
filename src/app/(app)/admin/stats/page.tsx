@@ -19,6 +19,13 @@ type Stats = {
   recent_users: { handle: string; name: string; at: string }[];
 };
 
+type Named = { source?: string; handle?: string; emoji?: string; n: number };
+type More = {
+  items_by_day: Day[]; reactions_by_day: Day[]; items_by_source_7d: Named[]; top_posters_7d: Named[]; top_emojis: Named[];
+  with_app: number; with_friend: number; paused_conns: number; verified_conns: number; failing_conns: number;
+  sharing_paused: number; groups: number; notifications_7d: number; reports_total: number; retained: number; older_than_7d: number;
+};
+
 export default function StatsPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:py-14">
@@ -41,6 +48,8 @@ async function Content() {
   const { data, error } = await supabase.rpc("admin_stats");
   if (error || !data) notFound();
   const s = data as Stats;
+  const { data: moreData } = await supabase.rpc("admin_stats_more");
+  const m = (moreData ?? null) as More | null;
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "0%");
   const maxApp = Math.max(1, ...s.apps.map((a) => a.n));
 
@@ -81,6 +90,29 @@ async function Content() {
         <Tile label="Comments" value={s.comments} />
         <Tile label="Open reports" value={s.reports_open} sub={s.reports_open ? "needs a look" : "all clear"} />
       </div>
+
+      {m && (
+        <>
+          <Section title="How far people get">
+            <Funnel steps={[["Signed up", s.users], ["Finished setup", s.onboarded], ["Linked an app", m.with_app], ["Has a friend", m.with_friend]]} />
+          </Section>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Tile label="Came back" value={m.retained} sub={`of ${m.older_than_7d} older than a week`} />
+            <Tile label="Circles" value={m.groups} />
+            <Tile label="Alerts, 7 days" value={m.notifications_7d} />
+            <Tile label="Reports ever" value={m.reports_total} />
+            <Tile label="Verified links" value={m.verified_conns} />
+            <Tile label="Paused links" value={m.paused_conns} />
+            <Tile label="Failing syncs" value={m.failing_conns} sub={m.failing_conns ? "worth a look" : "all healthy"} />
+            <Tile label="Sharing paused" value={m.sharing_paused} sub="people" />
+          </div>
+          <Section title="Posts per day, last 30 days"><Bars days={m.items_by_day} /></Section>
+          <Section title="Reactions per day, last 30 days"><Bars days={m.reactions_by_day} /></Section>
+          <Section title="Busiest apps this week"><Rank rows={m.items_by_source_7d.map((r) => [r.source ?? "", r.n])} /></Section>
+          <Section title="Top posters this week"><Rank rows={m.top_posters_7d.map((r) => [`@${r.handle}`, r.n])} /></Section>
+          <Section title="Favourite reactions"><Rank rows={m.top_emojis.map((r) => [r.emoji ?? "", r.n])} /></Section>
+        </>
+      )}
 
       <Section title="Newest people">
         <ul className="divide-y divide-current/10">
@@ -131,5 +163,40 @@ function Bars({ days }: { days: Day[] }) {
         <span>{days.at(-1)?.day.slice(5)}</span>
       </div>
     </div>
+  );
+}
+
+function Rank({ rows }: { rows: [string, number][] }) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  if (!rows.length) return <p className="text-sm opacity-60">Nothing yet.</p>;
+  return (
+    <ul className="space-y-2">
+      {rows.map(([k, n]) => (
+        <li key={k} className="flex items-center gap-3 text-sm">
+          <span className="w-24 shrink-0 truncate capitalize">{k}</span>
+          <span className="h-2 flex-1 overflow-hidden rounded-full bg-current/10">
+            <span className="block h-full rounded-full bg-current opacity-70" style={{ width: `${(n / max) * 100}%` }} />
+          </span>
+          <span className="w-8 text-right tabular-nums">{n}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Funnel({ steps }: { steps: [string, number][] }) {
+  const top = Math.max(1, steps[0][1]);
+  return (
+    <ul className="space-y-2">
+      {steps.map(([k, n]) => (
+        <li key={k} className="flex items-center gap-3 text-sm">
+          <span className="w-28 shrink-0">{k}</span>
+          <span className="h-2 flex-1 overflow-hidden rounded-full bg-current/10">
+            <span className="block h-full rounded-full bg-current opacity-70" style={{ width: `${(n / top) * 100}%` }} />
+          </span>
+          <span className="w-16 text-right tabular-nums">{n} <span className="opacity-50">{Math.round((n / top) * 100)}%</span></span>
+        </li>
+      ))}
+    </ul>
   );
 }
