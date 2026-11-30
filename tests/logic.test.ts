@@ -5,7 +5,7 @@ import { startOfDay } from "../src/lib/feed/day.ts";
 import { milestoneFor, nextMilestone, tapcapLabel } from "../src/lib/tapcap/number.ts";
 import { isTapcapOpen, unlockAt, formatCountdown, DROP_HOUR } from "../src/lib/tapcap/schedule.ts";
 import { LAYOUT_COUNT, layoutFor, seasonFor, paletteFor } from "../src/lib/tapcap/season.ts";
-import { groupPosts, GROUP_GAP_MS } from "../src/lib/feed/group.ts";
+import { groupPosts, dedupeMusic, GROUP_GAP_MS } from "../src/lib/feed/group.ts";
 
 const iso = (s: string) => new Date(s).getTime();
 
@@ -197,4 +197,17 @@ test("suggestionReason combines mutual friends and shared apps", () => {
   assert.equal(suggestionReason(3, ["Last.fm"]), "3 mutual friends · Also on Last.fm");
   assert.equal(suggestionReason(0, ["Last.fm", "Chess.com"]), "Also on Last.fm and Chess.com");
   assert.equal(suggestionReason(2, ["a", "b", "c"]), "2 mutual friends · 3 apps in common");
+});
+
+test("dedupeMusic: now-playing + its scrobble, repeated syncs and double scrobbles count once", () => {
+  const mk = (id: string, kind: string, title: string, at: string) =>
+    ({ ...post(id, "u1", "lastfm", at), kind, title, detail: "Artist", payload: { artist: "Artist", track: title } }) as ReturnType<typeof post>;
+  const out = dedupeMusic([
+    mk("a", "listening", "Song", "2026-11-30T10:10:00Z"),
+    mk("b", "listening", "Song", "2026-11-30T10:05:00Z"),
+    mk("c", "track", "Song", "2026-11-30T10:03:00Z"),
+    mk("d", "track", "Song", "2026-11-30T10:03:30Z"),
+    mk("e", "track", "Song", "2026-11-30T08:00:00Z"),
+  ].sort((x, y) => iso(y.occurredAt) - iso(x.occurredAt)));
+  assert.deepEqual(out.map((p) => p.id).sort(), ["d", "e"]);
 });

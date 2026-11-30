@@ -8,6 +8,10 @@ export type StripItem = { id: string; src: string | null; title: string; artist:
 /** Horizontally scrolling covers. Tap one to see its title/artist (touch has no hover) and, on your own posts, remove it. */
 export function CoverStrip({ items, accent, w, h, canDelete }: { items: StripItem[]; accent: string; w: number; h: number; canDelete: boolean }) {
   const [sel, setSel] = useState<string | null>(null);
+  const [bad, setBad] = useState<Set<string>>(new Set());
+  // Covers that are missing or fail to load are left out instead of showing a broken placeholder.
+  items = items.filter((i) => i.src && !bad.has(i.id));
+  if (!items.length) return null;
   const cur = items.find((i) => i.id === sel) ?? null;
   return (
     <>
@@ -26,7 +30,7 @@ export function CoverStrip({ items, accent, w, h, canDelete }: { items: StripIte
               >
                 <span aria-hidden className="absolute inset-0 grid place-items-center text-sm font-bold text-white/70">{p.title.trim().charAt(0).toUpperCase()}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {p.src && <img src={p.src} alt="" width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
+                {p.src && <img src={p.src} alt="" onError={() => setBad((b) => new Set(b).add(p.id))} width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
               </span>
             </button>
           );

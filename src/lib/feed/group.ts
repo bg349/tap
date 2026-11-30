@@ -10,6 +10,49 @@ export type FeedEntry =
   | { type: "post"; post: FeedPost }
   | { type: "group"; key: string; posts: FeedPost[] }; // posts newest-first
 
+const MUSIC_SOURCES = new Set(["lastfm", "spotify"]);
+const SAME_PLAY_MS = 20 * 60_000;
+const normKey = (p: FeedPost) => {
+  const pl = (p.payload ?? {}) as Record<string, unknown>;
+  const t = String(pl.track ?? p.title ?? "").trim().toLowerCase();
+  const a = String(pl.artist ?? p.detail ?? "").split(" · ")[0].trim().toLowerCase();
+  return `${a}|${t}`;
+};
+
+/**
+ * Pure: one row per real play. A "now playing" row (kind listening) and the scrobble it later becomes
+ * are the same play, repeated now-playing syncs are one play, and a scrobble repeated within seconds is a double count.
+ * Input and output are newest-first.
+ */
+export function dedupeMusic(posts: FeedPost[]): FeedPost[] {
+  const at = (p: FeedPost) => new Date(p.occurredAt).getTime();
+  const plays = new Map<string, FeedPost[]>(); // scrobbles by author+track
+  const keyOf = (p: FeedPost) => `${p.author.id}:${p.source}:${normKey(p)}`;
+  for (const p of posts) {
+    if (MUSIC_SOURCES.has(p.source) && p.kind !== "listening") {
+      const k = keyOf(p);
+      plays.set(k, [...(plays.get(k) ?? []), p]);
+    }
+  }
+  const keptListening = new Map<string, number>();
+  const keptTracks = new Map<string, number>();
+  return posts.filter((p) => {
+    if (!MUSIC_SOURCES.has(p.source)) return true;
+    const k = keyOf(p);
+    if (p.kind === "listening") {
+      if ((plays.get(k) ?? []).some((s) => Math.abs(at(s) - at(p)) <= SAME_PLAY_MS)) return false;
+      const prev = keptListening.get(k);
+      if (prev !== undefined && Math.abs(prev - at(p)) <= SAME_PLAY_MS) return false;
+      keptListening.set(k, at(p));
+      return true;
+    }
+    const prev = keptTracks.get(k);
+    if (prev !== undefined && Math.abs(prev - at(p)) <= 90_000) return false;
+    keptTracks.set(k, at(p));
+    return true;
+  });
+}
+
 /** Pure: collapses runs of the same author + source into groups, keeping newest-first order. */
 export function groupPosts(posts: FeedPost[]): FeedEntry[] {
   const open = new Map<string, FeedPost[]>();

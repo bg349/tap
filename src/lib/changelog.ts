@@ -25,6 +25,15 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
 export const RELEASES: Release[] = [
   ...NEW_APPS,
   {
+    version: "1.53.1",
+    date: "2026-11-30",
+    title: "Music counts fixed",
+    notes: [
+      "Fixed songs being counted twice in a Last.fm listening post, so track counts and Top artist now match what you really played.",
+      "Covers that are missing or fail to load are now hidden instead of showing a placeholder.",
+    ],
+  },
+  {
     version: "1.53.0",
     date: "2026-11-30",
     title: "Xbox is here",

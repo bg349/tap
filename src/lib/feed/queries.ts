@@ -2,6 +2,7 @@ import "server-only";
 import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FeedItem } from "@/lib/providers/types";
+import { dedupeMusic } from "./group";
 import { loadStreaks, viewerTz } from "./streaks-query";
 
 export const REACTION_EMOJI = ["🔥", "👏", "😮", "😂"] as const;
@@ -62,7 +63,7 @@ export async function loadPosts(
   }
 
   const streaks = await loadStreaks(supabase, [...new Set(rows.map((r) => r.user_id))], await viewerTz());
-  return rows.map((r) => {
+  const posts = rows.map((r) => {
     const list = byItem.get(r.id) ?? [];
     return {
       id: r.id,
@@ -91,4 +92,5 @@ export async function loadPosts(
         .sort((a, b) => b.count - a.count),
     };
   });
+  return dedupeMusic(posts);
 }
