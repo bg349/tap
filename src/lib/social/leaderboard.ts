@@ -22,7 +22,7 @@ export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; sour
   { id: "chess", label: "Chess", emoji: "♟️", source: "chesscom", unit: "wins" },
   { id: "films", label: "Films", emoji: "🎬", source: "letterboxd", unit: "films" },
   { id: "reddit", label: "Reddit", emoji: "💬", source: "reddit", unit: "posts & comments" },
-  { id: "duolingo", label: "Duolingo", emoji: "🦉", source: "duolingo", unit: "day streak" },
+  { id: "duolingo", label: "Duolingo", emoji: "🔥", source: "duolingo", unit: "day streak" },
 ];
 
 export interface LbRow {

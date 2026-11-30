@@ -49,7 +49,7 @@ const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
   lichess: { key: "chess", emoji: "♟️", label: "Chess" },
   letterboxd: { key: "film", emoji: "🎬", label: "Films" },
   reddit: { key: "reddit", emoji: "💬", label: "Reddit" },
-  duolingo: { key: "duo", emoji: "🦉", label: "Duolingo" },
+  duolingo: { key: "duo", emoji: "🌍", label: "Duolingo" },
   github: { key: "github", emoji: "👩‍💻", label: "GitHub" },
   roblox: { key: "roblox", emoji: "🧱", label: "Roblox" },
 };
@@ -146,7 +146,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     slides.push({ id: "reddit", emoji: "💬", label: "Reddit", big: plural(r.reddit.posts + r.reddit.comments, "contribution"), sub: `${plural(r.reddit.posts, "post")} · ${plural(r.reddit.comments, "comment")}`, itemId: idOf((i) => i.source === "reddit") });
   }
   if (r.duolingo) {
-    slides.push({ id: "duo", emoji: "🦉", label: "Duolingo", big: plural(r.duolingo.sessions, "lesson"), sub: r.duolingo.streak ? `${r.duolingo.streak}-day streak` : undefined, itemId: idOf((i) => i.source === "duolingo") });
+    slides.push({ id: "duo", emoji: "🌍", label: "Duolingo", big: plural(r.duolingo.sessions, "lesson"), sub: r.duolingo.streak ? `${r.duolingo.streak}-day streak` : undefined, itemId: idOf((i) => i.source === "duolingo") });
   }
   const gh = todays.filter((i) => i.source === "github");
   if (gh.length) {
