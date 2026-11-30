@@ -17,6 +17,17 @@ export function ModeBadge({ mode }: { mode: unknown }) {
   );
 }
 
+/** "🔥 4-win streak" pill, shown only for 2+ wins in a row. */
+export function StreakBadge({ streak }: { streak: unknown }) {
+  if (typeof streak !== "number" || streak < 2) return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--win)_16%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--win)] ring-1 ring-[color-mix(in_srgb,var(--win)_35%,transparent)]">
+      <span aria-hidden>🔥</span>
+      {streak}-win streak
+    </span>
+  );
+}
+
 /** One chess.com row in the feed: a finished game or a rating milestone. */
 export function ChessEvent({ item }: { item: FeedItem }) {
   const p = item.payload as Record<string, string | number | boolean | null>;
@@ -48,7 +59,7 @@ export function ChessEvent({ item }: { item: FeedItem }) {
           {outcome === "win" ? "W" : outcome === "loss" ? "L" : "½"}
         </span>
       }
-      title={<span className="inline-flex flex-wrap items-center gap-2">{item.title}<ModeBadge mode={p.timeClass} /></span>}
+      title={<span className="inline-flex flex-wrap items-center gap-2">{item.title}<ModeBadge mode={p.timeClass} /><StreakBadge streak={p.streak} /></span>}
       sub={`${word} by ${resultWord(String(p.result ?? ""))} · vs ${p.opponentRating}`}
       trailing={
         <div className="text-right leading-tight">

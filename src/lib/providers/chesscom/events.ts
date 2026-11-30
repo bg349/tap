@@ -26,14 +26,23 @@ export function resultWord(result: string) {
 const MODE_NAMES: Record<string, string> = { rapid: "Rapid", blitz: "Blitz", bullet: "Bullet", daily: "Daily" };
 export const modeName = (m: string) => MODE_NAMES[m] ?? m;
 
+/** Wins in a row ending at the newest game (oldest-first outcomes); draws and losses end it. */
+export function winStreak(outcomes: string[]): number {
+  let n = 0;
+  for (let i = outcomes.length - 1; i >= 0 && outcomes[i] === "win"; i--) n++;
+  return n;
+}
+
 /** Pure: turns games (any order) into feed events for the recent window. */
 export function eventsFromGames(games: ChessGame[], now = Date.now() / 1000): FeedEvent[] {
   const cutoff = now - WINDOW_DAYS * 86400;
   const asc = [...games].sort((a, b) => a.endTime - b.endTime);
   const lastRating = new Map<string, number>();
   const events: FeedEvent[] = [];
+  let streak = 0;
 
   for (const g of asc) {
+    streak = g.outcome === "win" ? streak + 1 : 0;
     const prev = lastRating.get(g.timeClass);
     lastRating.set(g.timeClass, g.myRating);
     if (g.endTime < cutoff) continue;
@@ -58,6 +67,7 @@ export function eventsFromGames(games: ChessGame[], now = Date.now() / 1000): Fe
         rated: g.rated,
         color: g.color,
         result: g.result,
+        streak: streak >= 2 ? streak : null,
       },
       occurredAt,
     });

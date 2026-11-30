@@ -75,6 +75,9 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       let detail = parts.join(", ");
       if (counts.size > 1) detail += ` · ${[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(", ")}`;
       if (rs.length > 1) detail += ` · ${top} rating ${rs[0]} → ${rs[rs.length - 1]}`;
+      let run = 0;
+      for (const g of [...games].reverse()) { if (g.payload.outcome !== "win") break; run++; }
+      if (run >= 2) detail += ` · 🔥 ${run}-win streak`;
       const ms = posts.filter((p) => p.kind === "milestone");
       if (ms.length) detail += ` · ${ms[0].title}`;
       return { headline: `played ${plural(games.length || n, "game")}`, detail };

@@ -64,7 +64,10 @@ export const lichess: Provider<LichessData> = {
         occurredAt: new Date(now).toISOString(),
       });
     }
-    for (const g of await fetchRecentGames(username, now - WINDOW_DAYS * 86_400_000)) {
+    let streak = 0;
+    const games = (await fetchRecentGames(username, now - WINDOW_DAYS * 86_400_000)).sort((a, b) => a.endedAt - b.endedAt);
+    for (const g of games) {
+      streak = g.outcome === "win" ? streak + 1 : 0;
       const verb = g.outcome === "win" ? "Beat" : g.outcome === "loss" ? "Lost to" : "Drew with";
       events.push({
         externalId: g.id,
@@ -82,6 +85,7 @@ export const lichess: Provider<LichessData> = {
           rated: g.rated,
           color: g.me,
           result: RESULT[g.status] ?? g.status,
+          streak: streak >= 2 ? streak : null,
         },
         occurredAt: new Date(g.endedAt).toISOString(),
       });
