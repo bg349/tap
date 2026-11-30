@@ -7,6 +7,8 @@ const UA = "Mozilla/5.0 (compatible; Tap/0.1; +https://github.com/bg349/tap)";
 export interface DuolingoCourse {
   title: string;
   xp: number;
+  id: string | null;
+  learningLanguage: string | null;
 }
 
 export interface DuolingoProfile {
@@ -18,6 +20,8 @@ export interface DuolingoProfile {
   avatar: string | null;
   createdAt: number | null; // unix seconds
   courses: DuolingoCourse[];
+  /** The course Duolingo says is active right now (what was most likely just practiced). */
+  currentCourseId: string | null;
   /** YYYY-MM-DD (UTC-ish) of the most recent day the streak was extended. */
   lastPracticeDate: string | null;
   url: string;
@@ -38,7 +42,8 @@ export async function fetchDuolingoProfile(username: string): Promise<DuolingoPr
     | {
         username?: string; name?: string; bio?: string; streak?: number; totalXp?: number; picture?: string;
         creationDate?: number;
-        courses?: { title?: string; xp?: number }[];
+        courses?: { title?: string; xp?: number; id?: string; learningLanguage?: string }[];
+        currentCourseId?: string;
         streakData?: { currentStreak?: { endDate?: string } | null };
       }
     | undefined;
@@ -54,8 +59,9 @@ export async function fetchDuolingoProfile(username: string): Promise<DuolingoPr
     createdAt: u.creationDate ?? null,
     courses: (u.courses ?? [])
       .filter((c) => c.title)
-      .map((c) => ({ title: c.title as string, xp: c.xp ?? 0 }))
+      .map((c) => ({ title: c.title as string, xp: c.xp ?? 0, id: c.id ?? null, learningLanguage: c.learningLanguage ?? null }))
       .sort((a, b) => b.xp - a.xp),
+    currentCourseId: u.currentCourseId ?? null,
     lastPracticeDate: u.streakData?.currentStreak?.endDate ?? null,
     url: `https://www.duolingo.com/profile/${u.username}`,
   };

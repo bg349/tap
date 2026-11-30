@@ -13,6 +13,9 @@ const FLAGS: Record<string, string> = {
 export function duolingoIcon(language?: string | null): string {
   const key = (language ?? "").toLowerCase();
   if (!key) return "🗣️";
+  if (key.includes("chess")) return "♟️";
+  if (key.includes("math")) return "➗";
+  if (key.includes("music")) return "🎹";
   if (FLAGS[key]) return FLAGS[key];
   const hit = Object.keys(FLAGS).find((k) => key.includes(k));
   return hit ? FLAGS[hit] : "🗣️";

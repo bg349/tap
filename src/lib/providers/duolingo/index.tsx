@@ -52,7 +52,9 @@ export const duolingo: Provider<DuolingoProfile> = {
     const age = now.getTime() - Date.parse(`${day}T12:00:00Z`);
     if (!(age < 7 * 86_400_000)) return [];
     const today = now.toISOString().slice(0, 10) === day;
-    const lang = p.courses[0]?.title;
+    // Prefer the active course (chess, math, music are courses too); the highest-XP one hid chess lessons.
+    const active = p.courses.find((c) => c.id && c.id === p.currentCourseId) ?? p.courses[0];
+    const lang = active?.title;
     return [
       {
         externalId: `practice:${day}`, // one per day practiced
