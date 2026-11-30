@@ -87,6 +87,12 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
         <StatusBadge status={view.status} />
       </div>
       {blurb && <p className="mt-3 text-sm text-[var(--muted)]">{blurb}</p>}
+      {source === "xbox" && tap && (
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          Tap&apos;s Xbox account:{" "}
+          <a href={`https://www.xbox.com/en-US/play/user/${encodeURIComponent(tap)}`} target="_blank" rel="noreferrer" className="font-medium text-[var(--brand-text)] underline underline-offset-2">{tap}</a>
+        </p>
+      )}
 
       {verified ? (
         <>

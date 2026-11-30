@@ -28,7 +28,7 @@ export const RELEASES: Release[] = [
     version: "1.53.3",
     date: "2026-11-30",
     title: "Xbox link fix",
-    notes: ["The Tap Xbox account in the linking steps is now always a tap-through link to its profile."],
+    notes: ["The Xbox card now always shows Tap's Xbox account, TapAppXbox, as a tap-through link to its profile, before and after you link."],
   },
   {
     version: "1.53.2",
