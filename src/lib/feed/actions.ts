@@ -1,5 +1,6 @@
 "use server";
 
+import { isShelved } from "@/lib/providers/shelved";
 import { syncFeed } from "@/lib/feed/sync";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -21,7 +22,7 @@ export async function refreshMine(): Promise<number> {
  */
 export async function refreshLive(): Promise<number> {
   const user = await getUser();
-  if (!user) return -1;
+  if (!user || isShelved("lastfm")) return -1;
   const supabase = await createClient();
   const { data } = await supabase.rpc("stale_syncs", { max_age: "0 seconds" });
   const linked = ((data ?? []) as { user_id: string; source: string }[]).some((s) => s.user_id === user.id && s.source === "lastfm");

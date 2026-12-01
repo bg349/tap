@@ -103,7 +103,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   const apps: AppItem[] = [
     { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard masterPaused={masterPaused} source="chesscom" view={chess} icon={<ProviderIcon source="chesscom" className="size-7" />} /> },
     { id: "lichess", name: "Lichess", category: "Chess & board", node: vc("lichess", <ProviderIcon source="lichess" className="size-7" />, "Shows your Lichess games and ratings, and when you're playing right now.") },
-    { id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", <ProviderIcon source="lastfm" className="size-7" />, "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") },
+    ...(isShelved("lastfm") ? [] : [{ id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", <ProviderIcon source="lastfm" className="size-7" />, "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") }]),
     { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<ProviderIcon source="letterboxd" className="size-7" />} /> },
     { id: "duolingo", name: "Duolingo", category: "Learning", node: vc("duolingo", <ProviderIcon source="duolingo" className="size-7" />, "Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public.") },
     ...(isShelved("reddit") ? [] : [{ id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", <ProviderIcon source="reddit" className="size-7" />, "Shows your Reddit posts and comments, and your karma.") }]),
