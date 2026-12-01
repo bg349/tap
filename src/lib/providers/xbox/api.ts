@@ -10,6 +10,17 @@ const BASE = process.env.XBL_API_BASE ?? "https://xbl.io/api/v2";
 
 export class XboxConfigError extends Error {}
 export class XboxNotFoundError extends Error {}
+/** OpenXBL's free tier allows 60 requests per 5 minutes; over that it answers {code: 429}. */
+export class XboxRateLimitError extends Error {}
+
+const cache = new Map<string, { at: number; val: unknown }>();
+async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < ttlMs) return hit.val as T;
+  const val = await load();
+  if (val !== null && val !== undefined) cache.set(key, { at: Date.now(), val });
+  return val;
+}
 
 export interface XboxTitle {
   name: string;
@@ -44,14 +55,21 @@ async function call<T>(path: string): Promise<T | null> {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned 404 ${(await res.text().catch(() => "")).slice(0, 200)}`);
     return null;
   }
+  if (res.status === 429) throw new XboxRateLimitError("OpenXBL rate limit");
   if (!res.ok) {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
     throw new Error(`OpenXBL returned ${res.status}`);
   }
   const text = await res.text();
   try {
-    return JSON.parse(text) as T;
-  } catch {
+    const parsed = JSON.parse(text) as { code?: number } | null;
+    if (parsed && !Array.isArray(parsed) && parsed.code === 429) {
+      console.error(`[xbox] OpenXBL rate limit hit: ${text.slice(0, 200)}`);
+      throw new XboxRateLimitError("OpenXBL rate limit");
+    }
+    return parsed as T;
+  } catch (e) {
+    if (e instanceof XboxRateLimitError) throw e;
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned non-JSON ${res.status} ${text.slice(0, 200)}`);
     throw new Error("OpenXBL returned non-JSON");
   }
@@ -62,7 +80,11 @@ interface ProfileUser { id: string; settings?: Setting[] }
 const setting = (u: ProfileUser, id: string) => u.settings?.find((s) => s.id === id)?.value ?? null;
 
 /** Looks up a gamertag; returns its xuid and public profile text, or null if there is no such gamertag. Throws on real errors (rate limit, bad key, outage) so they are not reported as "doesn't exist". */
-export async function lookupGamertag(gamertag: string) {
+export function lookupGamertag(gamertag: string) {
+  return cached(`gt:${gamertag.trim().toLowerCase()}`, 30 * 60_000, () => lookupUncached(gamertag));
+}
+
+async function lookupUncached(gamertag: string) {
   const gt = gamertag.trim();
   // OpenXBL's documented exact lookup is /friends/search?gt=; the older /search/ route is only a fallback.
   const exact = await call<{ profileUsers?: ProfileUser[]; people?: { xuid: string; gamertag: string }[] }>(
@@ -98,7 +120,11 @@ export async function lookupGamertag(gamertag: string) {
   };
 }
 
-export async function fetchNowPlaying(xuid: string): Promise<string | null> {
+export function fetchNowPlaying(xuid: string): Promise<string | null> {
+  return cached(`np:${xuid}`, 60_000, () => nowPlayingUncached(xuid));
+}
+
+async function nowPlayingUncached(xuid: string): Promise<string | null> {
   const body = await call<unknown>(`/${xuid}/presence`).catch(() => null);
   const first = (Array.isArray(body) ? body[0] : body) as
     | { state?: string; devices?: { titles?: { name?: string; placement?: string; state?: string }[] }[] }
