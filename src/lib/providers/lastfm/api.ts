@@ -94,7 +94,53 @@ function toTrack(t: RawTrack): LastfmTrack {
   };
 }
 
+const decode = (s: string) =>
+  s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+/** Last.fm now answers the API with "403 Pro Required" for recent tracks, so read the public profile page instead. */
+async function recentTracksFromWeb(username: string, limit: number): Promise<LastfmTrack[]> {
+  const res = await fetch(`https://www.last.fm/user/${encodeURIComponent(username)}/partial/recenttracks?ajax=1`, {
+    signal: AbortSignal.timeout(6000),
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; TapBot/0.1)", "X-Requested-With": "XMLHttpRequest", Accept: "text/html" },
+    cache: "no-store",
+  });
+  if (res.status === 404) throw new NotFoundError(username);
+  if (!res.ok) throw new Error(`last.fm web ${res.status}`);
+  const html = await res.text();
+  const rows = html.split(/<tr[^>]*chartlist-row/).slice(1);
+  const out: LastfmTrack[] = [];
+  for (const row of rows) {
+    const name = row.match(/chartlist-name">\s*<a href="([^"]+)"[^>]*title="([^"]*)"/);
+    const artist = row.match(/chartlist-artist">\s*<a[^>]*title="([^"]*)"/);
+    if (!name || !artist) continue;
+    const ts = row.match(/<time[^>]*datetime="([^"]+)"/);
+    const img = row.match(/<img[^>]*src="([^"]+)"/);
+    const nowPlaying = /chartlist-row--now-playing/.test(row.slice(0, 200)) || /now-playing/.test(row.slice(0, 120));
+    out.push({
+      title: decode(name[2]),
+      artist: decode(artist[1]),
+      url: name[1].startsWith("http") ? name[1] : `https://www.last.fm${name[1]}`,
+      imageUrl: img ? imageOf([{ size: "large", "#text": img[1].replace("/avatar70s/", "/300x300/") }]) : undefined,
+      playedAt: nowPlaying || !ts ? undefined : Math.floor(Date.parse(ts[1]) / 1000),
+      nowPlaying,
+    });
+    if (out.length >= limit) break;
+  }
+  if (!out.length) throw new Error("last.fm web: no tracks parsed");
+  return out;
+}
+
 async function recentTracks(username: string, limit: number): Promise<LastfmTrack[]> {
+  try {
+    return await recentTracksViaApi(username, limit);
+  } catch (err) {
+    if (err instanceof NotFoundError) throw err;
+    console.error("[lastfm] API failed, using web fallback");
+    return recentTracksFromWeb(username, limit);
+  }
+}
+
+async function recentTracksViaApi(username: string, limit: number): Promise<LastfmTrack[]> {
   const res = await call<{ recenttracks?: { track?: RawTrack | RawTrack[] } }>("user.getrecenttracks", {
     user: username,
     limit: String(limit),
@@ -111,7 +157,10 @@ export async function fetchLastfmAccount(username: string): Promise<ProviderResu
   }
   try {
     const [info, tracks] = await Promise.all([
-      call<{ user: RawUser }>("user.getinfo", { user: username }).then((r) => r.user),
+      call<{ user: RawUser }>("user.getinfo", { user: username }).then((r) => r.user).catch((e) => {
+        if (e instanceof NotFoundError) throw e;
+        return { name: username, url: `https://www.last.fm/user/${username}` } as RawUser;
+      }),
       recentTracks(username, 10),
     ]);
     const playcount = Number(info.playcount ?? 0);
