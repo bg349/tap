@@ -48,7 +48,13 @@ async function call<T>(path: string): Promise<T | null> {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
     throw new Error(`OpenXBL returned ${res.status}`);
   }
-  return (await res.json()) as T;
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned non-JSON ${res.status} ${text.slice(0, 200)}`);
+    throw new Error("OpenXBL returned non-JSON");
+  }
 }
 
 interface Setting { id: string; value: string }
@@ -71,7 +77,10 @@ export async function lookupGamertag(gamertag: string) {
     xuid = found?.people?.find((p) => p.gamertag.toLowerCase() === gt.toLowerCase())?.xuid ?? found?.profileUsers?.[0]?.id;
     user = found?.profileUsers?.[0];
   }
-  if (!xuid) return null;
+  if (!xuid) {
+    console.error(`[xbox] no xuid for "${gt}"; exact reply: ${JSON.stringify(exact)?.slice(0, 300)}`);
+    return null;
+  }
   if (!user?.settings?.length) {
     const acct = await call<{ profileUsers?: ProfileUser[] }>(`/account/${xuid}`).catch(() => null);
     user = acct?.profileUsers?.[0] ?? user;
