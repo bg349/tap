@@ -44,7 +44,7 @@ function CopyCode({ code }: { code: string }) {
   );
 }
 
-function Msg({ state }: { state: { error?: string; notice?: string } | undefined }) {
+export function Msg({ state }: { state: { error?: string; notice?: string } | undefined }) {
   return (
     <>
       {state?.error && <p role="alert" className="mt-3 text-sm text-[var(--loss)]">{state.error}</p>}
@@ -53,7 +53,7 @@ function Msg({ state }: { state: { error?: string; notice?: string } | undefined
   );
 }
 
-function Unlink({ source }: { source: string }) {
+export function Unlink({ source }: { source: string }) {
   const [state, action, pending] = useActionState(unlinkAccount, undefined);
   return (
     <form

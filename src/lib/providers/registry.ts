@@ -14,12 +14,13 @@ import { bluesky } from "./bluesky";
 import { hackernews } from "./hackernews";
 import { codeforces } from "./codeforces";
 import { youtube } from "./youtube";
+import { hevy, hevyEnabled } from "./hevy";
 import type { Provider, UpcomingProvider } from "./types";
 import { isShelved } from "./shelved";
 
 /** Live integrations, in the order they appear on a profile. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube].filter((p) => !isShelved(p.id));
+export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, hevy].filter((p) => !isShelved(p.id) && (p.id !== "hevy" || hevyEnabled()));
 
 /** Shown on the link screen as "coming soon". */
 export const upcoming: UpcomingProvider[] = [

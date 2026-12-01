@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 export interface AppItem { id: string; name: string; category: string; node: ReactNode }
 
-const ORDER = ["Music", "Gaming", "Chess & board", "Film & TV", "Social", "Dev", "Learning", "Streaming"];
+const ORDER = ["Music", "Gaming", "Chess & board", "Film & TV", "Social", "Dev", "Learning", "Streaming", "Fitness"];
 
 /** Search + category filter + responsive grid (1 col phone, 2 tablet, 3 desktop) of app cards. */
 export function AppGrid({ items }: { items: AppItem[] }) {

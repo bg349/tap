@@ -211,3 +211,20 @@ test("dedupeMusic: now-playing + its scrobble, repeated syncs and double scrobbl
   ].sort((x, y) => iso(y.occurredAt) - iso(x.occurredAt)));
   assert.deepEqual(out.map((p) => p.id).sort(), ["d", "e"]);
 });
+
+import { summarizeWorkout, describeWorkout } from "../src/lib/providers/hevy/summary.ts";
+
+test("Hevy workout summary skips warmups and totals volume", () => {
+  const w = summarizeWorkout({
+    id: "w1", title: "Push day", start_time: "2026-12-01T10:00:00Z", end_time: "2026-12-01T11:05:00Z",
+    exercises: [
+      { title: "Bench Press", sets: [{ type: "warmup", weight_kg: 20, reps: 10 }, { type: "normal", weight_kg: 100, reps: 5 }, { type: "normal", weight_kg: 100, reps: 5 }] },
+      { title: "Dips", sets: [{ type: "normal", weight_kg: null, reps: 12 }] },
+    ],
+  });
+  assert.equal(w.sets, 3);
+  assert.equal(w.volumeKg, 1000);
+  assert.equal(w.minutes, 65);
+  assert.deepEqual(w.top, ["Bench Press", "Dips"]);
+  assert.equal(describeWorkout(w), "1h 5m · 2 exercises · 3 sets · 1,000 kg lifted");
+});

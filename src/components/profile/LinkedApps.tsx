@@ -18,6 +18,7 @@ function externalUrl(source: string, name: string): string | null {
     case "bluesky": return `https://bsky.app/profile/${n}`;
     case "hackernews": return `https://news.ycombinator.com/user?id=${n}`;
     case "codeforces": return `https://codeforces.com/profile/${n}`;
+    case "hevy": return `https://hevy.com/user/${n}`;
     case "duolingo": return `https://www.duolingo.com/profile/${n}`;
     case "xbox": return `https://www.xbox.com/play/user/${n}`;
     case "steam": return /^\d{17}$/.test(name) ? `https://steamcommunity.com/profiles/${name}` : null;

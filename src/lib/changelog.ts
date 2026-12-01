@@ -22,7 +22,20 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
   },
 ] : [];
 
+const HEVY: Release[] = process.env.HEVY_ENABLED === "1" ? [
+  {
+    version: "1.60.0",
+    date: "2026-12-01",
+    title: "Workouts: link Hevy",
+    notes: [
+      "Hevy: your finished lifting workouts show in your feed, with time, sets and weight moved.",
+      "Add it in Account, under Linked apps, with your Hevy API key (needs Hevy Pro). You choose who sees it.",
+    ],
+  },
+] : [];
+
 export const RELEASES: Release[] = [
+  ...HEVY,
   ...NEW_APPS,
   {
     version: "1.53.4",

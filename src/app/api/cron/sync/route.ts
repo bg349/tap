@@ -51,8 +51,14 @@ export async function GET(req: NextRequest) {
           const { data: ctx } = await db.rpc("play_context", { p_secret: secret, target: d.user_id, p_source: d.source });
           if (Array.isArray(ctx)) recent = ctx as PriorItem[];
         }
+        let keyValue: string | undefined;
+        if (provider.needsSecret) {
+          const { data: k } = await db.rpc("get_connection_secret", { p_secret: secret, p_user: d.user_id, p_source: d.source });
+          if (typeof k !== "string" || !k) throw new Error("no stored key");
+          keyValue = k;
+        }
         const events = await Promise.race([
-          provider.fetchEvents(d.external_username, { recent }),
+          provider.fetchEvents(d.external_username, { recent, secret: keyValue }),
           new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), PER_ACCOUNT_MS)),
         ]);
         const { data: n, error: e } = await db.rpc("cron_ingest", {

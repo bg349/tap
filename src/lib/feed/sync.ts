@@ -26,7 +26,14 @@ export async function syncFeed(supabase: SupabaseClient, opts: { maxAge?: string
         const { data } = await supabase.rpc("play_context", { p_secret: null, target: s.user_id, p_source: s.source });
         if (Array.isArray(data)) recent = data as PriorItem[];
       }
-      const events = await provider.fetchEvents(s.external_username, { recent });
+      let secret: string | undefined;
+      if (provider.needsSecret) {
+        const cron = process.env.CRON_SECRET;
+        const { data } = cron ? await supabase.rpc("get_connection_secret", { p_secret: cron, p_user: s.user_id, p_source: s.source }) : { data: null };
+        if (typeof data !== "string" || !data) return;
+        secret = data;
+      }
+      const events = await provider.fetchEvents(s.external_username, { recent, secret });
       const { data: n, error } = await supabase.rpc("ingest_items", {
         target: s.user_id,
         p_source: s.source,

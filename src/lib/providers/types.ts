@@ -62,7 +62,7 @@ export interface PriorItem {
   payload: Record<string, unknown>;
   occurred_at: string;
 }
-export interface SyncContext { recent: PriorItem[] }
+export interface SyncContext { recent: PriorItem[]; /** The owner's stored API key, for providers with needsSecret. */ secret?: string }
 
 /** A stored event as the feed shows it. */
 export interface FeedItem {
@@ -95,6 +95,8 @@ export interface Provider<TData = unknown> {
   fetchAccount(account: string): Promise<ProviderResult<TData>>;
   /** Recent activity for the feed. Throw if the service is unreachable so the sync is retried; return [] for "nothing / no such account". */
   fetchEvents(account: string, ctx?: SyncContext): Promise<FeedEvent[]>;
+  /** The owner links with a private API key that Tap stores server-side and hands to fetchEvents as ctx.secret. */
+  needsSecret?: boolean;
   /** Set when fetchEvents wants the account's recent stored items (to carry state between syncs). */
   wantsContext?: boolean;
   /** Renders one feed row for an event this provider produced. */

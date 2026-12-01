@@ -21,6 +21,8 @@ import { codeforces } from "@/lib/providers/codeforces";
 import { youtube } from "@/lib/providers/youtube";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { hevy } from "@/lib/providers/hevy";
+import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
 
@@ -113,4 +115,33 @@ export async function unlinkAccount(_prev: FormState, form: FormData): Promise<F
   await supabase.from("items").delete().eq("user_id", user.id).eq("source", source);
   revalidatePath("/account");
   return { notice: "Unlinked." };
+}
+
+/** Link Hevy with the owner's API key: Hevy accepting the key is the proof of ownership. */
+export async function linkHevy(_prev: FormState, form: FormData): Promise<FormState> {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const key = hevy.normalizeAccount(String(form.get("key") ?? ""));
+  const invalid = hevy.validateAccount(key);
+  if (invalid) return { error: invalid };
+  const supabase = await createClient();
+  await ensureProfile(supabase, user);
+
+  let name: string;
+  try {
+    name = (await fetchHevyUser(key)).name;
+  } catch (e) {
+    return { error: e instanceof HevyAuthError ? "Hevy didn't accept that key. Copy it again from Hevy's developer settings." : "Couldn't reach Hevy just now. Try again in a moment." };
+  }
+  const secret = process.env.CRON_SECRET;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!secret || !url || !anon) return { error: "Linking isn't switched on yet. Check back soon." };
+  const db = createPlainClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: result, error } = await db.rpc("link_with_secret", { p_secret: secret, p_user: user.id, p_source: "hevy", p_account: name, p_token: key });
+  if (error) return { error: "Couldn't finish linking. Try again." };
+  if (result === "taken") return { error: `Another Tap account has already linked the Hevy user “${name}”.` };
+  if (result !== "ok") return { error: "Couldn't finish linking. Try again." };
+  revalidatePath("/account");
+  return { notice: `Hevy linked as ${name}.` };
 }

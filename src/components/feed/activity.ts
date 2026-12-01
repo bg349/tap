@@ -4,6 +4,7 @@ const VERBS: Record<string, Record<string, string>> = {
   lastfm: { listening: "is listening to", track: "played" },
   letterboxd: { watched: "watched a film", review: "reviewed a film" },
   spotify: { listening: "is listening to", track: "played" },
+  hevy: { workout: "finished a workout" },
   strava: { run: "completed a run", ride: "completed a ride", activity: "finished a workout" },
   lichess: { game: "finished a game", playing: "is playing a game" },
   reddit: { post: "posted on Reddit", comment: "commented on Reddit" },

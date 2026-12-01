@@ -15,6 +15,8 @@ import { twitchEnabled } from "@/lib/providers/twitch/api";
 import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
 import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
+import { HevyCard } from "./HevyCard";
+import { hevyEnabled } from "@/lib/providers/hevy";
 import { DataPrivacy } from "./DataPrivacy";
 import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
@@ -115,6 +117,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       { id: "hackernews", name: "Hacker News", category: "Social", node: vc("hackernews", <ProviderIcon source="hackernews" className="size-7" />, "Shows the stories you share and the comments you leave, plus your karma.") },
       { id: "codeforces", name: "Codeforces", category: "Dev", node: vc("codeforces", <ProviderIcon source="codeforces" className="size-7" />, "Shows the problems you solve and your contest rating.") },
     ]),
+    ...(hevyEnabled() ? [{ id: "hevy", name: "Hevy", category: "Fitness", node: <HevyCard masterPaused={masterPaused} view={view("hevy")} icon={<ProviderIcon source="hevy" className="size-7" />} /> }] : []),
     { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
     { id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> },
     ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", <ProviderIcon source="twitch" className="size-7" />, "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
