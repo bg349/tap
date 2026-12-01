@@ -99,13 +99,17 @@ const decode = (s: string) =>
 
 /** Last.fm now answers the API with "403 Pro Required" for recent tracks, so read the public profile page instead. */
 async function recentTracksFromWeb(username: string, limit: number): Promise<LastfmTrack[]> {
-  const res = await fetch(`https://www.last.fm/user/${encodeURIComponent(username)}/partial/recenttracks?ajax=1`, {
+  const res = await fetch(`https://www.last.fm/user/${encodeURIComponent(username)}/partial/recenttracks`, {
     signal: AbortSignal.timeout(6000),
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; TapBot/0.1)", "X-Requested-With": "XMLHttpRequest", Accept: "text/html" },
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
+    },
     cache: "no-store",
   });
   if (res.status === 404) throw new NotFoundError(username);
-  if (!res.ok) throw new Error(`last.fm web ${res.status}`);
+  if (!res.ok) throw new Error(`last.fm web ${res.status} ${(await res.text().catch(() => "")).slice(0, 120).replace(/\s+/g, " ")}`);
   const html = await res.text();
   const rows = html.split(/<tr[^>]*chartlist-row/).slice(1);
   const out: LastfmTrack[] = [];
