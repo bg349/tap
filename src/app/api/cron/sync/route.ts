@@ -74,7 +74,8 @@ export async function GET(req: NextRequest) {
       } catch (err) {
         console.error("sync failed", d.source, err instanceof Error ? err.message : String(err));
         stats.failed++;
-        await db.rpc("cron_mark_failed", { p_secret: secret, target: d.user_id, p_source: d.source });
+        // Live music must keep retrying every minute, not back off for hours.
+        if (d.source !== "lastfm") await db.rpc("cron_mark_failed", { p_secret: secret, target: d.user_id, p_source: d.source });
       }
     }
   }

@@ -53,14 +53,26 @@ async function call<T>(method: string, params: Record<string, string>): Promise<
   const key = process.env.LASTFM_API_KEY;
   if (!key) throw new Error("LASTFM_API_KEY is not set");
   const qs = new URLSearchParams({ method, api_key: key, format: "json", ...params });
-  const res = await fetch(`${API_BASE}?${qs}`, {
-    signal: AbortSignal.timeout(6000),
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-  });
-  const body = (await res.json().catch(() => null)) as (T & { error?: number; message?: string }) | null;
-  if (body?.error === 6) throw new NotFoundError(params.user);
-  if (!res.ok || !body || body.error) throw new Error(`last.fm ${res.status} ${body?.message ?? ""}`);
-  return body;
+  // Last.fm hiccups (timeouts, 5xx, rate limits) are common; retry once before giving up.
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}?${qs}`, {
+        signal: AbortSignal.timeout(5000),
+        headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+        cache: "no-store",
+      });
+      const body = (await res.json().catch(() => null)) as (T & { error?: number; message?: string }) | null;
+      if (body?.error === 6) throw new NotFoundError(params.user);
+      if (!res.ok || !body || body.error) throw new Error(`last.fm ${res.status} ${body?.error ?? ""} ${body?.message ?? ""}`);
+      return body;
+    } catch (err) {
+      if (err instanceof NotFoundError) throw err;
+      lastErr = err;
+      console.error("[lastfm] call failed", method, err instanceof Error ? err.message : String(err));
+    }
+  }
+  throw lastErr;
 }
 
 const imageOf = (images?: RawImage[]) => {
