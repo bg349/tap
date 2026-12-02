@@ -43,9 +43,13 @@ export interface XboxData {
 export const XBOX_SHELVED = false;
 export const xboxEnabled = () => !XBOX_SHELVED && Boolean(process.env.XBL_API_KEY);
 
+/** After OpenXBL says "rate limit", stop calling for a bit (per server instance) so retries and the background sync don't keep refilling its 5-minute window. */
+let blockedUntil = 0;
+
 async function call<T>(path: string): Promise<T | null> {
   const key = process.env.XBL_API_KEY;
   if (!key) throw new XboxConfigError("Xbox isn't set up yet.");
+  if (Date.now() < blockedUntil) throw new XboxRateLimitError("OpenXBL rate limit (cooling down)");
   const res = await fetch(`${BASE}${path}`, {
     headers: { "X-Authorization": key, Accept: "application/json", "Accept-Language": "en-US" },
     cache: "no-store",
@@ -55,6 +59,7 @@ async function call<T>(path: string): Promise<T | null> {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned 404 ${(await res.text().catch(() => "")).slice(0, 200)}`);
     return null;
   }
+  if (res.status === 429) blockedUntil = Date.now() + 90_000;
   if (res.status === 429) throw new XboxRateLimitError("OpenXBL rate limit");
   if (!res.ok) {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
@@ -64,6 +69,7 @@ async function call<T>(path: string): Promise<T | null> {
   try {
     const parsed = JSON.parse(text) as { code?: number } | null;
     if (parsed && !Array.isArray(parsed) && parsed.code === 429) {
+      blockedUntil = Date.now() + 90_000;
       console.error(`[xbox] OpenXBL rate limit hit: ${text.slice(0, 200)}`);
       throw new XboxRateLimitError("OpenXBL rate limit");
     }
