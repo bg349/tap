@@ -73,6 +73,8 @@ async function call<T>(path: string): Promise<T | null> {
       console.error(`[xbox] OpenXBL rate limit hit: ${text.slice(0, 200)}`);
       throw new XboxRateLimitError("OpenXBL rate limit");
     }
+    // OpenXBL wraps most replies as {"content": ...}; unwrap so callers see the real payload.
+    if (parsed && !Array.isArray(parsed) && "content" in parsed) return (parsed as { content: T }).content;
     return parsed as T;
   } catch (e) {
     if (e instanceof XboxRateLimitError) throw e;
