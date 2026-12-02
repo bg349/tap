@@ -17,6 +17,8 @@ const NEW_APPS: Release[] = process.env.EXTRA_LINKS_ENABLED === "1" ? [
       "Bluesky: your public posts show up in your feed, with your follower count on your profile.",
       "Hacker News: the stories you share and comments you leave, plus your karma.",
       "Codeforces: the problems you solve and your contest rating.",
+      "ListenBrainz: the free, open Last.fm alternative, so your music shows live again.",
+      "Mastodon: your public posts and follower count, from any server.",
       "Add them in Account, under Linked apps. As always, you choose who sees each one.",
     ],
   },

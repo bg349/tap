@@ -10,7 +10,7 @@ export type FeedEntry =
   | { type: "post"; post: FeedPost }
   | { type: "group"; key: string; posts: FeedPost[] }; // posts newest-first
 
-const MUSIC_SOURCES = new Set(["lastfm", "spotify"]);
+const MUSIC_SOURCES = new Set(["lastfm", "spotify", "listenbrainz"]);
 const SAME_PLAY_MS = 20 * 60_000;
 const normKey = (p: FeedPost) => {
   const pl = (p.payload ?? {}) as Record<string, unknown>;
@@ -160,6 +160,7 @@ export function summarize(posts: FeedPost[]): GroupSummary {
       return { headline: `watched ${plural(t.length, "film")}`, detail: names(t) };
     }
     case "lastfm":
+    case "listenbrainz":
     case "spotify": {
       const t = unique(posts.map((p) => p.title));
       const artists = unique(posts.map((p) => (p.detail ?? "").split(" · ")[0].trim()).filter(Boolean));

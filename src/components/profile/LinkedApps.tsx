@@ -15,6 +15,8 @@ function externalUrl(source: string, name: string): string | null {
     case "twitch": return `https://www.twitch.tv/${n}`;
     case "anilist": return `https://anilist.co/user/${n}`;
     case "youtube": return n.startsWith("%40") ? `https://www.youtube.com/${name}` : `https://www.youtube.com/channel/${n}`;
+    case "listenbrainz": return `https://listenbrainz.org/user/${n}/`;
+    case "mastodon": { const [u, h] = name.split("@"); return u && h ? `https://${encodeURIComponent(h)}/@${encodeURIComponent(u)}` : null; }
     case "bluesky": return `https://bsky.app/profile/${n}`;
     case "hackernews": return `https://news.ycombinator.com/user?id=${n}`;
     case "codeforces": return `https://codeforces.com/profile/${n}`;

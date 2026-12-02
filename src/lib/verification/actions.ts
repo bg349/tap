@@ -16,6 +16,8 @@ import { roblox } from "@/lib/providers/roblox";
 import { duolingo } from "@/lib/providers/duolingo";
 import { anilist } from "@/lib/providers/anilist";
 import { bluesky } from "@/lib/providers/bluesky";
+import { listenbrainz } from "@/lib/providers/listenbrainz";
+import { mastodon } from "@/lib/providers/mastodon";
 import { hackernews } from "@/lib/providers/hackernews";
 import { codeforces } from "@/lib/providers/codeforces";
 import { youtube } from "@/lib/providers/youtube";
@@ -26,7 +28,7 @@ import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
 
-const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube } as const;
+const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon } as const;
 
 /** Step 1: the user names the account; we hand back a one-time code to put on its public profile. */
 export async function startVerification(_prev: FormState, form: FormData): Promise<FormState> {

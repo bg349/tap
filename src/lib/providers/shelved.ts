@@ -1,6 +1,6 @@
 /** Providers switched off for now. Code and user data are kept. Remove an id here to bring it back. */
 /** Bluesky, Hacker News and Codeforces stay hidden until their database support is installed (pending-sql/new_links.sql); set EXTRA_LINKS_ENABLED=1 afterwards. */
-const EXTRA_LINKS = ["bluesky", "hackernews", "codeforces", "youtube"];
+const EXTRA_LINKS = ["bluesky", "hackernews", "codeforces", "youtube", "listenbrainz", "mastodon"];
 export const SHELVED_SOURCES: readonly string[] = ["reddit", "github", ...(process.env.EXTRA_LINKS_ENABLED === "1" ? [] : EXTRA_LINKS),
   // Last.fm now needs a paid (Pro) API key, so it is off until LASTFM_ENABLED=1.
   ...(process.env.LASTFM_ENABLED === "1" ? [] : ["lastfm"])];

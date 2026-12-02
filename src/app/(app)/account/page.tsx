@@ -113,6 +113,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     ...(anilistEnabled() ? [{ id: "anilist", name: "AniList", category: "Anime & manga", node: vc("anilist", <ProviderIcon source="anilist" className="size-7" />, "Shows your anime and manga list updates. Your AniList profile needs to be public.") }] : []),
     ...(isShelved("bluesky") ? [] : [
       { id: "youtube", name: "YouTube", category: "Video", node: vc("youtube", <ProviderIcon source="youtube" className="size-7" />, "Shows your new video uploads. Your channel needs to be public.") },
+      { id: "listenbrainz", name: "ListenBrainz", category: "Music", node: vc("listenbrainz", <ProviderIcon source="listenbrainz" className="size-7" />, "Shows what you're listening to, live. ListenBrainz is the free, open Last.fm alternative: connect Spotify or your player there and your plays appear here.") },
+      { id: "mastodon", name: "Mastodon", category: "Social", node: vc("mastodon", <ProviderIcon source="mastodon" className="size-7" />, "Shows your public Mastodon posts and your follower count.") },
       { id: "bluesky", name: "Bluesky", category: "Social", node: vc("bluesky", <ProviderIcon source="bluesky" className="size-7" />, "Shows your public Bluesky posts and your follower count.") },
       { id: "hackernews", name: "Hacker News", category: "Social", node: vc("hackernews", <ProviderIcon source="hackernews" className="size-7" />, "Shows the stories you share and the comments you leave, plus your karma.") },
       { id: "codeforces", name: "Codeforces", category: "Dev", node: vc("codeforces", <ProviderIcon source="codeforces" className="size-7" />, "Shows the problems you solve and your contest rating.") },
@@ -147,7 +149,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <p className="mt-4 max-w-xl text-[var(--muted)]">
         Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
       </p>
-      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["youtube", "bluesky", "hackernews", "codeforces"]), ...(twitchEnabled() ? ["twitch"] : []), "steam", ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
+      {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["youtube", "bluesky", "hackernews", "codeforces", "listenbrainz", "mastodon"]), ...(twitchEnabled() ? ["twitch"] : []), "steam", ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
           To keep accounts safe, links now need a quick ownership check. Your existing links are saved, but stay hidden from friends until you verify them below.
         </p>

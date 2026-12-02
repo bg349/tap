@@ -1,5 +1,5 @@
 /** Services that prove ownership with a one-time code placed in a public profile field. */
-export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox" | "anilist" | "bluesky" | "hackernews" | "codeforces" | "youtube";
+export type CodeSource = "chesscom" | "lastfm" | "letterboxd" | "xbox" | "lichess" | "duolingo" | "reddit" | "twitch" | "github" | "roblox" | "anilist" | "bluesky" | "hackernews" | "codeforces" | "youtube" | "listenbrainz" | "mastodon";
 
 export interface CodeService {
   name: string;
@@ -180,6 +180,30 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
       "Open studio.youtube.com and sign in. Click Customization, then Basic info.",
       "Paste the code at the very start of the Description box, before your other text. Click Publish.",
       "Come back here and press “Check now”. It can take a few minutes to show up. You can remove the code afterwards.",
+    ],
+  },
+  listenbrainz: {
+    name: "ListenBrainz",
+    accountLabel: "Your ListenBrainz username",
+    placeholder: "e.g. rob",
+    field: "MusicBrainz biography",
+    editUrl: "https://musicbrainz.org/account/edit",
+    steps: [
+      "Open musicbrainz.org/account/edit and sign in (it is the same account as ListenBrainz).",
+      "Paste the code into the Biography box (you can put it after your text). Click Save.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
+    ],
+  },
+  mastodon: {
+    name: "Mastodon",
+    accountLabel: "Your Mastodon address",
+    placeholder: "e.g. alice@mastodon.social",
+    field: "Bio",
+    editUrl: "https://joinmastodon.org/servers",
+    steps: [
+      "Open your Mastodon server, sign in, and go to Preferences → Profile.",
+      "Paste the code into the Bio box (you can put it after your text). Click Save changes.",
+      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   duolingo: {

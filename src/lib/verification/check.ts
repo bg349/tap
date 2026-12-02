@@ -12,6 +12,7 @@ import { fetchBskyProfile } from "@/lib/providers/bluesky/api";
 import { fetchHnProfile } from "@/lib/providers/hackernews/api";
 import { fetchCfProfile } from "@/lib/providers/codeforces/api";
 import { fetchYtChannel } from "@/lib/providers/youtube/api";
+import { fetchMastoProfile } from "@/lib/providers/mastodon/api";
 
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
 const CHESS_API = process.env.CHESSCOM_API_BASE ?? "https://api.chess.com/pub";
@@ -96,6 +97,21 @@ export async function findCode(source: CodeSource, account: string, code: string
       const c = await fetchYtChannel(account);
       if (!c) return "no_such_account";
       return hasCode(c.description, code) ? "found" : "missing";
+    }
+    if (source === "mastodon") {
+      const p = await fetchMastoProfile(account);
+      if (!p) return "no_such_account";
+      return hasCode(p.bio, code) ? "found" : "missing";
+    }
+    if (source === "listenbrainz") {
+      const lb = await get(`${process.env.LISTENBRAINZ_API_BASE ?? "https://api.listenbrainz.org/1"}/user/${encodeURIComponent(account)}/listen-count`, "application/json");
+      if (lb.status === 404) return "no_such_account";
+      if (!lb.ok) return "unreachable";
+      // ListenBrainz has no bio of its own; it shares the MusicBrainz account, whose public profile page carries the biography.
+      const mb = await get(`https://musicbrainz.org/user/${encodeURIComponent(account)}`, "text/html");
+      if (mb.status === 404) return "no_such_account";
+      if (!mb.ok) return "unreachable";
+      return hasCode(await mb.text(), code) ? "found" : "missing";
     }
     if (source === "duolingo") {
       const p = await fetchDuolingoProfile(account);
