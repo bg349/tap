@@ -14,11 +14,11 @@ export class XboxNotFoundError extends Error {}
 export class XboxRateLimitError extends Error {}
 
 const cache = new Map<string, { at: number; val: unknown }>();
-async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, keepNull = false): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.val as T;
   const val = await load();
-  if (val !== null && val !== undefined) cache.set(key, { at: Date.now(), val });
+  if (keepNull || (val !== null && val !== undefined)) cache.set(key, { at: Date.now(), val });
   return val;
 }
 
@@ -129,7 +129,7 @@ async function lookupUncached(gamertag: string) {
 }
 
 export function fetchNowPlaying(xuid: string): Promise<string | null> {
-  return cached(`np:${xuid}`, 3 * 60_000, () => nowPlayingUncached(xuid));
+  return cached(`np:${xuid}`, 3 * 60_000, () => nowPlayingUncached(xuid), true);
 }
 
 async function nowPlayingUncached(xuid: string): Promise<string | null> {
