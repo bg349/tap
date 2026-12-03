@@ -22,8 +22,12 @@ export interface RobloxProfile {
 
 export interface RobloxBadge { id: string; name: string; description: string; url: string; at: number }
 
+/** Roblox now answers the badges API with 401 unless the caller is signed in, so those calls carry the same throwaway-account cookie as presence. */
+const needsAuth = (url: string) => url.startsWith(host("badges"));
 async function rb(url: string, init?: RequestInit): Promise<Response> {
-  return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), ...init, headers: { "User-Agent": UA, Accept: "application/json", ...(init?.headers ?? {}) } });
+  const cookie = process.env.ROBLOX_SECURITY_COOKIE;
+  const auth: Record<string, string> = cookie && needsAuth(url) ? { Cookie: `.ROBLOSECURITY=${cookie}` } : {};
+  return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), ...init, headers: { "User-Agent": UA, Accept: "application/json", ...auth, ...(init?.headers ?? {}) } });
 }
 
 const idCache = new Map<string, number>();
