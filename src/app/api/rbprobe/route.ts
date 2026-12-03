@@ -1,5 +1,6 @@
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
 export async function GET() {
+  await connection();
   const t = async (name: string, url: string, init?: RequestInit) => {
     try { const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), ...init, headers: { "User-Agent": "Tap/0.1", Accept: "application/json", ...(init?.headers ?? {}) } }); return [name, r.status, (await r.text()).slice(0, 120)]; }
     catch (e) { return [name, "err", String(e)]; }
