@@ -14,7 +14,7 @@ export function NotificationsLive() {
     const supabase = createBrowserClient(url, key);
     const channel = supabase
       .channel("notif-page")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => router.refresh())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => { router.refresh(); window.dispatchEvent(new Event("tap:notification-arrived")); })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);

@@ -87,7 +87,7 @@ async function Notifications() {
   return (
     <>
       <NotificationsLive />
-      <AutoMarkRead unread={unread} />
+      <AutoMarkRead />
       <div className="flex items-center justify-between gap-3">
         <div className="page-head"><span className="tile"><Icon name="notifications" className="size-6" /></span><h1>Notifications</h1></div>
         {unread > 0 && <MarkAll />}
