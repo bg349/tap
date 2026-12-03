@@ -129,7 +129,7 @@ async function lookupUncached(gamertag: string) {
 }
 
 export function fetchNowPlaying(xuid: string): Promise<string | null> {
-  return cached(`np:${xuid}`, 60_000, () => nowPlayingUncached(xuid));
+  return cached(`np:${xuid}`, 3 * 60_000, () => nowPlayingUncached(xuid));
 }
 
 async function nowPlayingUncached(xuid: string): Promise<string | null> {
@@ -146,7 +146,11 @@ async function nowPlayingUncached(xuid: string): Promise<string | null> {
   return null;
 }
 
-export async function fetchRecentTitles(xuid: string): Promise<XboxTitle[]> {
+export function fetchRecentTitles(xuid: string): Promise<XboxTitle[]> {
+  return cached(`rt:${xuid}`, 10 * 60_000, () => recentTitlesUncached(xuid));
+}
+
+async function recentTitlesUncached(xuid: string): Promise<XboxTitle[]> {
   const body = await call<{
     titles?: { name: string; titleId: string; displayImage?: string; titleHistory?: { lastTimePlayed?: string } }[];
   }>(`/achievements/player/${xuid}`);
