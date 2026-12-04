@@ -61,6 +61,34 @@ function toTrack(l: RawListen, nowPlaying: boolean): LbTrack | null {
   };
 }
 
+const norm = (s: string) => s.toLowerCase().replace(/ - .*$/, "").replace(/\(.*?\)|\[.*?\]/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Tracks ListenBrainz has no cover for (unmatched releases): look the cover up on Apple Music, then Deezer. Strict artist + title match. */
+async function coverFor(artist: string, title: string): Promise<string | undefined> {
+  const a = norm(artist);
+  const t = norm(title);
+  const ok = (x: string, y: string) => !!x && !!y && (x === y || x.includes(y) || y.includes(x));
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=10&term=${encodeURIComponent(`${artist} ${title}`)}`, { signal: AbortSignal.timeout(4000), next: { revalidate: 86400 } });
+    const j = r.ok ? ((await r.json()) as { results?: Record<string, string>[] }) : null;
+    const hit = j?.results?.find((x) => norm(x.trackName ?? "") === t && ok(norm(x.artistName ?? ""), a) && x.artworkUrl100?.startsWith("https://"));
+    if (hit) return hit.artworkUrl100.replace("100x100", "300x300");
+  } catch {}
+  try {
+    const q = `artist:"${artist.replace(/"/g, "")}" track:"${title.replace(/"/g, "")}"`;
+    const r = await fetch(`https://api.deezer.com/search?limit=5&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(4000), next: { revalidate: 86400 } });
+    const j = r.ok ? ((await r.json()) as { data?: { title?: string; artist?: { name?: string }; album?: { cover_medium?: string } }[] }) : null;
+    const hit = j?.data?.find((x) => norm(x.title ?? "") === t && ok(norm(x.artist?.name ?? ""), a) && x.album?.cover_medium?.startsWith("https://"));
+    if (hit) return hit.album!.cover_medium;
+  } catch {}
+  return undefined;
+}
+
+async function fillMissingArt(tracks: LbTrack[]) {
+  const missing = tracks.filter((t) => !t.imageUrl).slice(0, 8);
+  await Promise.all(missing.map(async (t) => { t.imageUrl = await coverFor(t.artist, t.title); }));
+}
+
 /** Null when there is no such user. Throws if ListenBrainz can't be reached. */
 export async function fetchLbProfile(username: string): Promise<LbProfile | null> {
   const u = encodeURIComponent(username);
@@ -73,6 +101,7 @@ export async function fetchLbProfile(username: string): Promise<LbProfile | null
   const tracks: LbTrack[] = [];
   for (const l of now?.payload?.listens ?? []) { const t = toTrack(l, true); if (t) tracks.push(t); }
   for (const l of recent?.payload?.listens ?? []) { const t = toTrack(l, false); if (t) tracks.push(t); }
+  await fillMissingArt(tracks);
   return { username, url: `https://listenbrainz.org/user/${u}/`, listenCount: count.payload?.count ?? 0, tracks };
 }
 
