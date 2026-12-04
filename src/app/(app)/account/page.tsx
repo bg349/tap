@@ -17,6 +17,8 @@ import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
 import { HevyCard } from "./HevyCard";
 import { hevyEnabled } from "@/lib/providers/hevy";
+import { spotifyEnabled } from "@/lib/providers/spotify";
+import { SpotifyCard } from "./SpotifyCard";
 import { DataPrivacy } from "./DataPrivacy";
 import { TapcapHistory } from "./TapcapHistory";
 import { MasterPause } from "./PauseControls";
@@ -28,7 +30,7 @@ import { anilistEnabled } from "@/lib/providers/anilist";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
-export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; tour?: string }> }) {
+export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -69,10 +71,10 @@ function toView(row: Row | undefined, failing = false): LinkView {
   };
 }
 
-async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; tour?: string }> }) {
+async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { steam: steamResult, xbox: xboxResult, tour } = await searchParams;
+  const { steam: steamResult, xbox: xboxResult, spotify: spotifyResult, tour } = await searchParams;
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -119,6 +121,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       { id: "hackernews", name: "Hacker News", category: "Social", node: vc("hackernews", <ProviderIcon source="hackernews" className="size-7" />, "Shows the stories you share and the comments you leave, plus your karma.") },
       { id: "codeforces", name: "Codeforces", category: "Dev", node: vc("codeforces", <ProviderIcon source="codeforces" className="size-7" />, "Shows the problems you solve and your contest rating.") },
     ]),
+    ...(spotifyEnabled() ? [{ id: "spotify", name: "Spotify", category: "Music", node: <SpotifyCard masterPaused={masterPaused} result={spotifyResult} view={view("spotify")} icon={<ProviderIcon source="spotify" className="size-7" />} /> }] : []),
     ...(hevyEnabled() ? [{ id: "hevy", name: "Hevy", category: "Fitness", node: <HevyCard masterPaused={masterPaused} view={view("hevy")} icon={<ProviderIcon source="hevy" className="size-7" />} /> }] : []),
     { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
     { id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> },
