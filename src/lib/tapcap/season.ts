@@ -79,8 +79,8 @@ export function dayNumber(day: string): number {
   return Math.floor(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))) / 86_400_000);
 }
 
-export const LAYOUT_COUNT = 8;
-export const LAYOUT_NAMES = ["dial", "poster", "ticket", "stack", "timeline", "bento", "sun", "paper"] as const;
+export const LAYOUT_COUNT = 12;
+export const LAYOUT_NAMES = ["dial", "poster", "ticket", "stack", "timeline", "bento", "sun", "paper", "scoreboard", "tiles", "rings", "chat"] as const;
 
 /** Layout for a day: the multiplier is coprime to 8, so neighbouring days never repeat and every layout comes round. */
 export function layoutFor(day: string): number {

@@ -70,29 +70,15 @@ function pill(e: Env, text: string, fill: string, color: string, px: number, py:
   x.fillStyle = color; x.fillText(text, px + 28, py);
   return px + w + 16;
 }
-function brand(e: Env, light = true) {
-  const { x, pal } = e;
-  x.textAlign = "left"; x.fillStyle = light ? "#fff" : pal[4]; x.font = `800 56px ${FONT}`;
-  x.fillText("tap", PAD, 190);
-  x.fillStyle = pal[2]; x.beginPath(); x.arc(PAD + x.measureText("tap").width + 14, 190, 8, 0, Math.PI * 2); x.fill();
-}
-function dateRight(e: Env, color = e.pal[3]) {
-  const { x } = e;
-  x.textAlign = "right"; x.fillStyle = color; x.font = `700 34px ${FONT}`;
-  x.fillText(prettyDay(e.d.day), W - PAD, 190);
-  x.globalAlpha = 0.7; x.font = `700 24px ${FONT}`; x.fillText(e.season.greeting.toUpperCase(), W - PAD, 228); x.globalAlpha = 1;
-}
+function brand(_e: Env) {}
+function dateRight(_e: Env) { /* the fixed header draws the date now */ }
 function footer(e: Env, dark = false) {
   const { x, d } = e;
   x.textAlign = "center"; x.fillStyle = dark ? e.pal[4] : "#fff"; x.globalAlpha = 0.85; x.font = `600 30px ${FONT}`;
   x.fillText(`${SITE_HOST}/invite/${d.handle}`, W / 2, H - 120);
   x.globalAlpha = 1;
 }
-function stamps(e: Env, px: number, py: number) {
-  let p = px;
-  if (e.d.number) p = pill(e, `TapCap #${e.d.number}`, e.pal[2], e.pal[4], p, py);
-  if (e.d.milestone) pill(e, e.d.milestone.slice(0, 30), "rgba(255,255,255,0.16)", "#fff", p, py);
-}
+function stamps(_e: Env, _px: number, _py: number) { /* number + milestone live in the fixed header */ }
 
 // ---- season decorations --------------------------------------------------------
 function flake(x: Ctx, cx: number, cy: number, r: number) {
@@ -487,7 +473,167 @@ function paper(e: Env) {
   footer(e);
 }
 
-const LAYOUTS: ((e: Env) => void)[] = [dial, poster, ticket, stack, timeline, bento, sun, paper];
+function scoreboard(e: Env) {
+  const { x, d, pal } = e; const [, , acc, soft, ink] = pal;
+  x.fillStyle = "rgba(255,255,255,0.1)"; rr(x, PAD, 250, W - PAD * 2, 340, 44); x.fill();
+  x.textAlign = "left"; x.fillStyle = "#fff"; const big = String(d.taps); x.font = `900 ${big.length > 2 ? 210 : 280}px ${FONT}`; x.fillText(big, PAD + 50, 500);
+  x.fillStyle = acc; x.font = `800 44px ${FONT}`; x.fillText(`${tapsWord(d)} TODAY`, PAD + 50, 560);
+  x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `900 120px ${FONT}`; x.fillText(String(d.apps), W - PAD - 50, 440);
+  x.fillStyle = soft; x.font = `700 34px ${FONT}`; x.fillText(d.apps === 1 ? "APP" : "APPS", W - PAD - 50, 490);
+  const items = [...d.breakdown].sort((a, b) => b.n - a.n).slice(0, 5), max = Math.max(1, ...items.map((b) => b.n));
+  let y = 680;
+  items.forEach((b, i) => {
+    x.fillStyle = i === 0 ? acc : "rgba(255,255,255,0.16)"; x.beginPath(); x.arc(PAD + 40, y + 30, 38, 0, Math.PI * 2); x.fill();
+    x.fillStyle = i === 0 ? ink : "#fff"; x.textAlign = "center"; x.font = `900 40px ${FONT}`; x.fillText(String(i + 1), PAD + 40, y + 44);
+    x.textAlign = "left"; x.fillStyle = "#fff"; x.font = `800 40px ${FONT}`; x.fillText(fit(x, b.label, 400), PAD + 110, y + 28);
+    x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, PAD + 110, y + 42, 520, 18, 9); x.fill();
+    x.fillStyle = b.color; rr(x, PAD + 110, y + 42, Math.max(18, (b.n / max) * 520), 18, 9); x.fill();
+    x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `800 36px ${FONT}`; x.fillText(unitText(b), W - PAD, y + 40); y += 110;
+  });
+  y += 30; x.textAlign = "left";
+  for (const h of rowsOf(d).slice(0, 3)) {
+    x.strokeStyle = "rgba(255,255,255,0.3)"; x.lineWidth = 3; rr(x, PAD, y, W - PAD * 2, 120, 30); x.stroke();
+    x.fillStyle = soft; x.font = `800 24px ${FONT}`; x.fillText(h.label.toUpperCase(), PAD + 36, y + 46);
+    x.fillStyle = "#fff"; x.font = `700 36px ${FONT}`; x.fillText(fit(x, h.text, W - PAD * 2 - 72), PAD + 36, y + 94); y += 140;
+  }
+  footer(e);
+}
+
+function tiles(e: Env) {
+  const { x, d, pal } = e; const [, , , soft, ink] = pal;
+  const items = d.breakdown.slice(0, 6), gx = 24, cw = (W - PAD * 2 - gx) / 2, ch = 300;
+  items.forEach((b, i) => {
+    const px = PAD + (i % 2) * (cw + gx), py = 260 + Math.floor(i / 2) * (ch + gx);
+    x.fillStyle = b.color; x.globalAlpha = 0.9; rr(x, px, py, cw, ch, 40); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = "rgba(0,0,0,0.22)"; rr(x, px, py + ch - 96, cw, 96, 40); x.fill(); x.fillRect(px, py + ch - 96, cw, 40);
+    x.textAlign = "left"; x.fillStyle = "#fff"; const n = String(b.n); x.font = `900 ${n.length > 3 ? 110 : 150}px ${FONT}`; x.fillText(n, px + 36, py + 175);
+    x.font = `800 34px ${FONT}`; x.fillText(fit(x, b.label, cw - 72), px + 36, py + ch - 34);
+    if (b.unit) { x.font = `700 28px ${FONT}`; x.globalAlpha = 0.85; x.fillText(b.unit, px + 36, py + 225); x.globalAlpha = 1; }
+  });
+  if (!items.length) { x.textAlign = "center"; x.fillStyle = soft; x.font = `700 44px ${FONT}`; x.fillText("A quiet, simple day.", W / 2, 500); }
+  let y = 260 + Math.ceil(items.length / 2) * (ch + gx) + 50; x.textAlign = "left";
+  x.fillStyle = "#fff"; x.font = `900 64px ${FONT}`; x.fillText(`${d.taps} ${tapsWord(d)}`, PAD, y); y += 70;
+  for (const h of rowsOf(d).slice(0, 2)) {
+    if (y > 1650) break;
+    x.fillStyle = soft; x.font = `800 24px ${FONT}`; x.fillText(h.label.toUpperCase(), PAD, y);
+    x.fillStyle = "#fff"; x.font = `600 34px ${FONT}`; x.fillText(fit(x, h.text, W - PAD * 2), PAD, y + 44); y += 96;
+  }
+  void ink; footer(e);
+}
+
+function rings(e: Env) {
+  const { x, d, pal } = e; const [, , acc, soft, ink] = pal;
+  const items = [...d.breakdown].sort((a, b) => b.n - a.n).slice(0, 5), max = Math.max(1, ...items.map((b) => b.n));
+  const cx = W / 2, cy = 640;
+  items.forEach((b, i) => {
+    const R = 330 - i * 58, frac = 0.25 + 0.75 * (b.n / max);
+    x.lineWidth = 40; x.lineCap = "round"; x.strokeStyle = "rgba(255,255,255,0.12)"; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = b.color; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); x.stroke();
+  });
+  x.textAlign = "center"; x.fillStyle = "#fff"; const big = String(d.taps); x.font = `900 ${big.length > 2 ? 110 : 150}px ${FONT}`; x.fillText(big, cx, cy + 40);
+  x.fillStyle = acc; x.font = `800 30px ${FONT}`; x.fillText(tapsWord(d), cx, cy + 86);
+  let y = 1070; x.textAlign = "left";
+  items.forEach((b) => {
+    x.fillStyle = b.color; x.beginPath(); x.arc(PAD + 20, y - 12, 16, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#fff"; x.font = `800 38px ${FONT}`; x.fillText(fit(x, b.label, 520), PAD + 60, y);
+    x.textAlign = "right"; x.fillText(unitText(b), W - PAD, y); x.textAlign = "left"; y += 66;
+  });
+  y += 40;
+  for (const h of rowsOf(d).slice(0, 2)) {
+    x.fillStyle = soft; x.font = `800 24px ${FONT}`; x.fillText(h.label.toUpperCase(), PAD, y);
+    x.fillStyle = "#fff"; x.font = `600 34px ${FONT}`; x.fillText(fit(x, h.text, W - PAD * 2), PAD, y + 44); y += 96;
+  }
+  void ink; footer(e);
+}
+
+function chat(e: Env) {
+  const { x, d, pal } = e; const [, , acc, soft, ink] = pal;
+  const bubble = (text: string, label: string | null, y: number, right: boolean): number => {
+    x.font = `700 40px ${FONT}`; const ls = wrap(x, text, 640, 3);
+    const w = Math.min(760, Math.max(...ls.map((l) => x.measureText(l).width), label ? 200 : 0) + 80), h = ls.length * 52 + 56 + (label ? 34 : 0);
+    const bx = right ? W - PAD - w : PAD;
+    x.fillStyle = right ? acc : "rgba(255,255,255,0.16)"; rr(x, bx, y, w, h, 40); x.fill();
+    x.textAlign = "left"; let ty = y + 26;
+    if (label) { x.fillStyle = right ? ink : soft; x.globalAlpha = 0.7; x.font = `800 22px ${FONT}`; x.fillText(label.toUpperCase(), bx + 40, ty + 20); x.globalAlpha = 1; ty += 34; }
+    x.fillStyle = right ? ink : "#fff"; x.font = `700 40px ${FONT}`; ls.forEach((l, i) => x.fillText(l, bx + 40, ty + 40 + i * 52));
+    return y + h + 28;
+  };
+  let y = 260;
+  y = bubble("How did today go?", null, y, false);
+  y = bubble(`${d.taps} ${d.taps === 1 ? "tap" : "taps"} across ${d.apps} app${d.apps === 1 ? "" : "s"}.`, null, y, true);
+  const rows = rowsOf(d);
+  if (!rows.length) y = bubble("Quiet one. Back tomorrow.", null, y, false);
+  rows.forEach((h, i) => { if (y < 1500) y = bubble(h.text, h.label, y, i % 2 === 1); });
+  let cx = PAD, cy = Math.max(y + 20, 1500); x.font = `700 28px ${FONT}`;
+  for (const b of d.breakdown.slice(0, 5)) {
+    const t = `${b.label} ${unitText(b)}`, w = x.measureText(t).width + 76;
+    if (cx + w > W - PAD) { cx = PAD; cy += 80; }
+    if (cy > 1700) break;
+    x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, cx, cy, w, 60, 30); x.fill();
+    x.fillStyle = b.color; x.beginPath(); x.arc(cx + 30, cy + 30, 11, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#fff"; x.textAlign = "left"; x.fillText(t, cx + 52, cy + 40); cx += w + 14;
+  }
+  footer(e);
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** A short description of the day, from the numbers. Deterministic per person per day. */
+export function dayTitle(d: TapcapCardData): string {
+  const r = rng(hash(`${d.day}|${d.handle}|title`));
+  const pick = (a: string[]) => a[Math.floor(r() * a.length)];
+  const wd = WEEKDAYS[new Date(`${d.day}T12:00:00Z`).getUTCDay()];
+  const total = d.breakdown.reduce((s, b) => s + b.n, 0);
+  const top = [...d.breakdown].sort((a, b) => b.n - a.n)[0];
+  if (d.taps === 0) return pick(["A day off", "Offline and fine", `A quiet ${wd}`]);
+  if (d.taps <= 3) return pick(["Low-key day", "Slow and steady", `A calm ${wd}`, "Quiet days count too"]);
+  if (top && d.apps >= 2 && top.n / Math.max(1, total) >= 0.6) return pick([`All about ${top.label}`, `A ${top.label} kind of day`, `Deep in ${top.label}`, `${top.label} took over`]);
+  if (d.apps === 1 && top) return pick([`Just ${top.label} today`, `${top.label}, all day`]);
+  if (d.taps >= 40) return pick(["Big tap energy", "Peak activity", `A huge ${wd}`, "No days off"]);
+  if (d.apps >= 4) return pick(["A little of everything", `${d.apps} apps, one day`, "Busy on all fronts", `A full ${wd}`]);
+  return pick([`${wd}, covered`, `A solid ${wd}`, "Steady as she goes", `${wd} in review`, "Just another good day"]);
+}
+
+/** The fixed top of every TapCap: brand + date, TapCap number (+ milestone), the day's title, and who/season. Same place every day. */
+function header(e: Env) {
+  const { x, d, pal, season } = e; const [, , acc, soft, ink] = pal;
+  x.textAlign = "left"; x.fillStyle = "#fff"; x.font = `800 56px ${FONT}`; x.fillText("tap", PAD, 158);
+  x.fillStyle = acc; x.beginPath(); x.arc(PAD + x.measureText("tap").width + 14, 158, 8, 0, Math.PI * 2); x.fill();
+  x.textAlign = "right"; x.fillStyle = soft; x.font = `700 34px ${FONT}`; x.fillText(prettyDay(d.day), W - PAD, 158);
+  // number pill (+ milestone)
+  x.font = `900 44px ${FONT}`;
+  const label = d.number ? `TapCap #${d.number}` : "TapCap", pw = x.measureText(label).width + 64;
+  x.fillStyle = acc; rr(x, PAD, 175, pw, 76, 38); x.fill();
+  x.fillStyle = ink; x.textAlign = "left"; x.fillText(label, PAD + 32, 228);
+  if (d.milestone) {
+    x.font = `800 30px ${FONT}`; const m = fit(x, d.milestone, W - PAD * 2 - pw - 60), mw = x.measureText(m).width + 48;
+    x.fillStyle = "rgba(255,255,255,0.16)"; rr(x, PAD + pw + 16, 181, mw, 64, 32); x.fill();
+    x.fillStyle = "#fff"; x.fillText(m, PAD + pw + 40, 224);
+  }
+  // title: the day described
+  const title = dayTitle(d); let fs = 72;
+  x.font = `900 ${fs}px ${FONT}`;
+  while (fs > 44 && x.measureText(title).width > W - PAD * 2) { fs -= 4; x.font = `900 ${fs}px ${FONT}`; }
+  x.fillStyle = "#fff"; x.fillText(fit(x, title, W - PAD * 2), PAD, 340);
+  // meta row
+  x.font = `600 32px ${FONT}`; x.fillStyle = soft;
+  x.fillText(fit(x, `${d.name} · @${d.handle}`, 600), PAD, 392);
+  x.textAlign = "right"; x.globalAlpha = 0.8; x.fillText(season.greeting, W - PAD, 392); x.globalAlpha = 1;
+  x.fillStyle = "rgba(255,255,255,0.25)"; x.fillRect(PAD, 420, W - PAD * 2, 3);
+}
+
+/** Subtle background texture, picked per day independently of the layout so the same layout rarely looks the same twice. */
+function pattern(e: Env) {
+  const { x, pal, r, n } = e; const kind = ((n * 7 + 2) % 6 + 6) % 6;
+  x.save(); x.fillStyle = pal[3]; x.strokeStyle = pal[3]; x.globalAlpha = 0.07; x.lineWidth = 3;
+  if (kind === 1) { for (let py = 40; py < H; py += 60) for (let px = (py / 60) % 2 ? 30 : 0; px < W; px += 60) { x.beginPath(); x.arc(px, py, 4, 0, Math.PI * 2); x.fill(); } }
+  else if (kind === 2) { for (let i = -H; i < W; i += 70) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); } }
+  else if (kind === 3) { for (let i = 0; i < W; i += 90) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let j = 0; j < H; j += 90) { x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); } }
+  else if (kind === 4) { const cx = r() * W, cy = H * (0.3 + r() * 0.5); for (let k = 1; k < 14; k++) { x.beginPath(); x.arc(cx, cy, k * 110, 0, Math.PI * 2); x.stroke(); } }
+  else if (kind === 5) { x.globalAlpha = 0.06; for (let i = 0; i < 7; i++) { x.beginPath(); x.arc(r() * W, r() * H, 120 + r() * 260, 0, Math.PI * 2); x.fill(); } }
+  x.restore();
+}
+
+const LAYOUTS: ((e: Env) => void)[] = [dial, poster, ticket, stack, timeline, bento, sun, paper, scoreboard, tiles, rings, chat];
 
 /** Draws the 9:16 TapCap (1080x1920) for `d`. The day picks the layout and season; nothing else changes the structure. */
 export function renderCard(x: Ctx, d: TapcapCardData) {
@@ -495,12 +641,17 @@ export function renderCard(x: Ctx, d: TapcapCardData) {
   const idx = layoutFor(d.day);
   const e: Env = { x, d, pal, season, r: rng(hash(`${d.day}|${season.id}`)), n: dayNumber(d.day) };
   x.textBaseline = "alphabetic";
-  const bg = x.createLinearGradient(0, 0, W * 0.4, H);
+  const tilt = [0.4, -0.4, 0][((dayNumber(d.day) % 3) + 3) % 3], bg = x.createLinearGradient(tilt < 0 ? W : 0, 0, tilt < 0 ? W * 0.6 : W * Math.abs(tilt), H);
   bg.addColorStop(0, pal[0]); bg.addColorStop(1, pal[1]);
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const glow = x.createRadialGradient(W * 0.7, 320, 0, W * 0.7, 320, 760);
   glow.addColorStop(0, `${pal[2]}33`); glow.addColorStop(1, `${pal[2]}00`);
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  pattern(e);
   decorate(e);
+  header(e);
+  // The layout varies; the header above does not. Layouts are drawn scaled into the area below it.
+  x.save(); x.translate(97, 385); x.scale(0.82, 0.82);
   LAYOUTS[idx](e);
+  x.restore();
 }
