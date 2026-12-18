@@ -27,6 +27,8 @@ import { hevy } from "@/lib/providers/hevy";
 import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
+import { lookupGamertag, sendMessage } from "@/lib/providers/xbox/api";
+import { xboxSendAllowed, xboxTypedCode } from "./xboxcode";
 
 const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon } as const;
 
@@ -49,6 +51,16 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
   const { data: code, error } = await supabase.rpc("start_verification", { p_source: source, p_account: account });
   if (error) return { error: "Couldn't start verification. Try again.", values: { account: raw } };
   revalidatePath("/account");
+  if (source === "xbox" && code) {
+    // Tap messages a separate code to the gamertag; if Xbox won't deliver it, the user falls back to messaging Tap.
+    let sent = false;
+    const typed = xboxTypedCode(code);
+    if (typed && xboxSendAllowed(user.id)) {
+      const who = await lookupGamertag(account).catch(() => null);
+      if (who) sent = await sendMessage(who.xuid, `Your Tap verification code is ${typed}. Type it on the Tap website. It expires in 30 minutes. If you didn't ask for this, ignore this message.`);
+    }
+    return { notice: sent ? "We sent a code to your Xbox messages." : "We couldn't message you on Xbox. Use the fallback below.", values: { account, sent: sent ? "1" : "0" } };
+  }
   return { notice: code ? "Code ready. Follow the steps below." : "Already verified.", values: { account } };
 }
 
@@ -73,7 +85,11 @@ export async function checkVerification(_prev: FormState, form: FormData): Promi
     return { error: "That code expired. Press “Get a new code” and try again." };
   }
 
-  const proof = await findCode(source as CodeSource, row.external_username, row.verify_code);
+  const typedIn = String(form.get("typed") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (source === "xbox" && typedIn && typedIn !== xboxTypedCode(row.verify_code)) {
+    return { error: "That isn't the code we sent. Check your Xbox messages and try again." };
+  }
+  const proof = source === "xbox" && typedIn ? "found" : await findCode(source as CodeSource, row.external_username, row.verify_code);
   if (proof === "unreachable") return { error: `Couldn't reach ${name} just now. Wait a moment and press Check now again.` };
   if (proof === "no_such_account") return { error: `${name} says “${row.external_username}” doesn't exist.` };
   if (proof === "missing") {

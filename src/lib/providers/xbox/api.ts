@@ -46,12 +46,13 @@ export const xboxEnabled = () => !XBOX_SHELVED && Boolean(process.env.XBL_API_KE
 /** After OpenXBL says "rate limit", stop calling for a bit (per server instance) so retries and the background sync don't keep refilling its 5-minute window. */
 let blockedUntil = 0;
 
-async function call<T>(path: string): Promise<T | null> {
+async function call<T>(path: string, init?: { body: unknown }): Promise<T | null> {
   const key = process.env.XBL_API_KEY;
   if (!key) throw new XboxConfigError("Xbox isn't set up yet.");
   if (Date.now() < blockedUntil) throw new XboxRateLimitError("OpenXBL rate limit (cooling down)");
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "X-Authorization": key, Accept: "application/json", "Accept-Language": "en-US" },
+    ...(init ? { method: "POST", body: JSON.stringify(init.body) } : {}),
+    headers: { "X-Authorization": key, Accept: "application/json", "Accept-Language": "en-US", ...(init ? { "Content-Type": "application/json" } : {}) },
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
@@ -176,4 +177,14 @@ export async function conversationText(xuid: string): Promise<string> {
   const one = await call<unknown>(`/conversations/${xuid}`).catch(() => null);
   const all = one ? null : await call<unknown>("/conversations").catch(() => null);
   return JSON.stringify(one ?? all ?? "");
+}
+
+/** Sends a message from Tap's Xbox account (OpenXBL POST /conversations). True only if OpenXBL accepted it; Xbox privacy settings can still keep it from non-friends, so callers keep a fallback. */
+export async function sendMessage(xuid: string, message: string): Promise<boolean> {
+  try {
+    const out = await call<unknown>("/conversations", { body: { xuid, message } });
+    return out !== null;
+  } catch {
+    return false;
+  }
 }
