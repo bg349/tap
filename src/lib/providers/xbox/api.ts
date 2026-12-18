@@ -89,8 +89,10 @@ interface ProfileUser { id: string; settings?: Setting[] }
 const setting = (u: ProfileUser, id: string) => u.settings?.find((s) => s.id === id)?.value ?? null;
 
 /** Looks up a gamertag; returns its xuid and public profile text, or null if there is no such gamertag. Throws on real errors (rate limit, bad key, outage) so they are not reported as "doesn't exist". */
-export function lookupGamertag(gamertag: string) {
-  return cached(`gt:${gamertag.trim().toLowerCase()}`, 30 * 60_000, () => lookupUncached(gamertag));
+export function lookupGamertag(gamertag: string, fresh = false) {
+  // A gamertag's xuid and avatar barely change, so background syncs reuse them for 6 hours to save OpenXBL's 60-per-5-minutes budget; verification asks for fresh data.
+  if (fresh) return lookupUncached(gamertag);
+  return cached(`gt:${gamertag.trim().toLowerCase()}`, 6 * 3600_000, () => lookupUncached(gamertag));
 }
 
 async function lookupUncached(gamertag: string) {
@@ -148,7 +150,7 @@ async function nowPlayingUncached(xuid: string): Promise<string | null> {
 }
 
 export function fetchRecentTitles(xuid: string): Promise<XboxTitle[]> {
-  return cached(`rt:${xuid}`, 10 * 60_000, () => recentTitlesUncached(xuid));
+  return cached(`rt:${xuid}`, 30 * 60_000, () => recentTitlesUncached(xuid));
 }
 
 async function recentTitlesUncached(xuid: string): Promise<XboxTitle[]> {
@@ -180,13 +182,14 @@ export async function conversationText(xuid: string): Promise<string> {
 }
 
 /** Sends a message from Tap's Xbox account (OpenXBL POST /conversations). True only if OpenXBL accepted it; Xbox privacy settings can still keep it from non-friends, so callers keep a fallback. */
-export async function sendMessage(xuid: string, message: string): Promise<boolean> {
+export async function sendMessage(xuid: string, message: string): Promise<"sent" | "limited" | "failed"> {
   try {
+    blockedUntil = 0; // sending is the user's explicit request, so it goes ahead even during the background cooldown
     const out = await call<unknown>("/conversations", { body: { xuid, message } });
     console.error(`[xbox] send message reply: ${JSON.stringify(out)?.slice(0, 300)}`);
-    return out !== null;
+    return out !== null ? "sent" : "failed";
   } catch (e) {
     console.error(`[xbox] send message failed: ${e instanceof Error ? e.message : e}`);
-    return false;
+    return e instanceof XboxRateLimitError ? "limited" : "failed";
   }
 }

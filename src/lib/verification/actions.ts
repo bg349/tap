@@ -53,13 +53,14 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
   revalidatePath("/account");
   if (source === "xbox" && code) {
     // Tap messages a separate code to the gamertag; if Xbox won't deliver it, the user falls back to messaging Tap.
-    let sent = false;
+    let sent: "sent" | "limited" | "failed" = "failed";
     const typed = xboxTypedCode(code);
     if (typed && xboxSendAllowed(user.id)) {
-      const who = await lookupGamertag(account).catch(() => null);
+      const who = await lookupGamertag(account, true).catch(() => null);
       if (who) sent = await sendMessage(who.xuid, `Your Tap verification code is ${typed}. Type it on the Tap website. It expires in 30 minutes. If you didn't ask for this, ignore this message.`);
     }
-    return { notice: sent ? "We sent a code to your Xbox messages." : "We couldn't message you on Xbox. Use the fallback below.", values: { account, sent: sent ? "1" : "0" } };
+    if (sent === "sent") return { notice: "We sent a code to your Xbox messages.", values: { account, sent: "1" } };
+    return { notice: sent === "limited" ? "Xbox is busy right now, so we couldn't message you. Press “Get a new code” again in a minute, or use the fallback below." : "We couldn't message you on Xbox. Use the fallback below.", values: { account, sent: "0" } };
   }
   return { notice: code ? "Code ready. Follow the steps below." : "Already verified.", values: { account } };
 }

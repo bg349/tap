@@ -119,7 +119,7 @@ export async function findCode(source: CodeSource, account: string, code: string
       return hasCode(`${p.name} ${p.bio}`, code) ? "found" : "missing";
     }
     if (source === "xbox") {
-      const who = await lookupGamertag(account);
+      const who = await lookupGamertag(account, true);
       if (!who) return "no_such_account";
       if (hasCode(`${who.bio} ${who.proofText}`, code)) return "found";
       // Profile fields can't be edited by everyone, so a message containing the code also proves ownership.
