@@ -183,8 +183,10 @@ export async function conversationText(xuid: string): Promise<string> {
 export async function sendMessage(xuid: string, message: string): Promise<boolean> {
   try {
     const out = await call<unknown>("/conversations", { body: { xuid, message } });
+    console.error(`[xbox] send message reply: ${JSON.stringify(out)?.slice(0, 300)}`);
     return out !== null;
-  } catch {
+  } catch (e) {
+    console.error(`[xbox] send message failed: ${e instanceof Error ? e.message : e}`);
     return false;
   }
 }
