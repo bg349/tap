@@ -54,14 +54,23 @@ function List({ title, people, action, label, empty }: {
   );
 }
 
+async function unmute(id: string) {
+  "use server";
+  await unmuteUser(id);
+}
+async function unblock(id: string) {
+  "use server";
+  await unblockUser(id);
+}
+
 async function Lists() {
   const user = await getUser();
   if (!user) redirect("/login");
   const { blocked, muted } = await loadBlockedMuted(await createClient(), user.id);
   return (
     <>
-      <List title="Muted" people={muted} action={unmuteUser} label="Unmute" empty="No one muted. Mute someone from their profile." />
-      <List title="Blocked" people={blocked} action={unblockUser} label="Unblock" empty="No one blocked." />
+      <List title="Muted" people={muted} action={unmute} label="Unmute" empty="No one muted. Mute someone from their profile." />
+      <List title="Blocked" people={blocked} action={unblock} label="Unblock" empty="No one blocked." />
     </>
   );
 }

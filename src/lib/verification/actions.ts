@@ -193,12 +193,13 @@ export async function unlinkAccount(_prev: FormState, form: FormData): Promise<F
   if (!user) redirect("/login");
   const source = String(form.get("source") ?? "");
   const supabase = await createClient();
+  // Clear the app's activity first: if that fails the link stays, so old activity can never come back to friends on a later re-link.
+  const cleared = await supabase.from("items").delete().eq("user_id", user.id).eq("source", source);
+  if (cleared.error) return { error: "Couldn't unlink right now, so nothing changed. Try again." };
   const { error } = await supabase.from("connections").delete().eq("user_id", user.id).eq("source", source);
   if (error) return { error: "Couldn't unlink right now. Try again." };
-  // Disconnecting also removes that app's shared activity (owner can delete own items).
-  await supabase.from("items").delete().eq("user_id", user.id).eq("source", source);
   revalidatePath("/account");
-  return { notice: "Unlinked." };
+  return { notice: "Unlinked. Its activity is removed from Tap and your friends can no longer see it." };
 }
 
 /** Link Hevy with the owner's API key: Hevy accepting the key is the proof of ownership. */

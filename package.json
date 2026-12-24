@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/*.test.ts",
-    "check": "node tests/e2e/run.mjs"
+    "check": "node tests/e2e/run.mjs",
+    "test:privacy": "bash tests/privacy/run.sh pending"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

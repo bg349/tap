@@ -1,3 +1,4 @@
+import { instantLinkEnabled } from "@/lib/verification/instant";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/help" },
 };
 
+/** True only once INSTANT_LINK=1 is set: then an app typed in without a code is shown to friends, marked Unverified. The wording must follow. */
+const INSTANT = instantLinkEnabled();
+
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "What is Tap?",
@@ -16,17 +20,17 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Why does Tap ask me to put a code in my profile?",
-    a: "It proves the account is really yours, so nobody can link someone else's account and pretend to be them. You copy a one-time code, paste it into the profile or bio of the app you are linking, and press Verify. The code works once and expires after 30 minutes, and you can delete it from your profile afterwards. Until an account is verified, nothing from it is shown to anyone.",
+    a: "It proves the account is really yours, so nobody can link someone else's account and pretend to be them. You copy a one-time code, paste it into the profile or bio of the app you are linking, and press Verify. The code works once and expires after 30 minutes, and you can delete it from your profile afterwards. " + (INSTANT ? "Typing a username links it at once for apps that allow it, and your friends see it marked Unverified until you prove it with the code." : "Until an account is verified, nothing from it is shown to anyone."),
   },
   {
     q: "Do you need my passwords?",
-    a: "No. Tap never asks for the password of any app you link. It reads only what those apps already show publicly about an account, and nothing is shown to anyone until you have proved the account is yours. A few apps are different: Hevy needs the key you give us, and Spotify and Steam use their own sign-in pages. Those keys and tokens are kept private and never shown to anyone.",
+    a: "No. Tap never asks for the password of any app you link. It reads only what those apps already show publicly about an account, and " + (INSTANT ? "friends see an app you typed in as Unverified until you prove it is yours" : "nothing is shown to anyone until you have proved the account is yours") + ". A few apps are different: Hevy needs the key you give us, and Spotify and Steam use their own sign-in pages. Those keys and tokens are kept private and never shown to anyone.",
   },
   {
     q: "Who can see what?",
     a: (
       <>
-        Nothing is public. An account you link shows to nobody until you have proved it is yours. After that, your accepted friends can see it, and strangers never can. You can switch any app to <b>Only me</b>, and pause one app or everything at any time. Your name, handle, photo and bio are visible to other signed-in Tap members, so keep anything private out of them. You can see your own summary on the Account page, under <b>Who sees what</b>.
+        Nothing is public. {INSTANT ? "An account you link is shown to your accepted friends straight away, marked Unverified until you prove it is yours with a code." : "An account you link shows to nobody until you have proved it is yours. After that, your accepted friends can see it."} Strangers never can. You can switch any app to <b>Only me</b>, and pause one app or everything at any time. Your name, handle, photo and bio are visible to other signed-in Tap members, so keep anything private out of them. Your name and photo also show on your invite page to anyone who has your invite link or types your username into it. You can see your own summary on the Account page, under <b>Who sees what</b>.
       </>
     ),
   },

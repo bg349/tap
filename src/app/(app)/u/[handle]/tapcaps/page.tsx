@@ -76,7 +76,9 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
     if (list) list.push(it); else byDay.set(k, [it]);
   }
 
-  const numbers = await tapcapNumbers(supabase, p.id, tz);
+  // "TapCap No. N" counts every active day, including days in apps this viewer cannot see. For a friend the gaps would
+  // give those days away, so only the owner sees numbers and milestones; a friend gets plain dates.
+  const numbers = isSelf ? await tapcapNumbers(supabase, p.id, tz) : new Map<string, number>();
   const today = dayKey(now, tz);
   const todayLocked = !isTapcapOpen(today, now, tz); // today's TapCap opens at 8 PM (viewer's time zone)
   const days: ArchiveDay[] = [];

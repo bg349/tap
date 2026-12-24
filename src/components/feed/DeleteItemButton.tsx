@@ -7,13 +7,14 @@ import { deleteMyItem } from "@/lib/social/actions";
 export function DeleteItemButton({ itemId, label = "Delete this tap" }: { itemId: string; label?: string }) {
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
+  const [failed, setFailed] = useState(false);
   if (confirm) {
     return (
       <span className="flex shrink-0 items-center gap-1 text-xs">
         <button
           type="button"
           disabled={pending}
-          onClick={() => start(async () => { await deleteMyItem(itemId); })}
+          onClick={() => start(async () => { setFailed(false); let ok = false; try { ok = (await deleteMyItem(itemId)).ok; } catch {} if (!ok) setFailed(true); })}
           className="rounded-full bg-[var(--brand)] px-2.5 py-1 font-semibold text-[var(--brand-ink)] disabled:opacity-60"
         >
           {pending ? "Removing…" : "Remove"}
@@ -21,6 +22,7 @@ export function DeleteItemButton({ itemId, label = "Delete this tap" }: { itemId
         <button type="button" onClick={() => setConfirm(false)} className="rounded-full px-2 py-1 text-[var(--muted)] hover:bg-[var(--surface-2)]">
           Keep
         </button>
+        {failed && <span role="alert" className="text-[var(--loss)]">Not removed. Try again.</span>}
       </span>
     );
   }

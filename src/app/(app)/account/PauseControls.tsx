@@ -2,6 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { setAllPaused, setSourcePaused } from "@/lib/social/actions";
+import { SaveNote, useSaveNote } from "@/components/privacy/SaveNote";
 
 function Switch({ on, label, onToggle }: { on: boolean; label: string; onToggle: () => void }) {
   return (
@@ -22,6 +23,7 @@ function Switch({ on, label, onToggle }: { on: boolean; label: string; onToggle:
 export function PauseToggle({ source, paused, masterPaused }: { source: string; paused: boolean; masterPaused: boolean }) {
   const [, start] = useTransition();
   const [value, setValue] = useOptimistic(paused);
+  const { note, run } = useSaveNote();
   const sharing = !value && !masterPaused;
   return (
     <div className="mt-5 flex items-center gap-4 border-t border-[var(--border)] pt-5">
@@ -32,13 +34,18 @@ export function PauseToggle({ source, paused, masterPaused }: { source: string; 
             ? "Everything is paused with the master switch above."
             : sharing
               ? "On. New taps reach the friends you chose."
-              : "Paused. Nothing from this app shows to friends, and nothing new is picked up."}
+              : "Paused. Friends see nothing from this app, and Tap stops reading it. Your history is kept."}
         </p>
+        <SaveNote note={note} className="mt-1" />
       </div>
       <Switch
         on={sharing}
         label="Share taps from this app"
-        onToggle={() => start(async () => { setValue(!value); await setSourcePaused(source, !value); })}
+        onToggle={() => start(async () => {
+          const next = !value;
+          setValue(next);
+          await run(() => setSourcePaused(source, next), next ? "Saved. This app is paused: friends see nothing from it." : "Saved. Sharing from this app is back on.");
+        })}
       />
     </div>
   );
@@ -48,6 +55,7 @@ export function PauseToggle({ source, paused, masterPaused }: { source: string; 
 export function MasterPause({ paused }: { paused: boolean }) {
   const [, start] = useTransition();
   const [value, setValue] = useOptimistic(paused);
+  const { note, run } = useSaveNote();
   return (
     <section className="mt-8 flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
       <div className="min-w-0 flex-1">
@@ -57,11 +65,16 @@ export function MasterPause({ paused }: { paused: boolean }) {
             ? "Friends see nothing from any app until you turn this back on. Your links and history are kept."
             : "Turn off to pause every app at once. Your links and history are kept."}
         </p>
+        <SaveNote note={note} className="mt-1" />
       </div>
       <Switch
         on={!value}
         label="Share taps from all apps"
-        onToggle={() => start(async () => { setValue(!value); await setAllPaused(!value); })}
+        onToggle={() => start(async () => {
+          const next = !value;
+          setValue(next);
+          await run(() => setAllPaused(next), next ? "Saved. Everything is paused: friends see nothing from any app." : "Saved. Sharing is back on for the apps you share.");
+        })}
       />
     </section>
   );

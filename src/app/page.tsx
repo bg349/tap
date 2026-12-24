@@ -1,7 +1,9 @@
+import { instantLinkEnabled } from "@/lib/verification/instant";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HomeFeed } from "@/components/home/HomeFeed";
 import { AuthNav, GuestNav } from "@/components/AuthNav";
+import { DeletedNotice } from "@/components/DeletedNotice";
 import { InviteBanner } from "@/components/social/InviteBanner";
 import { Logo } from "@/components/Logo";
 import { providers as allProviders } from "@/lib/providers/registry";
@@ -33,7 +35,9 @@ async function Gate({ searchParams }: { searchParams: PageProps<"/">["searchPara
   // ?n=80 style paging for "Show older activity": multiples of 40 up to 200.
   const n = Number(sp.n);
   const limit = Number.isFinite(n) ? Math.min(200, Math.max(40, Math.round(n / 40) * 40)) : 40;
-  return (await HomeFeed({ limit, notice: sp.reset === "1" ? "Your password is updated." : undefined })) ?? <Landing />;
+  const home = await HomeFeed({ limit, notice: sp.reset === "1" ? "Your password is updated." : undefined });
+  if (home) return home;
+  return sp.deleted === "1" ? <><DeletedNotice /><Landing /></> : <Landing />;
 }
 
 function Landing() {
@@ -104,7 +108,7 @@ function Landing() {
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["No passwords", "Tap never asks for the password of an app you link. It reads public activity only."],
-              ["Friends only", "Nothing is public. Only your accepted friends see an app once it is verified, and you can switch it to Only me."],
+              ["Friends only", instantLinkEnabled() ? "Nothing is public. Only your accepted friends see an app, and you can switch it to Only me. Apps linked without a code are marked Unverified." : "Nothing is public. Only your accepted friends see an app once it is verified, and you can switch it to Only me."],
               ["Pause or unlink", "Pause one app or everything any time. Unlinking an app removes its activity from Tap."],
               ["Delete it all", "Download your data or delete your account yourself from the Account page."],
             ].map(([t, d]) => (

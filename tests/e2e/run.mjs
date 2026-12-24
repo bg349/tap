@@ -414,6 +414,34 @@ async function journeys(browser, label, opts) {
     await me.getByText(/refreshing/i).or(me.getByText(/release to refresh/i)).waitFor({ state: "detached", timeout: 6000 });
   });
   await step(me, "settings", async () => { await go(me, "/account"); await go(me, "/account/blocked"); });
+  await step(me, "privacy switches confirm what they saved", async () => {
+    await go(me, "/account");
+    const mineBefore = async () => (await dbState()).connections.filter((c) => c.user_id === "00000000-0000-0000-0000-000000000001" || /1$/.test(c.user_id));
+    const radio = me.getByRole("radio", { name: "Only me" }).first();
+    await radio.waitFor({ timeout: 8000 });
+    await radio.click();
+    await me.getByRole("status").filter({ hasText: /Saved\. Friends can no longer see this app/ }).first().waitFor({ timeout: 6000 });
+    expect((await mineBefore()).some((c) => c.audience === "only-me"), "Only me said it saved but nothing changed in the database");
+    // Refused write: it must say so plainly and the switch must go back, never pretend.
+    await fetch(`${MOCK}/__fail?write=connections`);
+    await me.getByRole("radio", { name: "Friends" }).first().click();
+    await me.getByRole("status").filter({ hasText: /Didn.t save, so nothing changed/ }).first().waitFor({ timeout: 6000 });
+    await me.waitForTimeout(600);
+    expect(await me.getByRole("radio", { name: "Only me" }).first().getAttribute("aria-checked") === "true", "a refused audience change did not slide back to Only me");
+    await fetch(`${MOCK}/__fail?clear=1`);
+    // Pause: same two promises.
+    const sw = me.getByRole("switch", { name: "Share taps from this app" }).first();
+    await sw.click();
+    await me.getByRole("status").filter({ hasText: /Saved\. This app is paused/ }).first().waitFor({ timeout: 6000 });
+    await fetch(`${MOCK}/__fail?write=connections`);
+    await me.getByRole("switch", { name: "Share taps from this app" }).first().click();
+    await me.getByRole("status").filter({ hasText: /Didn.t save, so nothing changed/ }).first().waitFor({ timeout: 6000 });
+    await fetch(`${MOCK}/__fail?clear=1`);
+    // Master pause.
+    await me.getByRole("switch", { name: "Share taps from all apps" }).click();
+    await me.getByRole("status").filter({ hasText: /Saved\. Everything is paused/ }).first().waitFor({ timeout: 6000 });
+    expect((await dbState()).profiles.find((x) => /1$/.test(x.id)).sharing_paused === true, "the master pause said it saved but did not");
+  });
   await step(me, "sign out", async () => {
     await go(me, "/account");
     await me.getByRole("button", { name: /sign out/i }).first().click();

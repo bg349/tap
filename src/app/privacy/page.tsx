@@ -1,3 +1,4 @@
+import { instantLinkEnabled } from "@/lib/verification/instant";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
@@ -40,7 +41,7 @@ export default function PrivacyPage() {
             <strong>Linked accounts and activity.</strong> The usernames you link (for example
             chess.com, Steam, Letterboxd, Lichess, Duolingo, Xbox, Roblox,
             ListenBrainz and others). Using them, we fetch public activity those services already
-            make available and store it as your feed. Nothing is shown to anyone until you have proved the account is yours. After that, your
+            make available and store it as your feed. {instantLinkEnabled() ? "An app you typed in without a code is marked Unverified until you prove it. Your" : "Nothing is shown to anyone until you have proved the account is yours. After that, your"}
             accepted friends can see that app&apos;s activity unless you switch it to &ldquo;Only me&rdquo;
             or pause it. &ldquo;Only me&rdquo;, pausing, and private sessions keep it to you. If you link Hevy or Spotify, we also store the
             key or token you give us so we can keep reading your activity, and never show it to
@@ -105,7 +106,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Friends see your linked usernames and activity according to the audience you set for each
-          app. Anyone you send your invite link to can see your name and photo before joining.
+          app. Anyone you send your invite link to, or who types your username into it, can see your name and photo before joining.
         </p>
       </Section>
 

@@ -82,53 +82,64 @@ export async function toggleReaction(itemId: string, emoji: string, mode: "toggl
   return { ok: true };
 }
 
-export async function setAudience(source: string, audience: "only-me" | "friends") {
+/** What a privacy switch reports back: it only says `ok` when the database confirmed the change. */
+export type Saved = { ok: boolean };
+
+export async function setAudience(source: string, audience: "only-me" | "friends"): Promise<Saved> {
   const { user, supabase } = await me();
-  if (audience !== "only-me" && audience !== "friends") return;
-  await supabase.from("connections").update({ audience }).eq("user_id", user.id).eq("source", source);
+  if (audience !== "only-me" && audience !== "friends") return { ok: false };
+  // Reading the row back is the proof: an update that matched nothing is not "saved".
+  const { data, error } = await supabase.from("connections").update({ audience }).eq("user_id", user.id).eq("source", source).select("audience");
   refresh();
+  return { ok: !error && data?.length === 1 && data[0].audience === audience };
 }
 
 /** Pause or resume sharing for one linked app. Enforced in the database (feed visibility + sync). */
-export async function setSourcePaused(source: string, paused: boolean) {
+export async function setSourcePaused(source: string, paused: boolean): Promise<Saved> {
   const { user, supabase } = await me();
-  await supabase.from("connections").update({ paused: Boolean(paused) }).eq("user_id", user.id).eq("source", source);
+  const { data, error } = await supabase.from("connections").update({ paused: Boolean(paused) }).eq("user_id", user.id).eq("source", source).select("paused");
   revalidatePath("/", "layout");
+  return { ok: !error && data?.length === 1 && data[0].paused === Boolean(paused) };
 }
 
 /** Master switch: pause or resume sharing from every app at once. */
-export async function setAllPaused(paused: boolean) {
+export async function setAllPaused(paused: boolean): Promise<Saved> {
   const { user, supabase } = await me();
-  await supabase.from("profiles").update({ sharing_paused: Boolean(paused) }).eq("id", user.id);
+  const { data, error } = await supabase.from("profiles").update({ sharing_paused: Boolean(paused) }).eq("id", user.id).select("sharing_paused");
   revalidatePath("/", "layout");
+  return { ok: !error && data?.length === 1 && data[0].sharing_paused === Boolean(paused) };
 }
 
 /** Permanently remove one of my own activity items. A tombstone stops sync from re-adding it. */
-export async function deleteMyItem(itemId: string) {
+export async function deleteMyItem(itemId: string): Promise<Saved> {
   const { supabase } = await me();
-  await supabase.rpc("delete_my_item", { p_item: itemId });
+  const { data, error } = await supabase.rpc("delete_my_item", { p_item: itemId });
   revalidatePath("/", "layout");
+  return { ok: !error && data === true };
 }
 
 /** Start a private session: sharing is paused for N minutes and anything during it stays hidden. */
-export async function startPrivateSession(minutes: number) {
+export async function startPrivateSession(minutes: number): Promise<Saved> {
   const { supabase } = await me();
   const m = Math.floor(Number(minutes));
-  if (!Number.isFinite(m) || m < 1 || m > 10080) return;
-  await supabase.rpc("start_private_session", { p_minutes: m });
+  if (!Number.isFinite(m) || m < 1 || m > 10080) return { ok: false };
+  const { error } = await supabase.rpc("start_private_session", { p_minutes: m });
   revalidatePath("/", "layout");
+  return { ok: !error };
 }
 
-export async function endPrivateSession() {
+export async function endPrivateSession(): Promise<Saved> {
   const { supabase } = await me();
-  await supabase.rpc("end_private_session");
+  const { error } = await supabase.rpc("end_private_session");
   revalidatePath("/", "layout");
+  return { ok: !error };
 }
 
 /** Block: removes any friendship and hides you from each other. */
-export async function blockUser(userId: string) {
+export async function blockUser(userId: string): Promise<Saved> {
   const { supabase } = await me();
-  await supabase.rpc("block_user", { p_user: userId });
+  const { error } = await supabase.rpc("block_user", { p_user: userId });
+  if (error) return { ok: false }; // never leave the page as if the block worked
   revalidatePath("/", "layout");
   redirect("/friends");
 }
@@ -140,16 +151,18 @@ export async function unblockUser(userId: string) {
 }
 
 /** Mute: hide their activity from your feed. They are never told. */
-export async function muteUser(userId: string) {
+export async function muteUser(userId: string): Promise<Saved> {
   const { supabase } = await me();
-  await supabase.rpc("mute_user", { p_user: userId });
+  const { error } = await supabase.rpc("mute_user", { p_user: userId });
   revalidatePath("/", "layout");
+  return { ok: !error };
 }
 
-export async function unmuteUser(userId: string) {
+export async function unmuteUser(userId: string): Promise<Saved> {
   const { user, supabase } = await me();
-  await supabase.from("mutes").delete().eq("muter", user.id).eq("muted", userId);
+  const { error } = await supabase.from("mutes").delete().eq("muter", user.id).eq("muted", userId);
   revalidatePath("/", "layout");
+  return { ok: !error };
 }
 
 /** Hide me from friends' leaderboards (and circle boards). Friends are never told. */

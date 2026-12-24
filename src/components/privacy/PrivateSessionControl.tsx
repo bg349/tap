@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { endPrivateSession, startPrivateSession } from "@/lib/social/actions";
+import { SaveNote, useSaveNote } from "./SaveNote";
 
 const PRESETS: { label: string; minutes: number }[] = [
   { label: "30 min", minutes: 30 },
@@ -28,6 +29,7 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
   const [now, setNow] = useState<number | null>(null);
   const [custom, setCustom] = useState("45");
   const [pending, start] = useTransition();
+  const { note, run } = useSaveNote();
   const end = endsAt ? new Date(endsAt).getTime() : null;
 
   useEffect(() => {
@@ -38,8 +40,8 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
   }, [end]);
 
   const active = end !== null && now !== null && end > now;
-  const begin = (m: number) => start(async () => { await startPrivateSession(m); if (variant !== "card") setOpen(false); });
-  const stop = () => start(async () => { await endPrivateSession(); });
+  const begin = (m: number) => start(async () => { const ok = await run(() => startPrivateSession(m), "Private session started. Friends see nothing from you until it ends."); if (ok && variant !== "card") setOpen(false); });
+  const stop = () => start(async () => { await run(() => endPrivateSession(), "Private session ended. What you did during it stays hidden."); });
 
   const options = (
     <div className="space-y-3">
@@ -73,6 +75,7 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
         <p className="mt-1 mb-4 text-sm text-[var(--muted)]">
           {active ? `Ends in ${fmt(end! - now!)}. ${blurb}` : blurb}
         </p>
+        <SaveNote note={note} className="mb-3" />
         {active ? (
           <button type="button" disabled={pending} onClick={stop} className="rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-60">
             End private session
@@ -99,6 +102,7 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
         <div className={`absolute z-30 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] ${variant === "top" ? "right-0 top-10" : "bottom-10 left-0"}`}>
           <div className="font-semibold">{active ? "Private session is on" : "Go private"}</div>
           <p className="mt-1 mb-3 text-xs text-[var(--muted)]">{blurb}</p>
+          <SaveNote note={note} className="mb-2 !text-xs" />
           {active ? (
             <button type="button" disabled={pending} onClick={stop} className="rounded-full bg-[var(--brand)] px-4 py-1.5 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-60">
               End now

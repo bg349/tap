@@ -62,7 +62,7 @@ export function RecapCard({ recap, range, handle, name, isSelf }: { recap: Recap
               {recap.total} {recap.total === 1 ? "tap" : "taps"} · {recap.activeDays} active day{recap.activeDays === 1 ? "" : "s"}
             </div>
           </div>
-          {recap.total > 0 && <RecapShare data={share} />}
+          {isSelf && recap.total > 0 && <RecapShare data={share} />}
         </div>
         {recap.total === 0 ? (
           <p className="relative mt-4 text-sm opacity-95">
