@@ -40,6 +40,7 @@ export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
              <ProviderIcon source={post.source} className="size-5" />
             {provider?.name ?? post.source} · {timeAgo(post.occurredAt, now)}
+            {raw.unverified && <span className="rounded-full border border-[var(--border)] px-1.5 py-px text-[10px] font-medium" title="This person linked the account without proving it's theirs">Unverified</span>}
           </div>
         </div>
         {live && <LivePill />}

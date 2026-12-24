@@ -78,7 +78,10 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
     isFriend ? loadCompareRows(supabase, p.id) : Promise.resolve([]),
   ]);
   const common = relation.state === "friends" ? compare(myRows, theirRows) : null;
-  const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source));
+  // Which of these apps were linked without proof (the function exists only after pending-sql/instant_link.sql).
+  const { data: unv } = await supabase.rpc("unverified_sources", { p_users: [p.id] });
+  const unverifiedSet = new Set(((unv ?? []) as { source: string }[]).map((u) => u.source));
+  const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source)).map((a) => ({ ...a, unverified: unverifiedSet.has(a.source) }));
   const tz = await viewerTz();
   const recap = buildRecap(
     (recapRows.data ?? []).map((r) => ({

@@ -11,6 +11,8 @@ export interface FeedPost extends FeedItem {
   author: { id: string; handle: string; displayName: string; avatarUrl: string | null; streak: number };
   reactions: { emoji: string; count: number; mine: boolean }[];
   commentCount: number;
+  /** The author linked this app by typing the username and hasn't proven it yet (shown as a small "Unverified" tag). */
+  unverified?: boolean;
 }
 
 interface Row {
@@ -74,7 +76,11 @@ export async function loadPostsPage(
     byItem.set(r.item_id, list);
   }
 
-  const streaks = await loadStreaks(supabase, [...new Set(rows.map((r) => r.user_id))], await viewerTz());
+  const authors = [...new Set(rows.map((r) => r.user_id))];
+  const streaks = await loadStreaks(supabase, authors, await viewerTz());
+  // Apps linked without proof are tagged. The function exists only after pending-sql/instant_link.sql; before it, nothing is tagged.
+  const { data: unv } = await supabase.rpc("unverified_sources", { p_users: authors });
+  const unverified = new Set(((unv ?? []) as { user_id: string; source: string }[]).map((u) => `${u.user_id}:${u.source}`));
   const posts = rows.map((r) => {
     const list = byItem.get(r.id) ?? [];
     return {
@@ -94,6 +100,7 @@ export async function loadPostsPage(
         streak: streaks.get(r.user_id)?.overall.current ?? 0,
       },
       commentCount: commentCounts.get(r.id) ?? 0,
+      unverified: unverified.has(`${r.user_id}:${r.source}`) || undefined,
       reactions: [
         ...new Set([...REACTION_EMOJI, ...list.map((x) => x.emoji)]),
       ].map((emoji) => ({

@@ -28,11 +28,14 @@ import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
 import { finishXboxLink } from "./xbox-link";
+import { isInstantSource } from "./instant";
+import { firstSync } from "./first-sync";
+import type { LinkState } from "./config";
 
 const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon } as const;
 
 /** Step 1: the user names the account; we hand back a one-time code to put on its public profile. */
-export async function startVerification(_prev: FormState, form: FormData): Promise<FormState> {
+export async function startVerification(_prev: LinkState, form: FormData): Promise<LinkState> {
   const user = await getUser();
   if (!user) redirect("/login");
   const source = String(form.get("source") ?? "");
@@ -46,6 +49,8 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
   const invalid = p.validateAccount(raw);
   if (invalid) return { error: invalid, values: { account: raw } };
   const account = p.normalizeAccount(raw);
+
+  if (isInstantSource(source)) return instantLink(supabase, user.id, source, account, raw, Boolean(form.get("retry")));
 
   const { data: code, error } = await supabase.rpc("start_verification", { p_source: source, p_account: account });
   if (error) return { error: "Couldn't start verification. Try again.", values: { account: raw } };
@@ -67,13 +72,67 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
     if (done === "taken") return { error: `Another Tap account has already linked “${account}”.`, values: { account } };
     if (done !== "ok") return { error: "Couldn't link that gamertag. Try again.", values: { account } };
     revalidatePath("/account");
-    return { notice: "Xbox linked.", values: { account } };
+    const first = await firstSync(supabase, user.id, "xbox", account);
+    return { notice: "Xbox linked.", values: { account }, linked: true, ...first };
   }
   return { notice: code ? "Code ready. Follow the steps below." : "Already verified.", values: { account } };
 }
 
+/**
+ * Instant link: typing the username links it. The account must exist and be reachable; the link is stored as unproven
+ * (friends see it marked Unverified, never anyone wider) and the owner can still verify later to earn the mark.
+ */
+async function instantLink(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, source: CodeSource, account: string, raw: string, retry: boolean): Promise<LinkState> {
+  const name = CODE_SERVICES[source].name;
+  const secret = process.env.CRON_SECRET;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!secret || !url || !key) return { error: "Linking isn't switched on yet. Check back soon.", values: { account: raw } };
+  const db = createPlainClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (retry) {
+    // "Try again now": clear the failure count so the next background run tries straight away.
+    await db.rpc("cron_ingest", { p_secret: secret, target: userId, p_source: source, rows: [] });
+    return { notice: "Okay, Tap will try again within a minute.", values: { account } };
+  }
+  const found = await providers[source].fetchAccount(account);
+  if (!found.ok) {
+    return { error: found.error === "not_found" ? `${name} says “${raw}” doesn't exist. Check the spelling.` : `Couldn't reach ${name} just now. Try again in a moment.`, values: { account: raw } };
+  }
+  const { data: result, error } = await db.rpc("claim_account", { p_secret: secret, p_user: userId, p_source: source, p_account: account });
+  if (error) return { error: "Couldn't link that account. Try again.", values: { account: raw } };
+  if (result === "taken") return { error: `Someone on Tap has already verified “${account}”, so it can't be linked here.`, values: { account: raw } };
+  if (result === "verified") return { notice: "Already linked and verified.", values: { account } };
+  if (result !== "ok") return { error: "Couldn't link that account. Try again.", values: { account: raw } };
+  const first = await firstSync(supabase, userId, source, account);
+  revalidatePath("/account");
+  return { notice: `${name} linked.`, values: { account }, linked: true, ...first };
+}
+
+/** Read one of the owner's links. Works before and after pending-sql/instant_link.sql (the unproven column may not exist yet). */
+async function readConnection(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, source: string) {
+  const cols = "external_username, verify_code, verify_expires_at, verified_at";
+  type R = { external_username: string | null; verify_code: string | null; verify_expires_at: string | null; verified_at: string | null; unproven?: boolean };
+  const a = await supabase.from("connections").select(`${cols}, unproven`).eq("user_id", userId).eq("source", source).maybeSingle<R>();
+  if (!a.error) return a.data;
+  const b = await supabase.from("connections").select(cols).eq("user_id", userId).eq("source", source).maybeSingle<R>();
+  return b.data;
+}
+
+/** Start the optional ownership proof on a link that is already working (the link stays visible, marked Unverified). */
+export async function proveClaim(_prev: FormState, form: FormData): Promise<FormState> {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const source = String(form.get("source") ?? "");
+  if (!isCodeSource(source)) return { error: "That service isn't supported." };
+  const supabase = await createClient();
+  const { data: code, error } = await supabase.rpc("begin_proof", { p_source: source });
+  if (error || !code) return { error: "Couldn't start verification. Try again." };
+  revalidatePath("/account");
+  return { notice: "Code ready. Follow the steps below." };
+}
+
 /** Step 2: read the public profile, look for the code, and only then mark the link verified. */
-export async function checkVerification(_prev: FormState, form: FormData): Promise<FormState> {
+export async function checkVerification(_prev: LinkState, form: FormData): Promise<LinkState> {
   const user = await getUser();
   if (!user) redirect("/login");
   const source = String(form.get("source") ?? "");
@@ -81,13 +140,8 @@ export async function checkVerification(_prev: FormState, form: FormData): Promi
   const name = CODE_SERVICES[source].name;
   const supabase = await createClient();
 
-  const { data: row } = await supabase
-    .from("connections")
-    .select("external_username, verify_code, verify_expires_at, verified_at")
-    .eq("user_id", user.id)
-    .eq("source", source)
-    .maybeSingle();
-  if (row?.verified_at) return { notice: "Already verified." };
+  const row = await readConnection(supabase, user.id, source);
+  if (row?.verified_at && !row.unproven) return { notice: "Already verified." };
   if (!row?.verify_code || !row.external_username) return { error: "Start verification first." };
   if (new Date(row.verify_expires_at ?? 0) < new Date()) {
     return { error: "That code expired. Press “Get a new code” and try again." };
@@ -120,9 +174,11 @@ export async function checkVerification(_prev: FormState, form: FormData): Promi
   }
   if (result !== "ok") return { error: "That code expired. Press “Get a new code” and try again." };
   // New links share with friends by default (the owner can switch to Only me any time).
-  await supabase.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", source).eq("audience", "only-me");
+  // Only a brand-new link gets the Friends default; someone proving a link that already works keeps the audience they chose.
+  if (!row.verified_at) await supabase.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", source).eq("audience", "only-me");
   revalidatePath("/account");
-  return { notice: `${name} verified.` };
+  const first = await firstSync(supabase, user.id, source, row.external_username);
+  return { notice: `${name} verified.`, linked: true, ...first };
 }
 
 /** Remove a link (verified or not). */

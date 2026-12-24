@@ -222,7 +222,18 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
 
 export const isCodeSource = (s: string): s is CodeSource => s in CODE_SERVICES;
 
-export type LinkStatus = "none" | "unverified" | "pending" | "expired" | "verified";
+/** "claimed" = linked by typing the username: working and shown to friends marked Unverified, until the owner proves it. */
+export type LinkStatus = "none" | "unverified" | "pending" | "expired" | "verified" | "claimed";
+
+/** Result of linking or verifying an app: the message, plus what friends will see now and a personal invite link. */
+export type LinkState = {
+  error?: string;
+  notice?: string;
+  values?: Record<string, string>;
+  linked?: boolean;
+  preview?: { id: string; title: string; detail: string | null; occurredAt: string }[];
+  inviteUrl?: string | null;
+} | undefined;
 
 export interface LinkView {
   account: string | null;

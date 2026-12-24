@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { getProvider } from "@/lib/providers/registry";
 
-export type LinkedApp = { source: string; external_username: string };
+export type LinkedApp = { source: string; external_username: string; unverified?: boolean };
 
 /** Public profile URL for an account, only for services where the stored name maps safely to one. */
 function externalUrl(source: string, name: string): string | null {
@@ -42,7 +42,7 @@ export function LinkedApps({ apps, addMore = false }: { apps: LinkedApp[]; addMo
             <>
               <ProviderIcon source={a.source} className="size-7" />
               <span className="min-w-0 leading-tight">
-                <span className="block text-[11px] text-[var(--muted)]">{getProvider(a.source)!.name}</span>
+                <span className="block text-[11px] text-[var(--muted)]">{getProvider(a.source)!.name}{a.unverified ? " · Unverified" : ""}</span>
                 <span className="block max-w-[10rem] truncate text-sm font-medium">{a.external_username.length > 17 && /^\d+$/.test(a.external_username) ? "Linked" : a.external_username}</span>
               </span>
             </>

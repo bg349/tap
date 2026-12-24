@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { fetchPlayer } from "@/lib/providers/steam/api";
+import { instantLinkEnabled, isInstantSource } from "@/lib/verification/instant";
 import { healLegacyXbox } from "@/lib/verification/xbox-link";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -59,14 +60,16 @@ interface Row {
   verified_at: string | null;
   verify_code: string | null;
   verify_expires_at: string | null;
+  /** Linked by typing the username and not proven yet (only after pending-sql/instant_link.sql; absent before). */
+  unproven?: boolean;
 }
 
 function toView(row: Row | undefined, failing = false): LinkView {
   const expired = row?.verify_expires_at ? new Date(row.verify_expires_at) < new Date() : false;
   return {
     account: row?.external_username ?? null,
-    status: !row ? "none" : row.verified_at ? "verified" : row.verify_code && !expired ? "pending" : row.verify_code ? "expired" : "unverified",
-    code: row?.verified_at ? null : (row?.verify_code ?? null),
+    status: !row ? "none" : row.verified_at ? (row.unproven ? "claimed" : "verified") : row.verify_code && !expired ? "pending" : row.verify_code ? "expired" : "unverified",
+    code: row?.verified_at && !row.unproven ? null : (expired ? null : (row?.verify_code ?? null)),
     expiresAt: row?.verify_expires_at ?? null,
     paused: Boolean(row?.paused),
     audience: row?.audience === "friends" ? "friends" : "only-me",
@@ -81,11 +84,15 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
-  const { data } = await supabase
+  // The unproven column exists only after pending-sql/instant_link.sql; until then read without it.
+  const withFlag = await supabase
     .from("connections")
-    .select("source, external_username, audience, paused, verified_at, verify_code, verify_expires_at")
+    .select("source, external_username, audience, paused, verified_at, verify_code, verify_expires_at, unproven")
     .eq("user_id", user.id)
     .returns<Row[]>();
+  const { data } = withFlag.error
+    ? await supabase.from("connections").select("source, external_username, audience, paused, verified_at, verify_code, verify_expires_at").eq("user_id", user.id).returns<Row[]>()
+    : withFlag;
   // A gamertag typed before Xbox verification was switched off is linked now, so nobody is left stuck on "needs verification".
   const xrow = (data ?? []).find((r) => r.source === "xbox");
   if (xboxEnabled() && xrow && !xrow.verified_at && xrow.external_username && !(xrow.verify_expires_at && new Date(xrow.verify_expires_at) > new Date()) && (await healLegacyXbox(supabase, user.id, xrow.external_username))) {
@@ -115,13 +122,13 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   const chess = view("chesscom");
 
   const vc = (source: Parameters<typeof VerifyCard>[0]["source"], icon: React.ReactNode, blurb?: string) => (
-    <VerifyCard masterPaused={masterPaused} source={source} view={view(source)} icon={icon} blurb={blurb} />
+    <VerifyCard masterPaused={masterPaused} source={source} view={view(source)} icon={icon} blurb={blurb} instant={isInstantSource(source)} />
   );
   const apps: AppItem[] = [
-    { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard masterPaused={masterPaused} source="chesscom" view={chess} icon={<ProviderIcon source="chesscom" className="size-7" />} /> },
+    { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard instant={isInstantSource("chesscom")} masterPaused={masterPaused} source="chesscom" view={chess} icon={<ProviderIcon source="chesscom" className="size-7" />} /> },
     { id: "lichess", name: "Lichess", category: "Chess & board", node: vc("lichess", <ProviderIcon source="lichess" className="size-7" />, "Shows your Lichess games and ratings, and when you're playing right now.") },
     ...(isShelved("lastfm") ? [] : [{ id: "lastfm", name: "Last.fm", category: "Music", node: vc("lastfm", <ProviderIcon source="lastfm" className="size-7" />, "Shows what you're listening to. Connect Spotify or Apple Music inside Last.fm and your plays appear here.") }]),
-    { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<ProviderIcon source="letterboxd" className="size-7" />} /> },
+    { id: "letterboxd", name: "Letterboxd", category: "Film & TV", node: <VerifyCard instant={isInstantSource("letterboxd")} masterPaused={masterPaused} source="letterboxd" view={view("letterboxd")} icon={<ProviderIcon source="letterboxd" className="size-7" />} /> },
     { id: "duolingo", name: "Duolingo", category: "Learning", node: vc("duolingo", <ProviderIcon source="duolingo" className="size-7" />, "Shows when you practice, your streak and your courses. Your Duolingo profile needs to be public.") },
     ...(isShelved("reddit") ? [] : [{ id: "reddit", name: "Reddit", category: "Social", node: vc("reddit", <ProviderIcon source="reddit" className="size-7" />, "Shows your Reddit posts and comments, and your karma.") }]),
     ...(isShelved("github") ? [] : [{ id: "github", name: "GitHub", category: "Dev", node: vc("github", <ProviderIcon source="github" className="size-7" />, "Shows your commits, pull requests, reviews and stars, and how long your coding streak is.") }]),
@@ -163,7 +170,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         Link accounts
       </h1>
       <p className="mt-4 max-w-xl text-[var(--muted)]">
-        Prove each account is really yours, then choose who sees it. Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
+        {instantLinkEnabled() ? "Type your username and it links in seconds. Friends see it marked Unverified until you prove it's yours, and you choose who sees it." : "Prove each account is really yours, then choose who sees it."} Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
       </p>
       {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["youtube", "bluesky", "hackernews", "codeforces", "listenbrainz", "mastodon"]), ...(twitchEnabled() ? ["twitch"] : []), "steam", ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
@@ -203,7 +210,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         masterPaused={masterPaused}
         rows={apps.flatMap((a) => {
           const v = view(a.id);
-          if (v.status !== "verified") return [];
+          if (v.status !== "verified" && v.status !== "claimed") return [];
           return [{ source: a.id, name: a.name, state: v.paused ? "paused" as const : v.audience }];
         })}
       />
