@@ -14,6 +14,8 @@ export interface TapcapCardData {
   number?: number | null;
   /** Milestone badge text, e.g. "30-day streak". */
   milestone?: string | null;
+  /** Short true headlines for the card title (a record day, "5 wins on the board"). The first is preferred. */
+  headlines?: string[];
 }
 
 import { SITE_HOST as SITE } from "@/lib/site";
@@ -28,12 +30,16 @@ export function cardDataFromStory(story: Story, me: { name: string; handle: stri
   const taps = Number(/^\d+/.exec(intro?.big ?? "")?.[0] ?? 0);
   const apps = Number(/\d+/.exec(intro?.sub ?? "")?.[0] ?? intro?.breakdown?.length ?? 0);
   const breakdown = (intro?.breakdown ?? []).map((b) => ({ label: b.label, n: b.n, unit: b.unit, color: COLORS[b.key] ?? "#ff6a1a" }));
-  const highlights = story.slides
-    .slice(1)
-    .filter((s) => s.id !== "streak")
-    .map((s) => ({ label: s.label, text: [s.big, s.sub].filter(Boolean).join(" · ") }));
+  const body = story.slides.slice(1).filter((s) => s.id !== "streak");
+  // One row per app first, then the week note, then the extra facts: busy days stay short, quiet days fill out.
+  const highlights = [
+    ...body.map((s) => ({ label: s.label, text: [s.big, s.sub].filter(Boolean).join(" · ") })),
+    ...(story.note ? [{ label: "This week", text: story.note.text }] : []),
+    ...body.flatMap((s) => s.extra ?? []),
+  ];
+  const headlines = [story.note?.headline, ...body.map((s) => s.headline)].filter((h): h is string => !!h);
   const milestone = story.milestone ? `${story.milestone.emoji} ${story.milestone.label}` : null;
-  return { name: me.name, handle: me.handle, day, taps, apps, breakdown, highlights, number: story.tapcapNo ?? null, milestone };
+  return { name: me.name, handle: me.handle, day, taps, apps, breakdown, highlights, number: story.tapcapNo ?? null, milestone, headlines };
 }
 
 import { renderCard } from "./layouts";
@@ -57,7 +63,7 @@ export async function saveTapcapCard(data: TapcapCardData): Promise<"shared" | "
   const file = new File([blob], `tapcap-${data.handle}-${data.day}.png`, { type: "image/png" });
   try {
     if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: "My TapCap", text: `My TapCap on Tap. Join me: https://${SITE}/invite/${data.handle}` });
+      await navigator.share({ files: [file], title: "My TapCap", text: `${data.number ? `My TapCap #${data.number}` : "My TapCap"} on Tap. Join me: https://${SITE}/invite/${data.handle}` });
       return "shared";
     }
   } catch (e) {

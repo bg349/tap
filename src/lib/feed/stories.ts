@@ -3,6 +3,7 @@ import type { FeedItem } from "@/lib/providers/types";
 import { buildRecap, cap, mostPlayedLine } from "./recap";
 import { dayKey, isValidTz } from "./streaks";
 import { isMusic, isNowPlaying } from "./music";
+import { chessExtras, chessHeadline, musicExtras, musicHeadline, otherAppSlides } from "@/lib/tapcap/facts";
 
 export interface Slide {
   id: string;
@@ -16,6 +17,10 @@ export interface Slide {
   net?: number;
   stars?: number;
   days?: number;
+  /** Extra true facts for the TapCap picture (one row each), used when the day has room. Never shown as story text. */
+  extra?: { label: string; text: string }[];
+  /** A short true headline for the picture's title, e.g. "5 wins on the board". Optional. */
+  headline?: string;
   /** A real item behind this slide, so viewers can react or reply to it. */
   itemId?: string;
   /** Songs on this slide, playable as 30s previews. */
@@ -38,6 +43,8 @@ export interface Story {
   tapcapNo?: number;
   /** Before the 8 PM TapCap drop: live activity only, no TapCap label, milestone or PNG card. */
   live?: boolean;
+  /** A true line placing the day among the person's recent days ("Your busiest day in 2 weeks"). */
+  note?: { text: string; headline?: string } | null;
   milestone?: { n: number; emoji: string; label: string; blurb: string } | null;
   /** The local day this story covers (YYYY-MM-DD); seeds the daily TapCap card look. */
   day?: string;
@@ -67,25 +74,27 @@ export const GROUPS: Record<string, { key: string; emoji: string; label: string 
   hevy: { key: "hevy", emoji: "🏋️", label: "Workouts" },
   wordle: { key: "wordle", emoji: "🟩", label: "Wordle" },
 };
-function breakdownOf(items: FeedItem[]): NonNullable<Slide["breakdown"]> {
+/** Apps whose rows are game sessions: one tap per game, however many times its playtime changed. */
+const GAME_SOURCES = ["roblox", "steam", "xbox"];
+export function breakdownOf(items: FeedItem[]): NonNullable<Slide["breakdown"]> {
   const m = new Map<string, { key: string; emoji: string; label: string; n: number; unit?: string }>();
   const games = new Set<string>();
   for (const i of items) {
-    if (i.source === "roblox") {
-      // Roblox counts once per unique game played, not per session or badge.
+    if (GAME_SOURCES.includes(i.source)) {
+      // Games count once per unique game played, not per session, badge or playtime update.
       if (i.kind !== "played" && i.kind !== "playing") continue;
-      const t = i.title.toLowerCase();
+      const t = `${i.source}:${i.title.toLowerCase()}`;
       if (games.has(t)) continue;
       games.add(t);
     }
     const g = GROUPS[i.source] ?? { key: i.source, emoji: "✨", label: i.source.charAt(0).toUpperCase() + i.source.slice(1) };
     const cur = m.get(g.key);
-    if (cur) cur.n++; else m.set(g.key, { ...g, n: 1, unit: i.source === "roblox" ? "games" : undefined });
+    if (cur) cur.n++; else m.set(g.key, { ...g, n: 1, unit: GAME_SOURCES.includes(i.source) ? "games" : undefined });
   }
   return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 }
 
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n: number, w: string, many = `${w}s`) => `${n} ${n === 1 ? w : many}`;
 
 /** Pure: a person's feed items (already RLS-filtered) -> today's story slides. Empty when nothing today. */
 export function buildSlides(items: FeedItem[], tz: string, streak: number, now = Date.now()): Slide[] {
@@ -99,8 +108,11 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   const idOf = (pred: (i: FeedItem) => boolean) =>
     todays.filter(pred).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]?.id;
   const count = (pred: (i: FeedItem) => boolean) => todays.filter(pred).length;
+  const breakdown = breakdownOf(counted);
+  // The headline number is exactly what the per-app rows add up to (games count once each, now-playing rows not at all).
+  const tapTotal = breakdown.reduce((n, b) => n + b.n, 0);
   const slides: Slide[] = [
-    { id: "intro", emoji: "✨", label: "Today", big: plural(counted.length, "tap"), sub: `across ${plural(r.sources.length, "app")}`, breakdown: breakdownOf(counted) },
+    { id: "intro", emoji: "✨", label: "Today", big: plural(tapTotal, "tap"), sub: `across ${plural(breakdown.length, "app")}`, breakdown },
   ];
   if (r.songs) {
     const seen = new Set<string>();
@@ -135,14 +147,18 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
       id: "music", emoji: "🎧", label: "Listening", big: plural(r.songs, "song"),
       sub: mostPlayedLine(r, tracks[0] ? `Latest: ${tracks[0].title}` : undefined),
       lines: r.topTracks.slice(0, 3).map((t) => (t.sub ? `${t.name} · ${t.sub}` : t.name)),
+      extra: musicExtras(r, top),
+      headline: musicHeadline(r, top),
     });
   }
   if (r.chess) {
     const c = r.chess;
     slides.push({
       id: "chess", emoji: "♟️", label: "Chess", big: plural(c.games, "game"),
-      sub: `${c.wins}W · ${c.losses}L · ${c.draws}D`,
+      sub: [c.wins ? plural(c.wins, "win") : "", c.losses ? plural(c.losses, "loss", "losses") : "", c.draws ? plural(c.draws, "draw") : ""].filter(Boolean).join(" · "),
       itemId: idOf((i) => i.source === "chesscom" || i.source === "lichess"),
+      extra: chessExtras(todays.filter((i) => (i.source === "chesscom" || i.source === "lichess") && i.kind === "game"), c),
+      headline: chessHeadline(c),
       wld: [c.wins, c.losses, c.draws], net: c.netRating,
       lines: [
         ...c.modes.slice(0, 3).map((m) => `${cap(m.mode)} · ${m.wins}W ${m.losses}L${m.draws ? ` ${m.draws}D` : ""}${m.bestRating ? ` · peak ${m.bestRating}` : ""}`),
@@ -189,6 +205,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
       lines: rb.slice(0, 3).map((i) => i.title.replace(/^Earned [“"]?|[”"]$/g, "")), itemId: idOf((i) => i.source === "roblox"),
     });
   }
+  slides.push(...otherAppSlides(todays, idOf));
   if (streak >= 2) {
     const milestone = [7, 14, 30, 50, 100, 200, 365].includes(streak);
     slides.push({ id: "streak", emoji: milestone ? "🏆" : "🔥", label: milestone ? "Milestone" : "Streak", big: `${streak} days`, sub: milestone ? `${streak} days in a row, what a run` : "active on Tap in a row", days: streak });

@@ -6,7 +6,9 @@ import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { TapcapView, type TapcapDay } from "@/components/tapcap/TapcapView";
-import { buildSlides, storySig } from "@/lib/feed/stories";
+import { breakdownOf, buildSlides, storySig } from "@/lib/feed/stories";
+import { isNowPlaying } from "@/lib/feed/music";
+import { dayNote, type DayTotals } from "@/lib/tapcap/context";
 import { milestoneFor, tapcapLabel, tapcapNumbers } from "@/lib/tapcap/number";
 import { viewerTz } from "@/lib/feed/streaks-query";
 import { dayKey } from "@/lib/feed/streaks";
@@ -72,6 +74,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
   const today = dayKey(now, tz);
   // Today's TapCap opens at 8 PM in the viewer's time zone. Until then it is not even sent to the page.
   const lockedUntil = isTapcapOpen(today, now, tz) ? null : unlockAt(today, tz);
+  // Per-day totals (the same counting as the card) so each day can be set against the person's own recent days.
+  const totals = new Map<string, DayTotals>();
+  for (const [k, list] of byDay) {
+    const groups = breakdownOf(list.filter((x) => !isNowPlaying(x.source, x.kind)));
+    totals.set(k, { taps: groups.reduce((n, g) => n + g.n, 0), groups });
+  }
   const days: TapcapDay[] = [];
   for (let i = 0; i < DAYS; i++) {
     const day = addDays(today, -i);
@@ -82,10 +90,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
     if (!slides.length) continue;
     const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     days.push({
-      day, count: items.length,
+      day, count: totals.get(day)?.taps ?? items.length,
       story: {
         userId: "__me__", handle: p.handle, name: "You", sig: storySig(items), day,
-        label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), slides,
+        label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), note: dayNote(totals, day), slides,
       },
     });
   }
@@ -93,5 +101,5 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
   const wanted = typeof sp.day === "string" ? sp.day : null;
   // While today is locked, the default view is the countdown (no selection), not the latest past day.
   const initial = days.find((d) => d.day === wanted)?.day ?? (lockedUntil ? null : days[0]?.day ?? null);
-  return <TapcapView days={days} today={today} initial={initial} me={{ name: p.display_name, handle: p.handle }} lockedUntil={lockedUntil} />;
+  return <TapcapView days={days} today={today} initial={initial} me={{ name: p.display_name, handle: p.handle }} lockedUntil={lockedUntil} quietToday={!lockedUntil && !days.some((d) => d.day === today)} />;
 }

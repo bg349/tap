@@ -9,7 +9,7 @@ const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const SERIF = "Georgia, 'Times New Roman', serif";
 const W = 1080, H = 1920, PAD = 80;
 
-interface Env { x: Ctx; d: TapcapCardData; pal: Pal; season: Season; r: () => number; n: number }
+interface Env { x: Ctx; d: TapcapCardData; pal: Pal; season: Season; r: () => number; n: number; deferFooter?: boolean; footerDark?: boolean }
 
 // ---- helpers ------------------------------------------------------------------
 export function hash(s: string): number {
@@ -59,8 +59,8 @@ export function prettyDay(day: string): string {
   return `${wd} · ${md}`.toUpperCase();
 }
 const rowsOf = (d: TapcapCardData) =>
-  (d.highlights.length ? d.highlights : d.breakdown.map((b) => ({ label: b.label, text: `${b.n}${b.unit ? ` ${b.unit}` : ""}` }))).slice(0, 4);
-const unitText = (b: { n: number; unit?: string }) => `${b.n}${b.unit ? ` ${b.unit}` : ""}`;
+  (d.highlights.length ? d.highlights : d.breakdown.map((b) => ({ label: b.label, text: unitText(b) }))).slice(0, 4);
+function unitText(b: { n: number; unit?: string }) { return `${b.n}${b.unit ? ` ${b.n === 1 && b.unit === "games" ? "game" : b.unit}` : ""}`; }
 const tapsWord = (d: TapcapCardData) => (d.taps === 1 ? "TAP" : "TAPS");
 
 function pill(e: Env, text: string, fill: string, color: string, px: number, py: number): number {
@@ -73,10 +73,11 @@ function pill(e: Env, text: string, fill: string, color: string, px: number, py:
 }
 function brand(_e: Env) {}
 function dateRight(_e: Env) { /* the fixed header draws the date now */ }
-function footer(e: Env, dark = false) {
+function footer(e: Env, dark = false, y = H - 120, size = 30) {
+  if (e.deferFooter) { e.footerDark = dark; return; }
   const { x, d } = e;
-  x.textAlign = "center"; x.fillStyle = dark ? e.pal[4] : "#fff"; x.globalAlpha = 0.85; x.font = `600 30px ${FONT}`;
-  x.fillText(`${SITE_HOST}/invite/${d.handle}`, W / 2, H - 120);
+  x.textAlign = "center"; x.fillStyle = dark ? e.pal[4] : "#fff"; x.globalAlpha = 0.85; x.font = `600 ${size}px ${FONT}`;
+  x.fillText(`${SITE_HOST}/invite/${d.handle}`, W / 2, y);
   x.globalAlpha = 1;
 }
 function stamps(_e: Env, _px: number, _py: number) { /* number + milestone live in the fixed header */ }
@@ -233,8 +234,8 @@ function dial(e: Env) {
   const max = Math.max(1, ...items.map((b) => b.n));
   for (const b of items) {
     x.fillStyle = "#fff"; x.font = `700 30px ${FONT}`; x.textAlign = "left"; x.fillText(fit(x, b.label, 210), PAD, iy + 24);
-    x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, PAD + 240, iy, 560, 30, 15); x.fill();
-    x.fillStyle = b.color; rr(x, PAD + 240, iy, Math.max(30, (b.n / max) * 560), 30, 15); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, PAD + 240, iy, 480, 30, 15); x.fill();
+    x.fillStyle = b.color; rr(x, PAD + 240, iy, Math.max(30, (b.n / max) * 480), 30, 15); x.fill();
     x.fillStyle = "#fff"; x.textAlign = "right"; x.font = `800 32px ${FONT}`; x.fillText(unitText(b), W - PAD, iy + 26); iy += 62;
   }
   if (d.taps <= 3) { x.textAlign = "center"; x.fillStyle = soft; x.font = `600 34px ${FONT}`; x.fillText("Quiet days count too.", W / 2, Math.min(H - 260, iy + 40)); }
@@ -360,12 +361,12 @@ function timeline(e: Env) {
   for (const b of d.breakdown.slice(0, 4)) {
     x.fillStyle = b.color; x.beginPath(); x.arc(lx, y, 22, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#fff"; x.textAlign = "left"; x.font = `800 38px ${FONT}`; x.fillText(fit(x, b.label, 380), lx + 70, y + 12);
-    x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, lx + 470, y - 12, 260, 24, 12); x.fill();
-    x.fillStyle = b.color; rr(x, lx + 470, y - 12, Math.max(24, (b.n / max) * 260), 24, 12); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, lx + 440, y - 12, 220, 24, 12); x.fill();
+    x.fillStyle = b.color; rr(x, lx + 440, y - 12, Math.max(24, (b.n / max) * 220), 24, 12); x.fill();
     x.fillStyle = "#fff"; x.textAlign = "right"; x.font = `700 32px ${FONT}`; x.fillText(unitText(b), W - PAD, y + 12); y += 100;
   }
   y += 10;
-  for (const h of d.highlights.slice(0, 3)) {
+  for (const h of d.highlights.slice(0, d.breakdown.length <= 2 ? 5 : 3)) {
     x.fillStyle = "rgba(255,255,255,0.5)"; x.beginPath(); x.arc(lx, y, 10, 0, Math.PI * 2); x.fill();
     x.textAlign = "left"; x.fillStyle = soft; x.font = `800 24px ${FONT}`; x.fillText(h.label.toUpperCase(), lx + 70, y - 6);
     x.fillStyle = "#fff"; x.font = `600 34px ${FONT}`; x.fillText(fit(x, h.text, W - lx - 70 - PAD), lx + 70, y + 36); y += 104;
@@ -515,7 +516,7 @@ function tiles(e: Env) {
   if (!items.length) { x.textAlign = "center"; x.fillStyle = soft; x.font = `700 44px ${FONT}`; x.fillText("A quiet, simple day.", W / 2, 500); }
   let y = 260 + Math.ceil(items.length / 2) * (ch + gx) + 50; x.textAlign = "left";
   x.fillStyle = "#fff"; x.font = `900 64px ${FONT}`; x.fillText(`${d.taps} ${tapsWord(d)}`, PAD, y); y += 70;
-  for (const h of rowsOf(d).slice(0, 2)) {
+  for (const h of rowsOf(d).slice(0, items.length <= 2 ? 4 : 2)) {
     if (y > 1650) break;
     x.fillStyle = soft; x.font = `800 24px ${FONT}`; x.fillText(h.label.toUpperCase(), PAD, y);
     x.fillStyle = "#fff"; x.font = `600 34px ${FONT}`; x.fillText(fit(x, h.text, W - PAD * 2), PAD, y + 44); y += 96;
@@ -541,7 +542,7 @@ function rings(e: Env) {
     x.textAlign = "right"; x.fillText(unitText(b), W - PAD, y); x.textAlign = "left"; y += 66;
   });
   y += 40;
-  for (const h of rowsOf(d).slice(0, 2)) {
+  for (const h of rowsOf(d).slice(0, items.length <= 3 ? 4 : 2)) {
     x.fillStyle = soft; x.font = `800 24px ${FONT}`; x.fillText(h.label.toUpperCase(), PAD, y);
     x.fillStyle = "#fff"; x.font = `600 34px ${FONT}`; x.fillText(fit(x, h.text, W - PAD * 2), PAD, y + 44); y += 96;
   }
@@ -587,7 +588,9 @@ export function dayTitle(d: TapcapCardData): string {
   const total = d.breakdown.reduce((s, b) => s + b.n, 0);
   const top = [...d.breakdown].sort((a, b) => b.n - a.n)[0];
   if (d.taps === 0) return pick(["A day off", "Offline and fine", `A quiet ${wd}`]);
-  if (d.taps <= 3) return pick(["Low-key day", "Slow and steady", `A calm ${wd}`, "Quiet days count too"]);
+  // A true headline from the day's own facts (a record, 5 wins, a song on repeat) beats a generic phrase.
+  if (d.headlines?.length) return d.headlines[0];
+  if (d.taps <= 3) return pick(["Low-key day", "Slow and steady", `A calm ${wd}`, "Quiet days count too", "Short and sweet", "A light touch", "A breather"]);
   if (top && d.apps >= 2 && top.n / Math.max(1, total) >= 0.6) return pick([`All about ${top.label}`, `A ${top.label} kind of day`, `Deep in ${top.label}`, `${top.label} took over`]);
   if (d.apps === 1 && top) return pick([`Just ${top.label} today`, `${top.label}, all day`]);
   if (d.taps >= 40) return pick(["Big tap energy", "Peak activity", `A huge ${wd}`, "No days off"]);
@@ -652,8 +655,47 @@ export function renderCard(x: Ctx, d: TapcapCardData) {
   pattern(e);
   decorate(e);
   header(e);
-  // The layout varies; the header above does not. Layouts are drawn scaled into the area below it.
-  x.save(); x.translate(97, 385); x.scale(0.82, 0.82);
+  // The layout varies; the header above does not. The layout is drawn once off-screen to measure it, then scaled to
+  // fill the space under the header (never smaller than 0.82) and centred there, so a quiet day is not a card that is half empty.
+  const place = fitLayout(e, idx);
+  x.save(); x.translate(W / 2, place.top); x.scale(place.s, place.s); x.translate(-W / 2, -place.y0);
+  e.deferFooter = true; e.r = rng(hash(`${d.day}|${season.id}|layout`));
   LAYOUTS[idx](e);
   x.restore();
+  e.deferFooter = false;
+  footer(e, e.footerDark, 1858, 26);
+}
+
+const AREA_TOP = 470, AREA_BOTTOM = 1800;
+/** Where the layout's drawn content starts/ends (layout coordinates) and the scale/top that fit it into the free area. */
+function fitLayout(e: Env, idx: number): { s: number; top: number; y0: number } {
+  const fallback = { s: 0.82, top: 385, y0: 0 };
+  try {
+    const sc = document.createElement("canvas"); sc.width = W / 4; sc.height = H / 4;
+    const full = document.createElement("canvas"); full.width = W; full.height = H;
+    const probe: Env = { ...e, x: full.getContext("2d")!, r: rng(hash(`${e.d.day}|${e.season.id}|layout`)), deferFooter: true };
+    probe.x.textBaseline = "alphabetic";
+    LAYOUTS[idx](probe);
+    e.footerDark = probe.footerDark;
+    const sx = sc.getContext("2d", { willReadFrequently: true })!;
+    sx.drawImage(full, 0, 0, W / 4, H / 4);
+    const px = sx.getImageData(0, 0, W / 4, H / 4).data;
+    let y0 = -1, y1 = -1, x0 = W, x1 = 0;
+    for (let row = 0; row < H / 4; row++) {
+      let hit = false;
+      for (let col = 0; col < W / 4; col++) {
+        if (px[(row * (W / 4) + col) * 4 + 3] > 40) { hit = true; x0 = Math.min(x0, col * 4); x1 = Math.max(x1, col * 4 + 4); }
+      }
+      if (hit) { if (y0 < 0) y0 = row * 4; y1 = row * 4 + 4; }
+    }
+    if (y0 < 0 || y1 - y0 < 80) return fallback;
+    const h = y1 - y0, avail = AREA_BOTTOM - AREA_TOP;
+    // Larger when the content is small and narrow, but never wider than the card's margins allow.
+    const wide = Math.max(1, 2 * Math.max(W / 2 - x0, x1 - W / 2));
+    const s = Math.min(1.3, (W - 2 * 60) / wide, Math.max(0.7, avail / h));
+    const slack = Math.max(0, avail - h * s);
+    return { s, top: AREA_TOP + slack * 0.35, y0 };
+  } catch {
+    return fallback;
+  }
 }
