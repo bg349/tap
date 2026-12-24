@@ -93,7 +93,7 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
           onClick={() => void syncNow(true)}
           disabled={updating}
           aria-label="Refresh my activity"
-          className="ml-1 grid size-6 place-items-center rounded-full border border-[var(--border)] text-[var(--muted)] disabled:opacity-60"
+          className="hit ml-1 grid size-6 place-items-center rounded-full border border-[var(--border)] text-[var(--muted)] disabled:opacity-60"
         >
           <span aria-hidden className={updating ? "inline-block animate-spin" : ""}>↻</span>
         </button>

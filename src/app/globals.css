@@ -440,3 +440,15 @@ nav.tabbar a[aria-current="page"] { filter: drop-shadow(0 0 8px color-mix(in srg
 
 /* Calm mode: hide anything that keeps score. */
 html[data-calm] .streak-ui { display: none !important; }
+
+/* Bigger touch area for small controls without changing how they look: the invisible ::after grows
+   the tappable box up to 44px tall (a little less wide so neighbours don't fight over the same tap). */
+@layer components {
+  .hit { position: relative; }
+  .hit::after {
+    content: "";
+    position: absolute;
+    inset-block: clamp(-9px, calc((100% - 44px) / 2), 0px);
+    inset-inline: clamp(-6px, calc((100% - 44px) / 2), 0px);
+  }
+}

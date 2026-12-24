@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 type Mode = "system" | "light" | "dark";
 const KEY = "tap_theme";
-const COLORS = { light: "#f3f1ec", dark: "#0f0e12" };
+const COLORS = { light: "#f7f2f6", dark: "#110a1b" };
 
 function apply(mode: Mode) {
   const root = document.documentElement;
@@ -51,7 +51,7 @@ export function ThemeToggle() {
             role="radio"
             aria-checked={mode === o.id}
             onClick={() => choose(o.id)}
-            className={`rounded-full px-3.5 py-1.5 transition-colors ${mode === o.id ? "bg-[var(--fg)] text-[var(--bg)]" : "text-[var(--muted)] hover:text-[var(--fg)]"}`}
+            className={`hit rounded-full px-3.5 py-1.5 transition-colors ${mode === o.id ? "bg-[var(--fg)] text-[var(--bg)]" : "text-[var(--muted)] hover:text-[var(--fg)]"}`}
           >
             {o.label}
           </button>

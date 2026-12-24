@@ -42,7 +42,7 @@ export function WelcomeFlow({ steps, next = "/" }: { steps: WelcomeStep[]; next?
             <li key={x.id} className={`h-1.5 flex-1 rounded-full transition-colors ${k <= i ? "bg-[var(--brand)]" : "bg-[var(--border)]"}`} />
           ))}
         </ol>
-        <button type="button" onClick={finish} className="shrink-0 text-sm text-[var(--muted)] underline-offset-4 hover:underline">
+        <button type="button" onClick={finish} className="hit shrink-0 text-sm text-[var(--muted)] underline-offset-4 hover:underline">
           Skip all
         </button>
       </div>
@@ -59,7 +59,7 @@ export function WelcomeFlow({ steps, next = "/" }: { steps: WelcomeStep[]; next?
             Back
           </button>
         ) : (
-          <Link href={next} onClick={markDone} className="px-3 text-sm text-[var(--muted)]">Not now</Link>
+          <Link href={next} onClick={markDone} className="hit px-3 text-sm text-[var(--muted)]">Not now</Link>
         )}
         <div className="flex-1" />
         {!last && (

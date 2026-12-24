@@ -38,7 +38,7 @@ export default function AccountPage({ searchParams }: { searchParams: Promise<{ 
       <header className="flex items-center justify-between">
         <Logo />
         <form action={signOut}>
-          <button type="submit" className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">
+          <button type="submit" className="hit text-sm text-[var(--muted)] underline-offset-4 hover:underline">
             Sign out
           </button>
         </form>

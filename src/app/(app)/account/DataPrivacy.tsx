@@ -43,7 +43,7 @@ export function DataPrivacy({ rows = [], masterPaused = false }: { rows?: Privac
       </a>
 
       <details className="mt-6 border-t border-[var(--border)] pt-5">
-        <summary className="cursor-pointer text-sm font-medium text-[var(--muted)]">Delete my account</summary>
+        <summary className="hit cursor-pointer text-sm font-medium text-[var(--muted)]">Delete my account</summary>
         <form action={action} className="mt-4 space-y-3">
           <p className="text-sm text-[var(--muted)]">
             This removes your profile, linked accounts, feed activity, reactions and friendships. It can&apos;t be undone.

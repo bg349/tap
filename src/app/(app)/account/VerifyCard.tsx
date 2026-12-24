@@ -64,7 +64,7 @@ export function Unlink({ source }: { source: string }) {
       }}
     >
       <input type="hidden" name="source" value={source} />
-      <button type="submit" disabled={pending} className="text-sm text-[var(--loss)] underline underline-offset-4 disabled:opacity-50">
+      <button type="submit" disabled={pending} className="hit text-sm text-[var(--loss)] underline underline-offset-4 disabled:opacity-50">
         {pending ? "Disconnecting…" : "Disconnect account"}
       </button>
       <Msg state={state} />

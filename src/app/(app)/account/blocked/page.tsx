@@ -16,7 +16,7 @@ export default function BlockedPage() {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/account" className="text-sm font-medium underline-offset-4 hover:underline">Your account</Link>
+        <Link href="/account" className="hit text-sm font-medium underline-offset-4 hover:underline">Your account</Link>
       </header>
       <PageHead icon="friends" title="Blocked & muted" sub="Mute hides someone's activity from you, silently. Block removes you from each other entirely." />
       <Suspense fallback={<div className={`${card} mt-6 h-32 animate-pulse`} />}>

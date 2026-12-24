@@ -92,7 +92,7 @@ export function VersionLabel() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
-      className="ml-auto underline-offset-4 hover:underline"
+      className="hit ml-auto underline-offset-4 hover:underline"
       aria-label={`Tap version ${LATEST.version}, see what's new`}
     >
       v{LATEST.version} · What&apos;s new

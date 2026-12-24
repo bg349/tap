@@ -55,8 +55,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f1ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0e12" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f2f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#110a1b" },
   ],
 };
 
@@ -65,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
       <head>
         {/* Applies a saved light/dark choice before first paint so there is no flash of the wrong theme. */}
-        <script dangerouslySetInnerHTML={{ __html: 'try{var t=localStorage.getItem("tap_theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);var c=t==="dark"?"#0f0e12":"#f3f1ec";document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(m){m.content=c})}}catch(e){}' }} />
+        <script dangerouslySetInnerHTML={{ __html: 'try{var t=localStorage.getItem("tap_theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);var c=t==="dark"?"#110a1b":"#f7f2f6";document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(m){m.content=c})}}catch(e){}' }} />
       </head>
       <body className="flex min-h-full flex-col font-sans"><SplashScreen /><SplashHide /><PlayerProvider>{children}
         <SiteFooter />

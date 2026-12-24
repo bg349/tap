@@ -28,7 +28,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" aria-label="Tap home" className="inline-flex items-center gap-2.5 font-display font-extrabold tracking-tight">
+    <Link href="/" aria-label="Tap home" className="hit inline-flex items-center gap-2.5 font-display font-extrabold tracking-tight">
       <LogoMark />
       <span className="text-2xl lowercase">tap</span>
     </Link>

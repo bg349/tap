@@ -25,7 +25,7 @@ export default function TapCapsPage(props: PageProps<"/u/[handle]/tapcaps">) {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
+        <Link href="/friends" className="hit text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
       <Suspense fallback={<div className={`${card} mt-10 h-64 animate-pulse`} />}>
         <Archive params={props.params} />

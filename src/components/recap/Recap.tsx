@@ -33,8 +33,8 @@ export function RecapCard({ recap, range, handle, name, isSelf }: { recap: Recap
         <h2 className="eyebrow whitespace-nowrap">TapCap</h2>
         <div className="flex flex-wrap items-center gap-1.5">
           <Link href={`/u/${handle}/stats`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Stats</Link>
-          {isSelf && <Link href="/tapcap" className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Your TapCap</Link>}
-          <Link href={`/u/${handle}/tapcaps`} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Past TapCaps</Link>
+          {isSelf && <Link href="/tapcap" className="hit whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Your TapCap</Link>}
+          <Link href={`/u/${handle}/tapcaps`} className="hit whitespace-nowrap rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--fg)]">Past TapCaps</Link>
         </div>
         <div className="ml-auto flex items-center gap-1 rounded-full border border-[var(--border)] p-0.5 text-xs font-medium">
           {(["week", "month"] as const).map((r) => (
@@ -42,7 +42,7 @@ export function RecapCard({ recap, range, handle, name, isSelf }: { recap: Recap
               key={r}
               href={`?range=${r}`}
               scroll={false}
-              className={`rounded-full px-3 py-1 transition-colors ${range === r ? "bg-[var(--brand)] text-[var(--brand-ink)]" : "text-[var(--muted)] hover:text-[var(--fg)]"}`}
+              className={`hit rounded-full px-3 py-1 transition-colors ${range === r ? "bg-[var(--brand)] text-[var(--brand-ink)]" : "text-[var(--muted)] hover:text-[var(--fg)]"}`}
             >
               {r === "week" ? "Week" : "Month"}
             </Link>

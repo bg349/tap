@@ -24,7 +24,7 @@ export default function TapcapPage(props: PageProps<"/tapcap">) {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/" className="text-sm font-medium underline-offset-4 hover:underline">Home</Link>
+        <Link href="/" className="hit text-sm font-medium underline-offset-4 hover:underline">Home</Link>
       </header>
       <Suspense fallback={<div className={`${card} mt-10 h-96 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />

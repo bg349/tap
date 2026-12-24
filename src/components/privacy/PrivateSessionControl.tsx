@@ -46,20 +46,20 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
       <div className="flex flex-wrap gap-2">
         {PRESETS.map((p) => (
           <button key={p.label} type="button" disabled={pending} onClick={() => begin(p.minutes)}
-            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium hover:border-[var(--brand)] disabled:opacity-60">
+            className="hit rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium hover:border-[var(--brand)] disabled:opacity-60">
             {p.label}
           </button>
         ))}
         <button type="button" disabled={pending} onClick={() => begin(untilTomorrow())}
-          className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium hover:border-[var(--brand)] disabled:opacity-60">
+          className="hit rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium hover:border-[var(--brand)] disabled:opacity-60">
           Until tomorrow
         </button>
       </div>
       <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const m = Math.floor(Number(custom)); if (m >= 1 && m <= 10080) begin(m); }}>
         <input type="number" min={1} max={10080} value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Custom minutes"
-          className="w-20 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm" />
+          className="w-20 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-base" />
         <span className="text-sm text-[var(--muted)]">minutes</span>
-        <button type="submit" disabled={pending} className="ml-auto rounded-full bg-[var(--brand)] px-4 py-1.5 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-60">Start</button>
+        <button type="submit" disabled={pending} className="hit ml-auto rounded-full bg-[var(--brand)] px-4 py-1.5 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-60">Start</button>
       </form>
     </div>
   );
@@ -84,7 +84,7 @@ export function PrivateSessionControl({ endsAt, variant }: { endsAt: string | nu
 
   const trigger = (
     <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? "bg-[var(--brand)] text-[var(--brand-ink)]" : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"}`}>
+      className={`hit flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? "bg-[var(--brand)] text-[var(--brand-ink)]" : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"}`}>
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <rect x="4" y="11" width="16" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
       </svg>

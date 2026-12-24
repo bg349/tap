@@ -11,7 +11,7 @@ export async function MeChip({ compact }: { compact?: boolean }) {
   if (!p) return null;
   if (compact) {
     return (
-      <Link href="/profile" aria-label="Your profile" className="">
+      <Link href="/profile" aria-label="Your profile" className="hit">
         <Avatar name={p.display_name} src={p.avatar_url} size={32} />
       </Link>
     );

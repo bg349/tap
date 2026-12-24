@@ -43,7 +43,7 @@ export async function CircleInviteCard({ circleId }: { circleId: string }) {
           <div className="mt-3"><ShareActions url={url} /></div>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <form action={make} className="flex items-center gap-2">
-              <select name="days" defaultValue="7" aria-label="Expires after" className="h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+              <select name="days" defaultValue="7" aria-label="Expires after" className="h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-base">
                 <option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="never">No expiry</option>
               </select>
               <button type="submit" className={small}>New link</button>

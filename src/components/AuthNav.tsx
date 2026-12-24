@@ -5,7 +5,7 @@ export async function AuthNav() {
   const user = await getUser();
   if (user) {
     return (
-      <Link href="/account" className="text-sm font-medium underline-offset-4 hover:underline">
+      <Link href="/account" className="hit text-sm font-medium underline-offset-4 hover:underline">
         Your account
       </Link>
     );

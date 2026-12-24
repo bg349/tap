@@ -18,7 +18,7 @@ export default function InvitePage() {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/friends" className="text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
+        <Link href="/friends" className="hit text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
       <PageHead icon="friends" title="Invite friends" />
       <Suspense fallback={<div className={`${card} mt-6 h-80 animate-pulse`} />}>

@@ -21,7 +21,7 @@ export default function FriendsPage(props: PageProps<"/friends">) {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/account" className="text-sm font-medium underline-offset-4 hover:underline">Your account</Link>
+        <Link href="/account" className="hit text-sm font-medium underline-offset-4 hover:underline">Your account</Link>
       </header>
       <PageHead icon="friends" title="Friends" sub="Find people by username. Once they accept, you see what each other share." />
       <Suspense fallback={<div className={`${card} mt-6 h-40 animate-pulse`} />}>
@@ -102,7 +102,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
           autoComplete="off"
           autoCapitalize="none"
           aria-label="Find people by username or name"
-          placeholder="Find people by username or name"
+          placeholder="Username or name"
           className={`${input} flex-1`}
         />
         <button className="h-12 rounded-xl bg-[var(--brand)] px-5 font-semibold text-[var(--brand-ink)]">Search</button>
