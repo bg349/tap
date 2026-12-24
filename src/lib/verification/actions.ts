@@ -27,8 +27,7 @@ import { hevy } from "@/lib/providers/hevy";
 import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
-import { lookupGamertag, sendMessage } from "@/lib/providers/xbox/api";
-import { xboxSendAllowed, xboxTypedCode } from "./xboxcode";
+import { xboxTypedCode } from "./xboxcode";
 
 const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon } as const;
 
@@ -52,15 +51,19 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
   if (error) return { error: "Couldn't start verification. Try again.", values: { account: raw } };
   revalidatePath("/account");
   if (source === "xbox" && code) {
-    // Tap messages a separate code to the gamertag; if Xbox won't deliver it, the user falls back to messaging Tap.
-    let sent: "sent" | "limited" | "failed" = "failed";
-    const typed = xboxTypedCode(code);
-    if (typed && xboxSendAllowed(user.id)) {
-      const who = await lookupGamertag(account, true).catch(() => null);
-      if (who) sent = await sendMessage(who.xuid, `Your Tap verification code is ${typed}. Type it on the Tap website. It expires in 30 minutes. If you didn't ask for this, ignore this message.`);
-    }
-    if (sent === "sent") return { notice: "We sent a code to your Xbox messages.", values: { account, sent: "1" } };
-    return { notice: sent === "limited" ? "Xbox is busy right now, so we couldn't message you. Press “Get a new code” again in a minute, or use the fallback below." : "We couldn't message you on Xbox. Use the fallback below.", values: { account, sent: "0" } };
+    // Xbox verification is switched off: typing a gamertag links it straight away (first Tap account to claim it keeps it).
+    const secret = process.env.CRON_SECRET;
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!secret || !url || !key) return { error: "Linking isn't switched on yet. Check back soon.", values: { account } };
+    const db = createPlainClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: result, error: finErr } = await db.rpc("finish_verification", { p_secret: secret, p_user: user.id, p_source: "xbox", p_account: account, p_code: code });
+    if (finErr) return { error: "Couldn't link that gamertag. Try again.", values: { account } };
+    if (result === "taken") return { error: `Another Tap account has already linked “${account}”.`, values: { account } };
+    if (result !== "ok") return { error: "Couldn't link that gamertag. Try again.", values: { account } };
+    await supabase.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", "xbox").eq("audience", "only-me");
+    revalidatePath("/account");
+    return { notice: "Xbox linked.", values: { account } };
   }
   return { notice: code ? "Code ready. Follow the steps below." : "Already verified.", values: { account } };
 }

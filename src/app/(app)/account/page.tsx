@@ -13,7 +13,6 @@ import { SteamCard } from "./SteamCard";
 import { isShelved } from "@/lib/providers/shelved";
 import { twitchEnabled } from "@/lib/providers/twitch/api";
 import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
-import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
 import { HevyCard } from "./HevyCard";
 import { WordleCard } from "./WordleCard";
@@ -134,8 +133,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       node: (
         <VerifyCard
           masterPaused={masterPaused} source="xbox" tap={await ownerGamertag()}
-          signIn={msConfigured() ? { href: "/api/xbox/start", result: xboxResult } : undefined}
-          view={view("xbox")} icon={<ProviderIcon source="xbox" className="size-7" />}
+                    view={view("xbox")} icon={<ProviderIcon source="xbox" className="size-7" />}
           blurb="Shows the game you're playing on Xbox and what you played lately. Your Xbox profile needs to be public."
         />
       ),
