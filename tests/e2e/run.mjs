@@ -149,6 +149,11 @@ async function journeys(browser, label, opts) {
     }
     await page.emulateMedia({ colorScheme: null });
   };
+  const shots = async (page, name) => {
+    if (!process.env.SHOTS) return;
+    for (const scheme of ["light", "dark"]) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(150); await page.screenshot({ path: `${process.env.SHOTS}/${label}-${name}-${scheme}.png`, fullPage: true }); }
+    await page.emulateMedia({ colorScheme: null });
+  };
   // Opens a page; for signed-in people also closes the one-off "What's new" popup like a person would.
   const go = async (page, path) => {
     const r = await page.goto(path);
@@ -307,9 +312,49 @@ async function journeys(browser, label, opts) {
     await me.getByRole("timer").waitFor({ timeout: 2000 });
   });
   await step(me, "leaderboard", async () => { await go(me, "/leaderboard"); });
+  await step(me, "find a friend: search, send, undo, own name, typo", async () => {
+    await go(me, "/friends");
+    const box = me.getByLabel(/find people by username/i).last();
+    await box.fill("@fay"); await box.press("Enter");
+    await me.getByText(/Fay Ito/).first().waitFor({ timeout: 8000 });
+    await shots(me, "search-result");
+    await me.getByRole("button", { name: /add friend/i }).first().click();
+    await me.getByRole("button", { name: /requested/i }).first().waitFor({ timeout: 4000 }); // answers at once, before the page reloads
+    await me.waitForTimeout(800);
+    const fay = (await dbState()).friendships.find((f) => f.requester === ME.id && f.addressee.endsWith("6"));
+    expect(fay && fay.status === "pending", "the friend request did not save");
+    await box.fill("https://taplive.app/invite/fay"); await box.press("Enter");
+    await me.getByRole("button", { name: /requested/i }).first().waitFor({ timeout: 8000 }); // a pasted link finds her, already requested
+    await me.getByRole("button", { name: /requested/i }).first().click(); // undo
+    await me.getByRole("button", { name: /add friend/i }).first().waitFor({ timeout: 4000 });
+    await me.waitForTimeout(800);
+    expect(!(await dbState()).friendships.some((f) => f.requester === ME.id && f.addressee.endsWith("6")), "undoing a request did not remove it");
+    await box.fill("ada"); await box.press("Enter");
+    await me.getByText(/That.s you/).first().waitFor({ timeout: 8000 });
+    await box.fill("zzqq"); await box.press("Enter");
+    await me.getByText(/No one goes by/).first().waitFor({ timeout: 8000 });
+  });
+  await step(me, "unfriend asks first", async () => {
+    await go(me, "/u/bob");
+    await me.getByRole("button", { name: /friends with bob/i }).click();
+    await me.getByText(/Remove Bob Stone\?/).waitFor({ timeout: 3000 });
+    await me.getByRole("button", { name: /^keep$/i }).click();
+    await me.waitForTimeout(500);
+    expect((await dbState()).friendships.find((f) => f.id === "f1").status === "accepted", "one tap removed a friend");
+  });
+  await step(me, "invite link as a member", async () => {
+    await go(me, "/invite/nova");
+    await me.getByText(/invited you to Tap. You.re already in/).first().waitFor({ timeout: 8000 });
+    await shots(me, "invited-profile");
+    await go(me, "/invite/ada");
+    await me.getByText(/your own invite link/).first().waitFor({ timeout: 8000 });
+    await go(me, "/invite/nobody_here");
+    await me.getByText(/No one goes by/).first().waitFor({ timeout: 8000 });
+    await shots(me, "no-such-person");
+  });
   await step(me, "notifications", async () => { await go(me, "/notifications"); await me.getByText(/Eve|friend request|reacted|🔥/i).first().waitFor({ timeout: 8000 }); });
   await step(me, "friend profile", async () => { await go(me, "/u/bob"); await me.getByText(/Bob Stone/).first().waitFor(); await go(me, "/u/bob/stats"); });
-  await step(me, "invite", async () => { await go(me, "/invite"); });
+  await step(me, "invite", async () => { await go(me, "/invite"); await shots(me, "invite-hub"); });
   await step(me, "welcome tour", async () => { await go(me, "/welcome"); });
   await step(me, "link an app", async () => {
     await go(me, "/account");

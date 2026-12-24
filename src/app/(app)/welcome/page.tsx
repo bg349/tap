@@ -15,6 +15,7 @@ import { TourLink } from "./TourLink";
 import { validToken } from "@/lib/social/circle-token";
 import { WelcomeFlow, type WelcomeStep } from "./WelcomeFlow";
 import { invitePreview } from "@/lib/social/discovery";
+import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Welcome · Tap" };
@@ -46,6 +47,8 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
 
   const supabase = await createClient();
   const inviter = typeof from === "string" ? await invitePreview(supabase, from) : null;
+  // Say what is true right now (asked, already friends), not what the link says should have happened.
+  const inviterRelation = inviter ? (await supabase.from("profiles").select("id").eq("handle", inviter.handle).maybeSingle().then(({ data }) => (data ? relationTo(supabase, user.id, data.id) : null))) : null;
 
   let vapidKey = "";
   try {
@@ -81,9 +84,13 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
       blurb: "Tap is better with friends. They see what you're up to right now, only if you let them.",
       body: (
         <>
-          {inviter && (
-            <p className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
-              You joined through <Link href={`/u/${inviter.handle}`} className="font-semibold underline-offset-4 hover:underline">{inviter.displayName}</Link>&apos;s invite, so we sent them a friend request. You&apos;ll see each other&apos;s activity once they accept.
+          {inviter && (inviterRelation?.state === "friends" || inviterRelation?.state === "sent") && (
+            <p role="status" className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
+              {inviterRelation.state === "friends" ? (
+                <>You and <Link href={`/u/${inviter.handle}`} className="font-semibold underline-offset-4 hover:underline">{inviter.displayName}</Link> are friends now. You&apos;ll see each other&apos;s activity as soon as an app is shared.</>
+              ) : (
+                <>You joined through <Link href={`/u/${inviter.handle}`} className="font-semibold underline-offset-4 hover:underline">{inviter.displayName}</Link>&apos;s invite, so we sent them a friend request. You&apos;ll see each other&apos;s activity once they accept.</>
+              )}
             </p>
           )}
           <div className={card}>

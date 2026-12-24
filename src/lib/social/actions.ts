@@ -16,30 +16,52 @@ function refresh() {
 }
 
 export async function sendFriendRequest(userId: string) {
-  const { user, supabase } = await me();
-  if (userId === user.id) return;
-  // If they already asked me, accept instead of making a second row.
-  const { data: theirs } = await supabase
-    .from("friendships").select("id").eq("requester", userId).eq("addressee", user.id).maybeSingle();
-  if (theirs) {
-    await supabase.from("friendships").update({ status: "accepted" }).eq("id", theirs.id);
-  } else {
-    await supabase.from("friendships").insert({ requester: user.id, addressee: userId, status: "pending" });
-  }
-  refresh();
+  await requestFriend(userId);
 }
 
 export async function acceptFriendRequest(friendshipId: string) {
-  const { user, supabase } = await me();
-  await supabase.from("friendships").update({ status: "accepted" }).eq("id", friendshipId).eq("addressee", user.id);
-  refresh();
+  await acceptFriend(friendshipId);
 }
 
 /** Decline, cancel a sent request, or unfriend: all just delete the row. */
 export async function removeFriendship(friendshipId: string) {
-  const { supabase } = await me();
-  await supabase.from("friendships").delete().eq("id", friendshipId);
+  await removeFriend(friendshipId);
+}
+
+/** Result of a friend action, so buttons can show the truth: ok false means nothing changed. */
+export type FriendResult = { ok: boolean };
+
+/** Ask to be friends. Safe to repeat: an existing request or friendship is left alone, and a request they already sent me is accepted. */
+export async function requestFriend(userId: string): Promise<FriendResult> {
+  const { user, supabase } = await me();
+  if (userId === user.id) return { ok: false };
+  const { data: existing } = await supabase
+    .from("friendships")
+    .select("id,requester,status")
+    .or(`and(requester.eq.${user.id},addressee.eq.${userId}),and(requester.eq.${userId},addressee.eq.${user.id})`)
+    .maybeSingle();
+  let error = null;
+  if (!existing) {
+    ({ error } = await supabase.from("friendships").insert({ requester: user.id, addressee: userId, status: "pending" }));
+  } else if (existing.status === "pending" && existing.requester === userId) {
+    ({ error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", existing.id));
+  }
   refresh();
+  return { ok: !error };
+}
+
+export async function acceptFriend(friendshipId: string): Promise<FriendResult> {
+  const { user, supabase } = await me();
+  const { error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", friendshipId).eq("addressee", user.id);
+  refresh();
+  return { ok: !error };
+}
+
+export async function removeFriend(friendshipId: string): Promise<FriendResult> {
+  const { supabase } = await me();
+  const { error } = await supabase.from("friendships").delete().eq("id", friendshipId);
+  refresh();
+  return { ok: !error };
 }
 
 export async function toggleReaction(itemId: string, emoji: string) {

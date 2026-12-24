@@ -10,7 +10,8 @@ import { SafetyMenu } from "@/components/social/SafetyMenu";
 import { EmptyArt } from "@/components/EmptyArt";
 import { card, input } from "@/components/ui";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
-import { acceptFriendRequest, removeFriendship } from "@/lib/social/actions";
+import { removeFriendship } from "@/lib/social/actions";
+import { cleanSearch, rankPeople } from "@/lib/social/search-query";
 import { loadFriendships, searchPeople, type Person, type Relation } from "@/lib/social/queries";
 import { LookupNote } from "@/components/LookupNote";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -52,13 +53,18 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
   const user = await getUser();
   if (!user) redirect("/login");
   const { q: rawQ } = await searchParams;
-  const q = typeof rawQ === "string" ? rawQ : "";
+  const typed = typeof rawQ === "string" ? rawQ : "";
+  // "@nova" or a pasted invite/profile link finds the person; the box keeps what was typed.
+  const q = cleanSearch(typed);
 
   const supabase = await createClient();
-  const [{ friends, incoming, outgoing, failed: friendsFailed }, results] = await Promise.all([
+  const [{ friends, incoming, outgoing, failed: friendsFailed }, found, { data: mine }] = await Promise.all([
     loadFriendships(supabase, user.id),
     searchPeople(supabase, user.id, q),
+    supabase.from("profiles").select("handle").eq("id", user.id).maybeSingle(),
   ]);
+  const results = rankPeople(found, q).filter((p) => p.id !== user.id);
+  const isMe = q.length >= 2 && (mine?.handle ?? "").toLowerCase() === q.toLowerCase();
 
   // Recently active first: newest visible item per friend (database rules decide what is visible), then the rest A to Z.
   const friendIds = friends.map((f) => f.person.id);
@@ -97,12 +103,13 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
       <form action="/friends" className="mt-6 flex gap-2">
         <input
           name="q"
-          defaultValue={q}
+          defaultValue={typed}
           type="search"
           autoComplete="off"
           autoCapitalize="none"
           aria-label="Find people by username or name"
           placeholder="Username or name"
+          enterKeyHint="search"
           className={`${input} flex-1`}
         />
         <button className="h-12 rounded-xl bg-[var(--brand)] px-5 font-semibold text-[var(--brand-ink)]">Search</button>
@@ -115,16 +122,22 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
         <span aria-hidden>✉️</span> Invite friends
       </Link>
 
-      {q.trim().length >= 2 && (
+      {typed.trim().length === 1 && <p className="mt-2 text-sm text-[var(--muted)]">Type at least two letters.</p>}
+      {q.length >= 2 && (
         <section>
           <h2 className={sectionTitle}>Results</h2>
-          {results.length === 0 ? (
-            <p className="mt-3 text-[var(--muted)]">No one found for “{q}”. Check the spelling, or <Link href="/invite" className="font-medium text-[var(--fg)] underline underline-offset-4">invite them to join Tap</Link>.</p>
+          {isMe && results.length === 0 ? (
+            <p className="mt-3 text-[var(--muted)]">That&apos;s you. <Link href="/invite" className="font-medium text-[var(--fg)] underline underline-offset-4">Share your invite link</Link> to bring friends in.</p>
+          ) : results.length === 0 ? (
+            <div className="mt-3 text-[var(--muted)]">
+              <p>No one goes by “{q}”. Check the spelling, or try a name instead of a username.</p>
+              <p className="mt-2">Not on Tap yet? <Link href="/invite" className="font-medium text-[var(--fg)] underline underline-offset-4">Send them your invite link</Link>, and they&apos;ll ask to be your friend as soon as they join.</p>
+            </div>
           ) : (
             <ul className="mt-1 divide-y divide-[var(--border)]">
               {results.map((p) => (
                 <PersonRow key={p.id} person={p}>
-                  <FriendButton relation={relationOf(p.id)} userId={p.id} />
+                  <FriendButton relation={relationOf(p.id)} userId={p.id} name={p.displayName} />
                 </PersonRow>
               ))}
             </ul>
@@ -138,12 +151,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
           <ul className="mt-1 divide-y divide-[var(--border)]">
             {incoming.map(({ friendshipId, person }) => (
               <PersonRow key={friendshipId} person={person}>
-                <form action={acceptFriendRequest.bind(null, friendshipId)}>
-                  <button className="h-10 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)]">Accept</button>
-                </form>
-                <form action={removeFriendship.bind(null, friendshipId)}>
-                  <button className="h-10 rounded-full border border-[var(--border)] px-4 text-sm text-[var(--muted)]">Decline</button>
-                </form>
+                <FriendButton relation={{ state: "received", friendshipId }} userId={person.id} name={person.displayName} />
               </PersonRow>
             ))}
           </ul>
@@ -192,9 +200,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
           <ul className="mt-1 divide-y divide-[var(--border)]">
             {outgoing.map(({ friendshipId, person }) => (
               <PersonRow key={friendshipId} person={person}>
-                <form action={removeFriendship.bind(null, friendshipId)}>
-                  <button className="h-10 rounded-full border border-[var(--border)] px-4 text-sm text-[var(--muted)]">Cancel</button>
-                </form>
+                <FriendButton relation={{ state: "sent", friendshipId }} userId={person.id} name={person.displayName} />
               </PersonRow>
             ))}
           </ul>

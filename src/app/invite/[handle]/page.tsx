@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/home/Avatar";
 import { ExampleCard } from "@/components/feed/ExampleCard";
+import { NoSuchPerson } from "@/components/social/NoSuchPerson";
 import { Logo } from "@/components/Logo";
 import { RefCookie } from "@/components/social/RefCookie";
 import { card } from "@/components/ui";
@@ -32,9 +33,9 @@ export default function InvitePage(props: PageProps<"/invite/[handle]">) {
 async function Invite({ params }: { params: PageProps<"/invite/[handle]">["params"] }) {
   const { handle } = await params;
   // Already a member: go straight to their profile, where "Add friend" lives.
-  if (await getUser()) redirect(`/u/${encodeURIComponent(handle.toLowerCase())}`);
+  if (await getUser()) redirect(`/u/${encodeURIComponent(handle.toLowerCase())}?invited=1`);
   const who = await invitePreview(await createClient(), handle);
-  if (!who) notFound();
+  if (!who) return <NoSuchPerson handle={handle} signedIn={false} />;
 
   return (
     <>

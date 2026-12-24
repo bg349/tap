@@ -9,6 +9,7 @@ import { PageHead, Logo } from "@/components/Logo";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
 import { ShareActions } from "@/components/social/ShareActions";
 import { card } from "@/components/ui";
+import { pendingRequestCount } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Invite friends · Tap" };
@@ -35,15 +36,22 @@ async function Invite() {
   const { data: me } = await supabase.from("profiles").select("handle,display_name,avatar_url").eq("id", user.id).maybeSingle();
   if (!me) redirect("/onboarding");
 
+  const waiting = await pendingRequestCount(supabase, user.id);
   const h = await headers();
   const origin =
     process.env.NEXT_PUBLIC_SITE_URL ??
     `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const url = `${origin}/invite/${me.handle}`;
-  const svg = await QRCode.toString(url, { type: "svg", margin: 1, width: 192, color: { dark: "#111111", light: "#ffffff" } });
+  const svg = await QRCode.toString(url, { type: "svg", margin: 1, width: 240, color: { dark: "#111111", light: "#ffffff" } });
 
   return (
     <>
+      {waiting > 0 && (
+        <Link href="/friends" className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand)] px-4 py-3 text-sm font-semibold text-[var(--brand-ink)]">
+          <span>{waiting === 1 ? "1 person is waiting for you to accept" : `${waiting} people are waiting for you to accept`}</span>
+          <span aria-hidden>Review →</span>
+        </Link>
+      )}
       <p className="mt-2 text-[var(--muted)]">Your personal link. When someone joins through it, they&apos;ll ask to be your friend right after they set up.</p>
       <div className={`${card} mt-6`}>
         <div className="flex items-center gap-3">
@@ -57,11 +65,11 @@ async function Invite() {
           <div
             role="img"
             aria-label={`QR code for ${url}`}
-            className="size-48 overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-1 [&>svg]:size-full"
+            className="size-60 max-w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-1 [&>svg]:size-full"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         </div>
-        <p className="mt-2 text-center text-xs text-[var(--muted)]">Scan with a phone camera to open your invite.</p>
+        <p className="mt-2 text-center text-xs text-[var(--muted)]">Hold this up: a friend scans it with their phone camera and lands on your invite.</p>
         <div className="mt-5">
           <ShareActions url={url} />
         </div>

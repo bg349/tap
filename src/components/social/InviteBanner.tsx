@@ -13,7 +13,7 @@ export async function InviteBanner() {
       <Avatar name={who.displayName} src={who.avatarUrl} className="size-11" />
       <p className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]">
         <span className="font-semibold">{who.displayName}</span> invited you to Tap.
-        <span className="block text-[var(--muted)]">You&apos;ll be able to add each other once you&apos;re in.</span>
+        <span className="block text-[var(--muted)]">We&apos;ll send them a friend request when you finish setting up.</span>
       </p>
     </div>
   );

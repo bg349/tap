@@ -61,12 +61,14 @@ export async function redeemInvite(supabase: SupabaseClient, me: string): Promis
       .select("id,requester,status")
       .or(`and(requester.eq.${me},addressee.eq.${inviter.id}),and(requester.eq.${inviter.id},addressee.eq.${me})`)
       .maybeSingle();
+    let error = null;
     if (!existing) {
-      await supabase.from("friendships").insert({ requester: me, addressee: inviter.id, status: "pending" });
+      ({ error } = await supabase.from("friendships").insert({ requester: me, addressee: inviter.id, status: "pending" }));
     } else if (existing.status === "pending" && existing.requester === inviter.id) {
-      await supabase.from("friendships").update({ status: "accepted" }).eq("id", existing.id);
+      ({ error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", existing.id));
     }
-    return inviter.handle;
+    // If the database said no (for example a block), do not tell the new member a request went out.
+    return error ? null : inviter.handle;
   } catch {
     return null;
   }

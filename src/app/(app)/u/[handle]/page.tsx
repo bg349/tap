@@ -3,7 +3,7 @@ import { SHELVED_IN, isShelved } from "@/lib/providers/shelved";
 import type { Metadata } from "next";
 import { ShareButton } from "@/components/ShareButton";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FriendButton } from "@/components/feed/FriendButton";
 import { ReportButton } from "@/components/feed/ReportButton";
@@ -25,6 +25,8 @@ import { LinkedApps, type LinkedApp } from "@/components/profile/LinkedApps";
 import { InCommon } from "@/components/compare/InCommon";
 import { compare } from "@/lib/compare/compare";
 import { loadCompareRows } from "@/lib/compare/load";
+import { NoSuchPerson } from "@/components/social/NoSuchPerson";
+import { InvitedNote } from "@/components/social/InvitedNote";
 import { SafetyMenu } from "@/components/social/SafetyMenu";
 import { isMuted, relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -54,10 +56,11 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   const supabase = await createClient();
   const { data: p } = await supabase
     .from("profiles").select("id,handle,display_name,bio,avatar_url").eq("handle", handle.toLowerCase()).maybeSingle();
-  if (!p) notFound();
+  // A missing username and a block look the same on purpose.
+  if (!p) return <NoSuchPerson handle={handle} signedIn />;
   if (p.id !== user.id) {
     const { data: blocked } = await supabase.rpc("blocked_either", { p_user: p.id });
-    if (blocked) notFound();
+    if (blocked) return <NoSuchPerson handle={handle} signedIn />;
   }
 
   const since = new Date(currentTime() - RANGE_DAYS[range] * 86_400_000).toISOString();
@@ -117,10 +120,11 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
               <Link href="/profile?edit=1" className="h-10 rounded-full border border-[var(--brand)] px-4 text-sm leading-10 font-semibold">Edit</Link>
             </>
           ) : (
-            <FriendButton relation={relation} userId={p.id} />
+            <FriendButton relation={relation} userId={p.id} name={p.display_name} />
           )
         }
       />
+      {sp.invited === "1" && <InvitedNote relation={relation.state} name={p.display_name} />}
       {relation.state !== "self" && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
           <ReportButton userId={p.id} />

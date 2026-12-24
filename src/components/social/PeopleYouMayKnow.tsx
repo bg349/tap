@@ -25,7 +25,7 @@ export async function PeopleYouMayKnow({ limit = 6, title = "People you may know
                 </span>
               </span>
             </Link>
-            <FriendButton relation={{ state: "none" }} userId={p.id} />
+            <FriendButton relation={{ state: "none" }} userId={p.id} name={p.displayName} />
           </li>
         ))}
       </ul>

@@ -164,7 +164,10 @@ const rpcs = {
   unverified_sources: () => [],
   stale_syncs: () => [],
   people_you_may_know: () => [],
-  search_people: () => [],
+  search_people: (b) => {
+    const q = String(b.p_q ?? "").toLowerCase();
+    return state.db.profiles.filter((p) => p.id !== state.who && (p.handle.includes(q) || p.display_name.toLowerCase().includes(q))).slice(0, b.max_rows ?? 20);
+  },
   // Same rule as the real function: own apps, or a friend's verified, unpaused apps shared with friends.
   profile_linked_apps: (b) => {
     const uid = state.who;

@@ -369,3 +369,19 @@ test("profile cover only tints with lively colours", async () => {
   assert.equal(livelyColor("#ffffff"), false);
   assert.equal(livelyColor("var(--brand)"), false);
 });
+
+import { cleanSearch, rankPeople } from "../src/lib/social/search-query.ts";
+
+test("friend search: @names, pasted links and spaces all find the person", () => {
+  assert.equal(cleanSearch("  @Nova "), "Nova");
+  assert.equal(cleanSearch("https://taplive.app/invite/Nova_Q?x=1"), "nova_q");
+  assert.equal(cleanSearch("taplive.app/u/bob"), "bob");
+  assert.equal(cleanSearch("Bob Stone"), "Bob Stone");
+  assert.equal(cleanSearch("x".repeat(60)).length, 30);
+});
+
+test("friend search: exact username first, then prefix, then the rest in order", () => {
+  const p = (handle: string, displayName: string) => ({ handle, displayName });
+  const out = rankPeople([p("zed", "Bob Stone"), p("bobby", "Robert"), p("bob", "Someone")], "bob").map((x) => x.handle);
+  assert.deepEqual(out, ["bob", "bobby", "zed"]);
+});
