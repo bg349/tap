@@ -72,7 +72,7 @@ export function Board({ rows, unit, emoji, source, friendCount, counts, windowLa
               style={{ animationDelay: `${Math.min(i, 10) * 50}ms` }}
             >
               <span className="w-8 shrink-0 text-center text-lg font-bold text-[var(--muted)]">
-                {rank ? (rank <= 3 ? <span aria-label={`${tied ? "Tied for rank" : "Rank"} ${rank}`}>{MEDAL[rank - 1]}</span> : <span aria-label={`${tied ? "Tied for rank" : "Rank"} ${rank}`}>{rank}</span>) : "–"}
+                {rank ? (rank === 1 || (rank <= 3 && !tied) ? <span aria-label={`${tied ? "Tied for rank" : "Rank"} ${rank}`}>{MEDAL[rank - 1]}</span> : <span aria-label={`${tied ? "Tied for rank" : "Rank"} ${rank}`}>{rank}</span>) : "–"}
                 {tied && <span aria-hidden className="block text-[9px] font-semibold uppercase tracking-wide">tied</span>}
               </span>
               <Link href={`/u/${r.person.handle}`} className="flex min-w-0 flex-1 items-center gap-3">

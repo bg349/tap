@@ -323,6 +323,27 @@ async function journeys(browser, label, opts) {
     expect((await box.inputValue()) === "Keep me please", "the draft was lost after a refused comment");
     await fetch(`${MOCK}/__fail?clear=1`);
   });
+  // The sticky "Live taps" pill floats over cards of either shade: its text must stay readable at every scroll position.
+  await step(me, "home: sticky status pill readable at every scroll position", async () => {
+    await go(me, "/");
+    await me.waitForTimeout(1500);
+    for (const scheme of ["light", "dark"]) {
+      await me.emulateMedia({ colorScheme: scheme });
+      await me.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
+      const height = await me.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += 120) {
+        await me.evaluate((v) => window.scrollTo(0, v), y);
+        const bad = await me.evaluate(async (src) => {
+          if (!window.axe) (0, eval)(src);
+          const r = await window.axe.run(document, { runOnly: ["color-contrast"] });
+          return r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(" ")));
+        }, AXE_SOURCE);
+        if (bad.length) { fail(`${label}/status pill`, `[${scheme}] low contrast at scroll ${y}px: ${bad.slice(0, 3).join(", ")}`); break; }
+      }
+    }
+    await me.emulateMedia({ colorScheme: null });
+    await me.evaluate(() => window.scrollTo(0, 0));
+  });
   await step(me, "friend request", async () => {
     await go(me, "/friends");
     await me.getByText(/Eve Hollis/).first().waitFor({ timeout: 8000 });

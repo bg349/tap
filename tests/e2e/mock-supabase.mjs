@@ -12,11 +12,15 @@ const P = (n, handle, name) => ({
   onboarded: true, hide_from_leaderboards: false, tapcap_days: null, sharing_paused: false, created_at: iso(Date.now() - 30 * DAY),
 });
 
+// TAP_MOCK_BIG=1 (screenshots only): five friends with ties, a one-app one-tap friend and a heavy single-app listener.
+const BIG = process.env.TAP_MOCK_BIG === "1";
+
 function seed(now = Date.now()) {
   const people = [
     { ...P(1, "ada", "Ada Lovelace"), id: ME.id },
     P(2, "bob", "Bob Stone"), P(3, "cam", "Cam Reyes"), P(4, "dee", "Dee Park"), P(5, "eve", "Eve Hollis"), P(6, "fay", "Fay Ito"),
     { ...P(7, "nova", "Nova Quinn"), id: NEWBIE.id }, // a brand-new account: no apps, no friends
+    ...(BIG ? [P(8, "gus", "Gus Mora"), P(9, "hal", "Hal Vance")] : []),
   ];
   const id = (n) => people[n - 1].id;
   const item = (n, user, source, kind, title, detail, minsAgo, payload = {}) => ({
@@ -34,11 +38,30 @@ function seed(now = Date.now()) {
     item(8, 3, "letterboxd", "film", "Past Lives", "Watched · ★★★★½", 800, {}),
     item(9, 4, "duolingo", "milestone", "7 day streak", "Spanish", 1500, {}),
   ];
+  const extraConns = [];
+  const extraFriends = [];
+  if (BIG) {
+    const H = 60;
+    const add = (n, user, source, kind, title, detail, minsAgo, payload = {}) => items.push(item(n, user, source, kind, title, detail, minsAgo, payload));
+    let k = 100;
+    // Bob: songs on three days. Cam: chess on two days. Dee: two days of Steam/Duolingo. Gus: 30 songs in one day plus one more day.
+    for (const d of [0, 1, 2]) add(k++, 2, "listenbrainz", "track", "Song", "Artist", 30 + d * 24 * H, { artist: "Artist", track: `Song ${d}` });
+    for (const d of [0, 3]) add(k++, 3, "chesscom", "game", "Won", "Rapid", 50 + d * 24 * H, { outcome: "win", timeClass: "rapid", rating: 1200, delta: 8 });
+    for (const d of [1, 2]) add(k++, 4, "duolingo", "milestone", "Streak", "Spanish", 20 + d * 24 * H, { streak: 7 + d });
+    for (let i = 0; i < 30; i++) add(k++, 8, "listenbrainz", "track", "Song", "Same Band", 10 + i, { artist: "Same Band", track: `Track ${i}` });
+    add(k++, 8, "listenbrainz", "track", "Song", "Same Band", 10 + 2 * 24 * H, { artist: "Same Band", track: "Old" });
+    add(k++, 6, "letterboxd", "film", "Heat", "Watched · ★★★★", 90, {});
+    for (const [n, source] of [[2, "listenbrainz"], [3, "chesscom"], [4, "duolingo"], [8, "listenbrainz"], [6, "letterboxd"]]) {
+      extraConns.push({ id: `bx${n}${source}`, user_id: id(n), source, external_username: `u${n}`, audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 9 * DAY), fail_count: 0 });
+    }
+    for (const [i, n] of [[5, 6], [6, 8], [7, 9]]) extraFriends.push({ id: `fb${i}`, requester: id(1), addressee: id(n), status: "accepted", created_at: iso(now - 6 * DAY) });
+  }
   return {
     people,
     profiles: people,
     items,
     connections: [
+      ...extraConns,
       { id: "c1", user_id: id(1), source: "listenbrainz", external_username: "ada", audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 5 * DAY), last_synced_at: iso(now - 600_000), fail_count: 0 },
       { id: "c2", user_id: id(1), source: "lichess", external_username: "ada_l", audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 5 * DAY), last_synced_at: iso(now - 600_000), fail_count: 0 },
       { id: "c3", user_id: id(2), source: "listenbrainz", external_username: "bob", audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 9 * DAY), fail_count: 0 },
@@ -47,6 +70,7 @@ function seed(now = Date.now()) {
         { id: `cx${i}`, user_id: id(n), source, external_username: name, audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 9 * DAY), fail_count: 0 })),
     ],
     friendships: [
+      ...extraFriends,
       { id: "f1", requester: id(1), addressee: id(2), status: "accepted", created_at: iso(now - 9 * DAY) },
       { id: "f2", requester: id(3), addressee: id(1), status: "accepted", created_at: iso(now - 8 * DAY) },
       { id: "f3", requester: id(1), addressee: id(4), status: "accepted", created_at: iso(now - 7 * DAY) },
