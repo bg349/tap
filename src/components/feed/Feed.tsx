@@ -66,10 +66,10 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
   const unsure = friendsFailed || setupFailed;
   // Without a friend list we cannot tell a new account from a busy one: no setup nudges or offers then.
   const offer = unsure ? null : await pickOffer(supabase, userId, setup);
-  // Someone who already has an app linked and left another half-done gets one calm reminder (the Get gettingStarted card covers a first link).
+  // Someone who already has an app linked and left another half-done gets one calm reminder (the Get started card covers a first link).
   const finishSeen = unsure ? new Set<string>() : await dismissedOffers(userId);
   const finish = !unsure && setup.verified.length > 0 ? (setup.unfinished ?? []).find((u) => !finishSeen.has(`finish-${u.source}`)) : undefined;
-  // Home shows one prompt at a time: the Get gettingStarted card comes first and holds back every other nudge.
+  // Home shows one prompt at a time: the Get started card comes first and holds back every other nudge.
   const gettingStarted = !unsure && !(setup.verified.length > 0 && setup.friends > 0);
   const mine = mySets(myRows);
   const now = currentTime();
@@ -147,7 +147,7 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
     supabase.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).eq("user_id", userId),
   ]);
   const rows = (conns ?? []) as { source: string; verified_at: string | null; verify_code: string | null; verify_expires_at: string | null }[];
-  // Links that were gettingStarted and never finished (not Steam/Spotify, which have no code; not apps that are switched off).
+  // Links that were started and never finished (not Steam/Spotify, which have no code; not apps that are switched off).
   const unfinished = rows
     .filter((r) => !r.verified_at && isCodeSource(r.source) && r.source !== "xbox" && !isShelved(r.source))
     .map((r) => ({ source: r.source, name: nameOf(r.source), expired: !r.verify_code || (r.verify_expires_at ? Date.parse(r.verify_expires_at) < Date.now() : false) }));
@@ -157,13 +157,13 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
     pending: unfinished[0]?.name ?? null,
     pendingExpired: unfinished[0]?.expired ?? false,
     pushOn: (count ?? 0) > 0,
-    /** The connections read failed: "nothing linked" would be a guess, so the Get gettingStarted card stays away. */
+    /** The connections read failed: "nothing linked" would be a guess, so the Get started card stays away. */
     failed: Boolean(connsError),
   };
 }
 
 /**
- * At most one suggestion, and never while the "Get gettingStarted" card is showing. After a first friend
+ * At most one suggestion, and never while the "Get started" card is showing. After a first friend
  * exists: turn on notifications, then (once that is settled) start a circle. Each is shown once.
  */
 async function pickOffer(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, s: SetupState): Promise<OfferKind | null> {
