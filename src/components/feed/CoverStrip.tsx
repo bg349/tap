@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DeleteItemButton } from "./DeleteItemButton";
 
-export type StripItem = { id: string; src: string | null; title: string; artist: string; ago: string };
+export type StripItem = { id: string; src: string | null; title: string; artist: string; ago: string; rating?: string; review?: string };
 
 /** Horizontally scrolling covers. Tap one to see its title/artist (touch has no hover) and, on your own posts, remove it. */
 export function CoverStrip({ items, accent, w, h, canDelete }: { items: StripItem[]; accent: string; w: number; h: number; canDelete: boolean }) {
@@ -42,6 +42,8 @@ export function CoverStrip({ items, accent, w, h, canDelete }: { items: StripIte
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-semibold">{cur.title}</p>
             <p className="truncate text-xs text-white/70">{cur.artist}{cur.artist && cur.ago ? " · " : ""}{cur.ago}</p>
+            {cur.rating && <p className="mt-0.5 text-sm tracking-wide text-[#00e054]">{cur.rating}</p>}
+            {cur.review && <p className="mt-1 text-sm italic text-white/85">“{cur.review}”</p>}
           </div>
           {canDelete && <DeleteItemButton itemId={cur.id} />}
         </div>

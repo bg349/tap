@@ -11,6 +11,11 @@ const artOf = (p: FeedPost): string | null => {
   const v = pl.imageUrl ?? pl.poster ?? pl.image;
   return typeof v === "string" && v.startsWith("http") ? v : null;
 };
+const starStr = (r: unknown) => (typeof r === "number" && r > 0 ? "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "") : undefined);
+const reviewOf = (p: FeedPost) => {
+  const v = (p.payload as Record<string, unknown> | null)?.review;
+  return typeof v === "string" && v ? v : undefined;
+};
 const POSTER = new Set(["letterboxd"]);
 const MAX_COVERS = 16;
 const MUSIC = new Set(["lastfm", "spotify"]);
@@ -109,6 +114,7 @@ export function GroupVisual({ posts, detail, accent, live = false, isMe = false,
             </p>
             <p className="mt-1 line-clamp-2 text-lg font-bold leading-snug text-white">{tidy(top.title ?? "", 60)}</p>
             {sub && <p className="mt-0.5 truncate text-sm text-white/70">{sub}</p>}
+            {poster && starStr(top.payload?.rating) && <p className="mt-0.5 text-sm tracking-wide text-[#00e054]">{starStr(top.payload?.rating)}</p>}
           </div>
           {music && isMe && <DeleteItemButton itemId={top.id} />}
         </div>
@@ -117,9 +123,10 @@ export function GroupVisual({ posts, detail, accent, live = false, isMe = false,
             <span key={c} className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">{c}</span>
           ))}
         </div>
+        {poster && reviewOf(top) && <p className="mt-3 line-clamp-4 text-sm italic text-white/85">“{reviewOf(top)}”</p>}
         {rest.length > 0 && (
           <CoverStrip
-            items={(music ? rest : rest.slice(0, MAX_COVERS)).map((p) => ({ id: p.id, src: artOf(p), title: p.title ?? "", artist: artistOf(p), ago: now ? timeAgo(p.occurredAt, now) : "" }))}
+            items={(music ? rest : rest.slice(0, MAX_COVERS)).map((p) => ({ id: p.id, src: artOf(p), title: p.title ?? "", artist: artistOf(p), ago: now ? timeAgo(p.occurredAt, now) : "", rating: poster ? starStr(p.payload?.rating) : undefined, review: poster ? reviewOf(p) : undefined }))}
             accent={accent}
             w={poster ? 44 : 56}
             h={poster ? 66 : 56}

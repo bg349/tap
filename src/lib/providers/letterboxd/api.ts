@@ -67,7 +67,7 @@ export function parseFeed(xml: string): Film[] {
       rewatch: tag(item, "letterboxd:rewatch") === "Yes",
       url: link,
       poster: desc.match(/<img src="([^"]+)"/)?.[1] ?? null,
-      review: text && !/^Watched on /i.test(text) ? text.slice(0, 280) : null,
+      review: text && !/^Watched on /i.test(text) ? text.slice(0, 500) : null,
       watchedAt: when.toISOString(),
     });
   }

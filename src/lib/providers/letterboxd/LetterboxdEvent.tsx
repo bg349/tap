@@ -12,7 +12,7 @@ export function LetterboxdEvent({ item }: { item: FeedItem }) {
       icon="🎬"
       title={item.title}
       sub={item.detail}
-      extra={p.review ? <p className="mt-1.5 line-clamp-2 text-sm italic text-[var(--fg)]/80">“{p.review}”</p> : undefined}
+      extra={p.review ? <p className="mt-1.5 line-clamp-4 text-sm italic text-[var(--fg)]/80">“{p.review}”</p> : undefined}
       href={p.url}
     />
   );
