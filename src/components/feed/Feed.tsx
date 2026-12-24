@@ -6,7 +6,7 @@ import { card } from "@/components/ui";
 import { loadPostsPage } from "@/lib/feed/queries";
 import { syncFeed } from "@/lib/feed/sync";
 import { loadFriendships } from "@/lib/social/queries";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createDetachedClient } from "@/lib/supabase/server";
 import { upcoming } from "@/lib/providers/registry";
 import { InviteButton } from "./InviteButton";
 import { GetStarted, type SetupState } from "./GetStarted";
@@ -51,7 +51,8 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
   const supabase = await createClient();
   // Show what is stored right away; refreshing stale accounts happens after the page is sent (the cron job and
   // LiveFeed's own refresh keep things current, and new items arrive through the "new activity" pill).
-  after(() => syncFeed(supabase).catch(() => {}));
+  const detached = await createDetachedClient();
+  after(() => syncFeed(detached).catch(() => {}));
   const [{ posts, more }, { friends }, myRows, setupBase] = await Promise.all([
     loadPostsPage(supabase, userId, { limit }),
     friendships ?? loadFriendships(supabase, userId),

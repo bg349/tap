@@ -41,3 +41,14 @@ export const getUser = cache(async () => {
   const { data } = await supabase.auth.getUser();
   return data.user;
 });
+
+/**
+ * A client for work that continues after the response is sent (next/server `after`). It carries a copy of the
+ * request's auth cookies, because request APIs are not available once the response is on its way.
+ */
+export async function createDetachedClient() {
+  await connection();
+  const snapshot = (await cookies()).getAll();
+  const { url, key } = supabaseConfig();
+  return createServerClient(url, key, { cookies: { getAll: () => snapshot, setAll() {} } });
+}
