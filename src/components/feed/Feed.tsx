@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { currentTime } from "@/lib/feed/time";
 import Link from "next/link";
 import { EmptyArt } from "@/components/EmptyArt";
@@ -46,11 +47,18 @@ export function FeedSkeleton() {
  * activity from you and your friends (privacy is enforced by the database).
  * Render inside <Suspense>. Pass `userId` of the signed-in user.
  */
-export async function Feed({ userId, limit = 40 }: { userId: string; limit?: number }) {
+export async function Feed({ userId, limit = 40, friendships }: { userId: string; limit?: number; friendships?: ReturnType<typeof loadFriendships> }) {
   const supabase = await createClient();
-  await Promise.race([syncFeed(supabase), new Promise((r) => setTimeout(r, 7000))]).catch(() => {});
-  const [{ posts, more }, { friends }, myRows] = await Promise.all([loadPostsPage(supabase, userId, { limit }), loadFriendships(supabase, userId), loadCompareRows(supabase, userId)]);
-  const setup = await loadSetup(supabase, userId, friends.length);
+  // Show what is stored right away; refreshing stale accounts happens after the page is sent (the cron job and
+  // LiveFeed's own refresh keep things current, and new items arrive through the "new activity" pill).
+  after(() => syncFeed(supabase).catch(() => {}));
+  const [{ posts, more }, { friends }, myRows, setupBase] = await Promise.all([
+    loadPostsPage(supabase, userId, { limit }),
+    friendships ?? loadFriendships(supabase, userId),
+    loadCompareRows(supabase, userId),
+    loadSetup(supabase, userId),
+  ]);
+  const setup = { ...setupBase, friends: friends.length };
   const offer = await pickOffer(supabase, userId, setup);
   const mine = mySets(myRows);
   const now = currentTime();
@@ -127,7 +135,7 @@ export async function Feed({ userId, limit = 40 }: { userId: string; limit?: num
 const nameOf = (s: string) => CODE_SERVICES[s as CodeSource]?.name ?? s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Where a new account is in setup. Failures fall back to "nothing done" so the card still guides them. */
-async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, friends: number): Promise<SetupState> {
+async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Omit<SetupState, "friends">> {
   const [{ data: conns }, { count }] = await Promise.all([
     supabase.from("connections").select("source, verified_at, verify_code, verify_expires_at").eq("user_id", userId),
     supabase.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).eq("user_id", userId),
@@ -136,7 +144,6 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
   return {
     verified: rows.filter((r) => r.verified_at).map((r) => nameOf(r.source)),
     pending: rows.find((r) => !r.verified_at && r.verify_code) ? nameOf(rows.find((r) => !r.verified_at && r.verify_code)!.source) : null,
-    friends,
     pushOn: (count ?? 0) > 0,
   };
 }

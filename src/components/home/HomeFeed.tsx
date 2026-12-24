@@ -27,28 +27,30 @@ export async function HomeFeed({ notice, limit = 40 }: { notice?: string; limit?
     user.email?.split("@")[0] ||
     "You";
 
+  // Loaded once and shared by the stories row and the feed (both need the friend list).
+  const friendships = createClient().then((sb) => loadFriendships(sb, user.id));
   return (
     <AppShell>
       {notice && <p role="status" className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm font-medium">{notice}</p>}
       <Suspense fallback={<div className="h-24" />}>
-        <Friends userId={user.id} name={name} />
+        <Friends userId={user.id} name={name} friendships={friendships} />
       </Suspense>
       <Suspense fallback={null}>
         <div className="mt-4"><GroupTabs /></div>
       </Suspense>
       <div className="mt-5">
         <Suspense fallback={<FeedSkeleton />}>
-          <Feed userId={user.id} limit={limit} />
+          <Feed userId={user.id} limit={limit} friendships={friendships} />
         </Suspense>
       </div>
     </AppShell>
   );
 }
 
-async function Friends({ userId, name }: { userId: string; name: string }) {
+async function Friends({ userId, name, friendships }: { userId: string; name: string; friendships: ReturnType<typeof loadFriendships> }) {
   const supabase = await createClient();
   const [{ friends }, { data: me }] = await Promise.all([
-    loadFriendships(supabase, userId),
+    friendships,
     supabase.from("profiles").select("display_name,avatar_url,handle").eq("id", userId).maybeSingle(),
   ]);
   const now = currentTime();
@@ -76,8 +78,7 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     const t = latest.get(f.id) ?? 0;
     return { id: f.id, handle: f.handle, name: f.displayName, avatarUrl: f.avatarUrl, active: now - t < 15 * 60_000, hasNew: now - t < 24 * 3600_000 };
   });
-  const streaks = await loadStreaks(supabase, ids, tz);
-  const myNumbers = await tapcapNumbers(supabase, userId, tz);
+  const [streaks, myNumbers] = await Promise.all([loadStreaks(supabase, ids, tz), tapcapNumbers(supabase, userId, tz)]);
   const myNo = myNumbers.get(dayKey(now, tz));
   const tapcapOpen = isTapcapOpen(dayKey(now, tz), now, tz); // stories stay live all day; only the TapCap card waits for 8 PM
   const mk = (id: string, handle: string, nm: string, avatarUrl?: string | null): Story | null => {

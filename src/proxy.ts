@@ -18,9 +18,11 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
-  const user = data.user;
-  if (!user) return response;
+  // Reads the signed session locally (refreshing it when it expires) instead of asking Supabase on every request.
+  // Pages still verify the user with Supabase (getUser) before showing anything private, and the database enforces access.
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return response;
 
   // Signed-in users without a finished profile go to onboarding. A cookie caches
   // "done" so most requests skip the database. Lookup failures never block anyone.
@@ -30,7 +32,7 @@ export async function proxy(request: NextRequest) {
   );
   if (exempt || request.cookies.get("tap_onboarded")?.value === "1") return response;
 
-  const { data: profile, error } = await supabase.from("profiles").select("onboarded").eq("id", user.id).maybeSingle();
+  const { data: profile, error } = await supabase.from("profiles").select("onboarded").eq("id", userId).maybeSingle();
   if (error) return response;
   if (profile?.onboarded) {
     response.cookies.set("tap_onboarded", "1", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });

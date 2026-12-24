@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { connection } from "next/server";
 
 export function supabaseConfig() {
@@ -34,8 +35,9 @@ export async function createClient() {
 }
 
 /** The signed-in user, or null. Verified with Supabase Auth, not just read from the cookie. */
-export async function getUser() {
+export const getUser = cache(async () => {
+  // One auth round trip per request, however many components ask who is signed in (React cache is per request, never shared between people).
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return data.user;
-}
+});

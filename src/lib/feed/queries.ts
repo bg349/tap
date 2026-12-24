@@ -62,18 +62,24 @@ export async function loadPostsPage(
   const rows = all.slice(0, limit);
   if (!rows.length) return { posts: [], more: false };
 
-  const { data: rx } = await supabase
-    .from("reactions")
-    .select("item_id,user_id,emoji")
-    .in("item_id", rows.map((r) => r.id));
-  // Comment counts (zero if the comments table isn't there yet).
-  const { data: cm } = await supabase
-    .from("comments")
-    .select("item_id,body,created_at,profiles!comments_user_id_fkey(display_name)")
-    .in("item_id", rows.map((r) => r.id))
-    .order("created_at", { ascending: false })
-    .returns<{ item_id: string; body: string; created_at: string; profiles: { display_name: string } | null }[]>();
-  const { data: caps } = await supabase.from("item_captions").select("item_id,body").in("item_id", rows.map((r) => r.id));
+  const ids = rows.map((r) => r.id);
+  const authors = [...new Set(rows.map((r) => r.user_id))];
+  // Independent lookups run together: one wait instead of five.
+  const [{ data: rx }, { data: cm }, { data: caps }, tz] = await Promise.all([
+    supabase.from("reactions").select("item_id,user_id,emoji").in("item_id", ids),
+    // Comment counts (zero if the comments table isn't there yet).
+    supabase
+      .from("comments")
+      .select("item_id,body,created_at,profiles!comments_user_id_fkey(display_name)")
+      .in("item_id", ids)
+      .order("created_at", { ascending: false })
+      .returns<{ item_id: string; body: string; created_at: string; profiles: { display_name: string } | null }[]>(),
+    supabase.from("item_captions").select("item_id,body").in("item_id", ids),
+    viewerTz(),
+  ]);
+  const streaksP = loadStreaks(supabase, authors, tz);
+  // Apps linked without proof are tagged. The function exists only after pending-sql/instant_link.sql; before it, nothing is tagged.
+  const unvP = supabase.rpc("unverified_sources", { p_users: authors });
   const captions = new Map<string, string>((caps ?? []).map((c: { item_id: string; body: string }) => [c.item_id, c.body]));
   const commentCounts = new Map<string, number>();
   const latest = new Map<string, { name: string; body: string }>();
@@ -89,10 +95,7 @@ export async function loadPostsPage(
     byItem.set(r.item_id, list);
   }
 
-  const authors = [...new Set(rows.map((r) => r.user_id))];
-  const streaks = await loadStreaks(supabase, authors, await viewerTz());
-  // Apps linked without proof are tagged. The function exists only after pending-sql/instant_link.sql; before it, nothing is tagged.
-  const { data: unv } = await supabase.rpc("unverified_sources", { p_users: authors });
+  const [streaks, { data: unv }] = await Promise.all([streaksP, unvP]);
   const unverified = new Set(((unv ?? []) as { user_id: string; source: string }[]).map((u) => `${u.user_id}:${u.source}`));
   const posts = rows.map((r) => {
     const list = byItem.get(r.id) ?? [];
