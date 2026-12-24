@@ -84,11 +84,7 @@ function Landing() {
 
         <section className="mt-24 grid gap-4 sm:grid-cols-3">
           {[
-<<<<<<< HEAD
             ["1", "Link your apps", "Connect chess.com, Lichess, Letterboxd, Duolingo and more. Public data only, no passwords. Everything starts private to you."],
-=======
-            ["1", "Link your apps", "Connect chess.com, Lichess, ListenBrainz, Letterboxd and more. Public data only, no passwords. Everything starts private to you."],
->>>>>>> fd33fdd (Polish: bigger touch areas, no iOS input zoom, theme-color matches page, wording)
             ["2", "Add your friends", "Add friends by handle and choose which of your accounts they can see. Each one starts as only you."],
             ["3", "Watch it happen", "Games, songs and films from your friends gather in one calm feed, refreshed whenever you open Tap."],
           ].map(([n, t, d]) => (
