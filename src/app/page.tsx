@@ -38,7 +38,7 @@ function Landing() {
   const [primary] = providers;
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <main className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-6 sm:py-8">
+      <main data-wide className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-6 sm:py-8">
         <span className="rings static -right-40 top-10 hidden w-[44rem] md:block" aria-hidden><i /><i /><i /></span>
         <header className="flex items-center justify-between">
           <Logo />
