@@ -15,10 +15,6 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-export async function sendFriendRequest(userId: string) {
-  await requestFriend(userId);
-}
-
 export async function acceptFriendRequest(friendshipId: string) {
   await acceptFriend(friendshipId);
 }
