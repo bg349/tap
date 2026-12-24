@@ -7,7 +7,7 @@ import { PageHead, Logo } from "@/components/Logo";
 import { Board } from "@/components/leaderboard/Board";
 import { card } from "@/components/ui";
 import { viewerTz } from "@/lib/feed/streaks-query";
-import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
+import { LB_CATEGORIES, LB_RANGES, lbUnit, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
@@ -19,7 +19,7 @@ export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
       <header className="flex items-center justify-between">
         <Logo />
       </header>
-      <PageHead icon="leaderboard" title="Leaderboard" sub="Today's standings among you and your friends, resetting at your midnight. Each circle has its own board too." />
+      <PageHead icon="leaderboard" title="Leaderboard" sub="How you and your friends compare. Today resets at your midnight; Week and Month look back 7 and 30 days. Each circle has its own board too." />
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
@@ -79,7 +79,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
           </Link>
         ))}
       </div>
-      <Board key={`${cat}-${range}`} rows={boards[cat]} unit={meta.unit} emoji={meta.emoji} source={meta.source} friendCount={friendCount} />
+      <Board key={`${cat}-${range}`} rows={boards[cat]} unit={lbUnit(cat, range)} counts={meta.counts} windowLabel={range === "today" ? "today" : range === "all" ? "so far" : `this ${range}`} emoji={meta.emoji} source={meta.source} friendCount={friendCount} />
     </>
   );
 }

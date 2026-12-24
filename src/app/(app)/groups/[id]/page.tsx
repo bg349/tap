@@ -18,7 +18,7 @@ import { currentTime } from "@/lib/feed/time";
 import { deleteGroup, renameGroup, saveMembers } from "@/lib/social/group-actions";
 import { loadGroup } from "@/lib/social/groups";
 import { viewerTz } from "@/lib/feed/streaks-query";
-import { LB_CATEGORIES, LB_RANGES, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
+import { LB_CATEGORIES, LB_RANGES, lbUnit, loadLeaderboard, type LbCategory, type LbRange } from "@/lib/social/leaderboard";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Circle · Tap" };
@@ -159,7 +159,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
             <Link key={r.id} href={href(cat, r.id)} scroll={false} className={`rounded-full px-3 py-1 ${range === r.id ? "bg-[var(--fg)] text-[var(--bg)]" : "text-[var(--muted)]"}`}>{r.label}</Link>
           ))}
         </div>
-        <Board key={`${cat}-${range}`} rows={boards[cat]} unit={meta.unit} emoji={meta.emoji} source={meta.source} friendCount={friendCount} />
+        <Board key={`${cat}-${range}`} rows={boards[cat]} unit={lbUnit(cat, range)} counts={meta.counts} windowLabel={range === "today" ? "today" : range === "all" ? "so far" : `this ${range}`} emoji={meta.emoji} source={meta.source} friendCount={friendCount} />
       </>
     );
   }

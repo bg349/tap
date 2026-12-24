@@ -19,32 +19,43 @@ export const LB_RANGES: { id: LbRange; label: string; days: number | null }[] = 
   { id: "all", label: "All time", days: null },
 ];
 
-export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; source?: string; unit: string }[] = [
-  { id: "overall", label: "Overall", emoji: "🏆", unit: "taps" },
-  { id: "music", label: "Music", emoji: "🎧", source: "listenbrainz", unit: "songs" },
-  { id: "chess", label: "Chess", emoji: "♟️", source: "chesscom", unit: "wins" },
-  { id: "films", label: "Films", emoji: "🎬", source: "letterboxd", unit: "films" },
-  { id: "reddit", label: "Reddit", emoji: "💬", source: "reddit", unit: "posts & comments" },
-  { id: "duolingo", label: "Duolingo", emoji: "🔥", source: "duolingo", unit: "day streak" },
+export const LB_CATEGORIES: { id: LbCategory; label: string; emoji: string; source?: string; unit: string; counts: string }[] = [
+  { id: "overall", label: "Overall", emoji: "🏆", unit: "active days", counts: "Ranked by days you showed up (today: by apps you used), so a long playlist can't outweigh a chess game. Taps break ties. Only use one app? Its own tab is where you can lead." },
+  { id: "music", label: "Music", emoji: "🎧", source: "listenbrainz", unit: "songs", counts: "Songs played, as logged by ListenBrainz." },
+  { id: "chess", label: "Chess", emoji: "♟️", source: "chesscom", unit: "wins", counts: "Games won on chess.com or Lichess." },
+  { id: "films", label: "Films", emoji: "🎬", source: "letterboxd", unit: "films", counts: "Films logged on Letterboxd." },
+  { id: "reddit", label: "Reddit", emoji: "💬", source: "reddit", unit: "posts & comments", counts: "Posts and comments." },
+  { id: "duolingo", label: "Duolingo", emoji: "🔥", source: "duolingo", unit: "day streak", counts: "Your current Duolingo streak. It doesn't change with the range." },
 ];
+
+/** Overall's unit depends on the range: today there is only one day to show up on. */
+export const lbUnit = (cat: LbCategory, range: LbRange) =>
+  cat === "overall" && range === "today" ? "apps" : LB_CATEGORIES.find((c) => c.id === cat)!.unit;
 
 export interface LbRow {
   person: Person;
   isMe: boolean;
   score: number;
   sub: string;
+  /** Secondary order for equal scores (Overall: taps). Never changes the shared rank. */
+  tie?: number;
 }
 
-function metric(cat: LbCategory, r: Recap): { score: number; sub: string } {
+function metric(cat: LbCategory, r: Recap, range: LbRange): { score: number; sub: string; tie?: number } {
   switch (cat) {
-    case "overall":
-      return { score: r.total, sub: `${r.activeDays} active day${r.activeDays === 1 ? "" : "s"}` };
+    case "overall": {
+      // Same numbers as the profile: taps and active days. Rank by showing up, not by volume.
+      const taps = `${r.total} ${r.total === 1 ? "tap" : "taps"}`;
+      return range === "today"
+        ? { score: r.sources.length, sub: taps, tie: r.total }
+        : { score: r.activeDays, sub: taps, tie: r.total };
+    }
     case "music":
       return { score: r.songs, sub: mostPlayedLine(r, "") };
     case "chess":
       return {
         score: r.chess?.wins ?? 0,
-        sub: r.chess ? modeBreakdown(r.chess.modes) || `${r.chess.games} games` : "",
+        sub: r.chess ? (r.chess.modes.length > 1 ? modeBreakdown(r.chess.modes) : `${r.chess.games} ${r.chess.games === 1 ? "game" : "games"}`) : "",
       };
     case "films":
       return { score: r.films.count, sub: r.films.avgRating != null ? `avg ★ ${r.films.avgRating}` : "" };
@@ -122,11 +133,11 @@ export async function loadLeaderboard(
     boards[c.id] = people
       .map((person) => {
         const recap = byUser.get(person.id);
-        const m = recap ? metric(c.id, recap) : { score: 0, sub: "" };
+        const m = recap ? metric(c.id, recap, range) : { score: 0, sub: "" };
         return { person, isMe: person.id === me.id, ...m };
       })
       .filter((r) => r.score > 0 || r.isMe)
-      .sort((a, b) => b.score - a.score || a.person.displayName.localeCompare(b.person.displayName));
+      .sort((a, b) => b.score - a.score || (b.tie ?? 0) - (a.tie ?? 0) || a.person.displayName.localeCompare(b.person.displayName));
   }
   return { boards, friendCount: people.length - 1 };
 }
