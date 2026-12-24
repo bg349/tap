@@ -484,3 +484,8 @@ html[data-kb] .tabbar, html[data-kb] [aria-label="Music preview player"] { displ
 
 /* Very large text sizes: a long word in a heading wraps instead of pushing the page sideways. */
 h1, h2, h3 { overflow-wrap: break-word; }
+
+/* TapCap dial: bars draw once, the first time a day is opened. */
+@keyframes tap-dial { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+.dial-draw .dial-bar { animation: tap-dial .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .dial-draw .dial-bar { animation: none; } }

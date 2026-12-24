@@ -584,6 +584,8 @@ async function journeys(browser, label, opts) {
     await go(late, "/tapcap");
     await late.getByText(/Teardrop|Massive Attack|songs?|tracks?|plays?|games?/i).first().waitFor({ timeout: 8000 });
     expect(!(await late.getByText(/opens at 8 ?PM|unlocks in/i).count()), "TapCap still shows as locked after 8 PM");
+    await late.getByRole("img", { name: /^Taps by hour/ }).waitFor({ timeout: 8000 }); // the shape of the day
+    await shots(late, "tapcap-shape");
   });
   await step(late, "feed after 8 PM", async () => { await go(late, "/"); await late.getByText(/Midnight City|Won vs rival99|Hades II/).first().waitFor({ timeout: 8000 }); });
   await late.context().close();

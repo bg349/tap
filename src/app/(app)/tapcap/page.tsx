@@ -8,6 +8,7 @@ import { card } from "@/components/ui";
 import { TapcapView, type TapcapDay } from "@/components/tapcap/TapcapView";
 import { breakdownOf, buildSlides, storySig } from "@/lib/feed/stories";
 import { isNowPlaying } from "@/lib/feed/music";
+import { shapesByDay, usualFor } from "@/lib/tapcap/shape";
 import { dayNote, type DayTotals } from "@/lib/tapcap/context";
 import { milestoneFor, tapcapLabel, tapcapNumbers } from "@/lib/tapcap/number";
 import { viewerTz } from "@/lib/feed/streaks-query";
@@ -80,6 +81,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
     const groups = breakdownOf(list.filter((x) => !isNowPlaying(x.source, x.kind)));
     totals.set(k, { taps: groups.reduce((n, g) => n + g.n, 0), groups });
   }
+  const shapes = shapesByDay(byDay, tz);
   const days: TapcapDay[] = [];
   for (let i = 0; i < DAYS; i++) {
     const day = addDays(today, -i);
@@ -90,7 +92,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tapcap">["s
     if (!slides.length) continue;
     const pretty = day === today ? "today" : new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     days.push({
-      day, count: totals.get(day)?.taps ?? items.length,
+      day, count: totals.get(day)?.taps ?? items.length, shape: shapes.get(day)!, usual: usualFor(day, shapes),
       story: {
         userId: "__me__", handle: p.handle, name: "You", sig: storySig(items), day,
         label: tapcapLabel(numbers.get(day), pretty), tapcapNo: numbers.get(day), milestone: milestoneFor(numbers.get(day)), note: dayNote(totals, day), slides,

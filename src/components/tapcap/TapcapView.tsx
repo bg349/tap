@@ -8,11 +8,13 @@ import type { Story } from "@/lib/feed/stories";
 import { cardDataFromStory, drawTapcapCard, saveTapcapCard } from "@/lib/tapcap/card";
 import dynamic from "next/dynamic";
 import { TapcapCountdown } from "./TapcapCountdown";
+import { DayRecord, MiniDial } from "./DayRecord";
+import type { DayShape, Usual } from "@/lib/tapcap/shape";
 
 // Only needed once someone opens a story, so keep it out of the first-load bundle.
 const StoryViewer = dynamic(() => import("@/components/stories/StoryViewer").then((m) => m.StoryViewer), { ssr: false });
 
-export type TapcapDay = { day: string; count: number; story: Story };
+export type TapcapDay = { day: string; count: number; story: Story; shape: DayShape; usual: Usual | null };
 
 function pretty(day: string, today: string) {
   if (day === today) return "Today";
@@ -68,15 +70,17 @@ export function TapcapView({ days, today, initial, me, lockedUntil = null, quiet
   const pastChips = (
     <section className={`${card} mt-8`}>
       <div className="eyebrow mb-3">Past TapCaps</div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
         {lockedUntil && <button type="button" onClick={() => setSel(null)} aria-pressed={!cur}
-          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${!cur ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
-          Today · 8 PM
+          className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[11px] font-medium transition-colors ${!cur ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
+          <span className="grid h-11 place-items-center text-lg font-extrabold" aria-hidden>8 PM</span>Today
         </button>}
         {days.map((d) => (
-          <button key={d.day} type="button" onClick={() => setSel(d.day)} aria-pressed={d.day === sel}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${d.day === sel ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
-            {d.story.tapcapNo ? `No. ${d.story.tapcapNo} · ` : ""}{pretty(d.day, today)}
+          <button key={d.day} type="button" onClick={() => setSel(d.day)} aria-pressed={d.day === sel} aria-label={`${d.story.tapcapNo ? `No. ${d.story.tapcapNo}, ` : ""}${pretty(d.day, today)}, ${d.count} ${d.count === 1 ? "tap" : "taps"}`}
+            className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-2 text-[11px] font-medium transition-colors ${d.day === sel ? "border-transparent bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--brand)] hover:text-[var(--fg)]"}`}>
+            <MiniDial shape={d.shape} active={d.day === sel} />
+            <span className={`text-sm font-extrabold leading-none ${d.day === sel ? "" : "text-[var(--fg)]"}`}>{d.story.tapcapNo ? `No. ${d.story.tapcapNo}` : pretty(d.day, today)}</span>
+            {d.story.tapcapNo ? <span>{pretty(d.day, today)}</span> : null}
           </button>
         ))}
       </div>
@@ -162,6 +166,8 @@ export function TapcapView({ days, today, initial, me, lockedUntil = null, quiet
           <button type="button" onClick={() => setReplay(true)} className="h-11 rounded-full border border-[var(--border)] text-sm font-medium hover:border-[var(--brand)]">▶ Replay as story</button>
         </div>
       </section>
+
+      <DayRecord day={cur.day} shape={cur.shape} usual={cur.usual} />
 
       {days.length > 1 && (
         <section className={`${card} mt-8`}>

@@ -75,7 +75,7 @@ export const GROUPS: Record<string, { key: string; emoji: string; label: string 
   wordle: { key: "wordle", emoji: "🟩", label: "Wordle" },
 };
 /** Apps whose rows are game sessions: one tap per game, however many times its playtime changed. */
-const GAME_SOURCES = ["roblox", "steam", "xbox"];
+export const GAME_SOURCES = ["roblox", "steam", "xbox"];
 export function breakdownOf(items: FeedItem[]): NonNullable<Slide["breakdown"]> {
   const m = new Map<string, { key: string; emoji: string; label: string; n: number; unit?: string }>();
   const games = new Set<string>();

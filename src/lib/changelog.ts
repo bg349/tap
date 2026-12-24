@@ -50,6 +50,16 @@ const WORDLE: Release[] = process.env.WORDLE_ENABLED === "1" ? [
 
 export const RELEASES: Release[] = [
   {
+    version: "1.81.0",
+    date: "2026-12-24",
+    title: "The shape of your day",
+    notes: [
+      "TapCap now shows your day as a 24-hour dial: when you started, when you peaked, when you finished.",
+      "Once there are a few weeks of history, each app is set against your usual day of the week.",
+      "Your archive is a wall of little dials, one per TapCap.",
+    ],
+  },
+  {
     version: "1.80.0",
     date: "2026-12-24",
     title: "A tidier Tap",

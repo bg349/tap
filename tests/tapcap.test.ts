@@ -53,3 +53,21 @@ test("chess facts: no opponent names, no negative rating row", () => {
   assert.doesNotMatch(text, /Rating/);
   assert.match(text, /against a 1701/);
 });
+
+import { shapeOfDay, usualFor, upBy } from "../src/lib/tapcap/shape.ts";
+{
+  const it = (source: string, at: string, kind = "track", title = "x") => ({ id: at + source, source, kind, title, detail: null, payload: {}, occurredAt: at }) as never;
+  test("shapeOfDay: hours in the viewer's zone, first/last, one clear peak", () => {
+    const s = shapeOfDay([it("lichess", "2026-12-01T20:05:00Z", "game"), it("lichess", "2026-12-01T20:40:00Z", "game"), it("lichess", "2026-12-01T20:50:00Z", "game"), it("lastfm", "2026-12-01T23:30:00Z")], "America/New_York");
+    assert.equal(s.hours[15], 3); assert.equal(s.peak, 15); assert.equal(s.first, "3:05 PM"); assert.equal(s.last, "6:30 PM");
+    assert.equal(s.total, 4); assert.equal(s.lead[15], "chess");
+  });
+  test("usualFor needs 3 earlier same-weekday days; upBy only reports clear good news", () => {
+    const m = new Map<string, ReturnType<typeof shapeOfDay>>();
+    for (const d of ["2026-12-01", "2026-11-24"]) m.set(d, shapeOfDay([it("lastfm", `${d}T12:00:00Z`)], "UTC"));
+    assert.equal(usualFor("2026-12-08", m), null);
+    m.set("2026-11-17", shapeOfDay([it("lastfm", "2026-11-17T12:00:00Z")], "UTC"));
+    assert.equal(usualFor("2026-12-08", m)?.total, 1);
+    assert.equal(upBy(10, 5), 100); assert.equal(upBy(4, 5), null); assert.equal(upBy(5, 2), null);
+  });
+}
