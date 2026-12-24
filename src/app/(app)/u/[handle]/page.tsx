@@ -5,7 +5,6 @@ import { ShareButton } from "@/components/ShareButton";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Avatar } from "@/components/feed/Avatar";
 import { FriendButton } from "@/components/feed/FriendButton";
 import { ReportButton } from "@/components/feed/ReportButton";
 import { PostCard } from "@/components/feed/PostCard";
@@ -21,6 +20,7 @@ import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
 import { isMissingFeature } from "@/lib/feed/lookup";
 import { keepVerified } from "@/lib/feed/unverified";
+import { ProfileHero } from "@/components/profile/ProfileHero";
 import { LinkedApps, type LinkedApp } from "@/components/profile/LinkedApps";
 import { InCommon } from "@/components/compare/InCommon";
 import { compare } from "@/lib/compare/compare";
@@ -97,23 +97,30 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   );
   const streaks = (await loadStreaks(supabase, [p.id], tz)).get(p.id); // undefined: the read failed
   const now = currentTime();
+  const canSee = relation.state === "friends" || relation.state === "self";
 
   return (
     <>
-      <section className="mt-10 flex items-center gap-4">
-        <Avatar name={p.display_name} src={p.avatar_url} size={72} />
-        <div className="min-w-0 flex-1 leading-tight">
-          <h1 className="line-clamp-3 text-xl font-semibold tracking-tight sm:text-2xl [overflow-wrap:anywhere]">{p.display_name}</h1>
-          <div className="truncate text-[var(--muted)]">@{p.handle}</div>
-        </div>
-        {relation.state === "self" ? (
-          <Link href="/profile?edit=1" className="h-10 rounded-full border border-[var(--brand)] px-4 text-sm leading-10 font-semibold">Edit profile</Link>
-        ) : (
-          <FriendButton relation={relation} userId={p.id} />
-        )}
-      </section>
-      {p.bio && <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{p.bio}</p>}
-      {relation.state === "self" && <div className="mt-3"><ShareButton /></div>}
+      <ProfileHero
+        name={p.display_name}
+        handle={p.handle}
+        avatarUrl={p.avatar_url}
+        bio={p.bio}
+        sources={linkedApps.map((x) => x.source)}
+        streak={canSee ? streaks?.overall : undefined}
+        recap={canSee && !unvFailed ? recap : null}
+        rangeLabel={range === "month" ? "· 30d" : "· 7d"}
+        actions={
+          relation.state === "self" ? (
+            <>
+              <ShareButton />
+              <Link href="/profile?edit=1" className="h-10 rounded-full border border-[var(--brand)] px-4 text-sm leading-10 font-semibold">Edit</Link>
+            </>
+          ) : (
+            <FriendButton relation={relation} userId={p.id} />
+          )
+        }
+      />
       {relation.state !== "self" && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
           <ReportButton userId={p.id} />
@@ -122,6 +129,12 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       )}
 
       <LinkedApps apps={linkedApps} addMore={relation.state === "self"} />
+      {relation.state === "self" && linkedApps.length === 0 && (
+        <Link href="/account" className={`${card} mt-6 block text-center`}>
+          <span className="block font-semibold">Link your first app</span>
+          <span className="mt-1 block text-sm text-[var(--muted)]">Your streaks, recap and activity fill this page as soon as one is linked.</span>
+        </Link>
+      )}
 
       {common && <InCommon c={common} name={p.display_name} />}
 
