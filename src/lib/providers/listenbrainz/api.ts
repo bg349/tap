@@ -5,6 +5,8 @@ import { upstreamFetch } from "@/lib/providers/polite";
 
 /** ListenBrainz (the open Last.fm alternative): public listens need no key. LISTENBRAINZ_API_BASE can point at a mock. */
 const BASE = process.env.LISTENBRAINZ_API_BASE ?? "https://api.listenbrainz.org/1";
+/** How far back each read looks. Wide on purpose: if a few runs were missed, the songs are caught up on the next one. */
+const WINDOW_S = 48 * 3600;
 const UA = "Tap/0.1 (https://github.com/bg349/tap)";
 
 interface RawListen {
@@ -87,7 +89,7 @@ async function coverFor(artist: string, title: string): Promise<string | undefin
 }
 
 async function fillMissingArt(tracks: LbTrack[]) {
-  const missing = tracks.filter((t) => !t.imageUrl).slice(0, 8);
+  const missing = tracks.filter((t) => !t.imageUrl).slice(0, 8); // newest first
   await Promise.all(missing.map(async (t) => { t.imageUrl = await coverFor(t.artist, t.title); }));
 }
 
@@ -97,7 +99,7 @@ export async function fetchLbProfile(username: string): Promise<LbProfile | null
   const count = await get<{ payload?: { count?: number } }>(`/user/${u}/listen-count`);
   if (!count) return null;
   const [recent, now] = await Promise.all([
-    get<{ payload?: { listens?: RawListen[] } }>(`/user/${u}/listens?count=15`),
+    get<{ payload?: { listens?: RawListen[] } }>(`/user/${u}/listens?count=100&min_ts=${Math.floor(Date.now() / 1000) - WINDOW_S}`),
     get<{ payload?: { listens?: RawListen[] } }>(`/user/${u}/playing-now`).catch(() => null),
   ]);
   const tracks: LbTrack[] = [];
@@ -107,13 +109,12 @@ export async function fetchLbProfile(username: string): Promise<LbProfile | null
   return { username, url: `https://listenbrainz.org/user/${u}/`, listenCount: count.payload?.count ?? 0, tracks };
 }
 
-const WINDOW_S = 24 * 3600;
 const NOW_BUCKET_S = 5 * 60;
 
 export function eventsFromLb(tracks: LbTrack[], now = Date.now() / 1000): FeedEvent[] {
   const out: FeedEvent[] = [];
   // Only the newest listen carries the note, and only when the same song fills 3+ of the listens we can see.
-  const repeat = repeatCount(tracks);
+  const repeat = repeatCount(tracks.slice(0, 15));
   for (const t of tracks) {
     const payload = { url: t.url ?? null, artist: t.artist, album: t.album ?? null, imageUrl: t.imageUrl ?? null, track: t.title, ...(repeat && t === tracks[0] ? { repeat } : {}) };
     if (t.nowPlaying) {
@@ -122,5 +123,5 @@ export function eventsFromLb(tracks: LbTrack[], now = Date.now() / 1000): FeedEv
       out.push({ externalId: `listen:${t.playedAt}:${t.title}`, kind: "track", title: t.title, detail: t.artist, payload, occurredAt: new Date(t.playedAt * 1000).toISOString() });
     }
   }
-  return out.slice(0, 15);
+  return out.slice(0, 60);
 }
