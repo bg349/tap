@@ -25,7 +25,7 @@ export const xbox: Provider<XboxData> = {
     try {
       const who = await lookupGamertag(gamertag);
       if (!who) return { ok: false, error: "not_found", message: "No Xbox account with that gamertag." };
-      const [nowPlaying, recent] = await Promise.all([fetchNowPlaying(who.xuid), fetchRecentTitles(who.xuid).catch(() => [])]);
+      const [nowPlaying, recent] = await Promise.all([fetchNowPlaying(who.xuid).catch(() => null), fetchRecentTitles(who.xuid).catch(() => [])]);
       return {
         ok: true,
         identity: {
@@ -49,7 +49,7 @@ export const xbox: Provider<XboxData> = {
     if (!who) return [];
     const now = new Date();
     const events: FeedEvent[] = [];
-    const nowPlaying = await fetchNowPlaying(who.xuid);
+    const nowPlaying = await fetchNowPlaying(who.xuid).catch(() => null); // rate limited: skip the live line, keep recent games
     if (nowPlaying) {
       events.push({
         externalId: `playing:${nowPlaying}:${now.toISOString().slice(0, 13)}`, // at most one per game per hour

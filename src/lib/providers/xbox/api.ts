@@ -136,7 +136,8 @@ export function fetchNowPlaying(xuid: string): Promise<string | null> {
 }
 
 async function nowPlayingUncached(xuid: string): Promise<string | null> {
-  const body = await call<unknown>(`/${xuid}/presence`).catch(() => null);
+  // A rate limit must not look like "not playing" (and must not be cached as that): let it through so callers can say "unknown".
+  const body = await call<unknown>(`/${xuid}/presence`).catch((e) => { if (e instanceof XboxRateLimitError) throw e; return null; });
   const first = (Array.isArray(body) ? body[0] : body) as
     | { state?: string; devices?: { titles?: { name?: string; placement?: string; state?: string }[] }[] }
     | null;

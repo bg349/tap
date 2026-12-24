@@ -87,12 +87,6 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
         <StatusBadge status={view.status} />
       </div>
       {blurb && <p className="mt-3 text-sm text-[var(--muted)]">{blurb}</p>}
-      {source === "xbox" && tap && (
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          Tap&apos;s Xbox account:{" "}
-          <a href={`https://www.xbox.com/en-US/play/user/${encodeURIComponent(tap)}`} target="_blank" rel="noreferrer" className="font-medium text-[var(--brand-text)] underline underline-offset-2">{tap}</a>
-        </p>
-      )}
 
       {verified ? (
         <>
@@ -144,25 +138,15 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
                 className={`${input} flex-1`}
               />
               <button type="submit" disabled={starting} className={button}>
-                {starting ? "Working…" : pending || view.status === "expired" || view.status === "unverified" ? "Get a new code" : "Get a code"}
+                {starting ? "Working…" : source === "xbox" ? "Link gamertag" : pending || view.status === "expired" || view.status === "unverified" ? "Get a new code" : "Get a code"}
               </button>
             </div>
             <Msg state={startState} />
           </form>
 
-          {pending && source === "xbox" && (
-            <form action={checkAction} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
-              <input type="hidden" name="source" value="xbox" />
-              <div className="text-sm font-medium">Type the code Tap sent to your Xbox messages</div>
-              <p className="mt-1 text-xs text-[var(--muted)]">Open Xbox, then Messages. It comes from {tap ?? "Tap's Xbox account"} and expires in 30 minutes. If you have message limits on, accept the message request or check your message requests.</p>
-              <input name="typed" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="e.g. K7M2QX" className={`${input} mt-3 w-full font-mono tracking-widest`} />
-              <button type="submit" disabled={checking} className={`${button} mt-3 h-11`}>{checking ? "Checking…" : "Verify"}</button>
-              <Msg state={checkState} />
-            </form>
-          )}
-          {pending && view.code && (
-            <details open={source !== "xbox" || startState?.values?.sent === "0"} className="contents">
-              <summary className={source === "xbox" ? "mt-4 cursor-pointer text-sm text-[var(--muted)]" : "hidden"}>No message? Verify the other way: message Tap instead</summary>
+          {pending && view.code && source !== "xbox" && (
+            <details open className="contents">
+              <summary className="hidden">Steps</summary>
             <div className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
               <div className="text-sm font-medium">Prove it&apos;s you: put this code in your {svc.name} {svc.field}</div>
               <CopyCode code={view.code} />
@@ -190,7 +174,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
               <p className="mt-3 text-xs text-[var(--muted)]">
                 The code works once and expires in 30 minutes. You can remove it from your profile after it says Verified. Until verified, nothing from this account is shown to anyone.
               </p>
-              {source !== "xbox" && <Msg state={checkState} />}
+              <Msg state={checkState} />
             </div>
             </details>
           )}

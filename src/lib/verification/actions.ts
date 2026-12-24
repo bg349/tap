@@ -27,7 +27,6 @@ import { hevy } from "@/lib/providers/hevy";
 import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
-import { xboxTypedCode } from "./xboxcode";
 
 const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon } as const;
 
@@ -89,11 +88,7 @@ export async function checkVerification(_prev: FormState, form: FormData): Promi
     return { error: "That code expired. Press “Get a new code” and try again." };
   }
 
-  const typedIn = String(form.get("typed") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (source === "xbox" && typedIn && typedIn !== xboxTypedCode(row.verify_code)) {
-    return { error: "That isn't the code we sent. Check your Xbox messages and try again." };
-  }
-  const proof = source === "xbox" && typedIn ? "found" : await findCode(source as CodeSource, row.external_username, row.verify_code);
+  const proof = await findCode(source as CodeSource, row.external_username, row.verify_code);
   if (proof === "unreachable") return { error: `Couldn't reach ${name} just now. Wait a moment and press Check now again.` };
   if (proof === "no_such_account") return { error: `${name} says “${row.external_username}” doesn't exist.` };
   if (proof === "missing") {

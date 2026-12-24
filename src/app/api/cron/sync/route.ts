@@ -6,9 +6,11 @@ import type { PriorItem } from "@/lib/providers/types";
 
 export const maxDuration = 60;
 
-const BATCH = 24;
-const CONCURRENCY = 4;
+const BATCH = 60; // the database caps a call at 60
+const CONCURRENCY = 8;
 const PER_ACCOUNT_MS = 8000;
+/** Stop starting new accounts after this, so the 60 second function limit never cuts a run off half way. */
+const DEADLINE_MS = 42_000;
 
 interface Due {
   user_id: string;
@@ -39,13 +41,20 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const due = (data ?? []) as Due[];
 
-  const stats = { due: due.length, ok: 0, failed: 0, newItems: 0 };
+  const started = Date.now();
+  const stats = { due: due.length, ok: 0, failed: 0, skipped: 0, newItems: 0 };
   const queue = [...due];
   async function worker() {
     for (let d = queue.shift(); d; d = queue.shift()) {
+      if (Date.now() - started > DEADLINE_MS) break; // the rest stay due and go first next minute
       try {
         const provider = getProvider(d.source);
-        if (!provider) continue;
+        if (!provider) {
+          // A switched-off app (e.g. Last.fm) must not stay at the front of the queue and crowd out live ones every minute.
+          await db.rpc("cron_ingest", { p_secret: secret, target: d.user_id, p_source: d.source, rows: [] });
+          stats.skipped++;
+          continue;
+        }
         let recent: PriorItem[] = [];
         if (provider.wantsContext) {
           const { data: ctx } = await db.rpc("play_context", { p_secret: secret, target: d.user_id, p_source: d.source });
@@ -65,7 +74,7 @@ export async function GET(req: NextRequest) {
           p_secret: secret,
           target: d.user_id,
           p_source: d.source,
-          rows: events.map((ev) => ({
+          rows: events.slice(0, 60).map((ev) => ({
             external_id: ev.externalId,
             kind: ev.kind,
             title: ev.title,
