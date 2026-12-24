@@ -97,6 +97,26 @@ function Landing() {
           ))}
         </section>
 
+        <section className="mt-12" aria-labelledby="trust-h">
+          <h2 id="trust-h" className="font-display text-2xl font-bold tracking-tight">Your accounts stay yours</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["No passwords", "Tap never asks for the password of an app you link. It reads public activity only."],
+              ["Private to start", "Every app begins as only you. Friends see an app only when you say so."],
+              ["Pause or unlink", "Pause one app or everything, or unlink an app, any time. Activity disappears at once."],
+              ["Delete it all", "Download your data or delete your account yourself from the Account page."],
+            ].map(([t, d]) => (
+              <li key={t} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                <h3 className="font-semibold">{t}</h3>
+                <p className="mt-1 text-sm text-[var(--muted)]">{d}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-[var(--muted)]">
+            Questions? Read the <Link href="/help" className="font-medium text-[var(--fg)] underline underline-offset-4">help page</Link>.
+          </p>
+        </section>
+
         <section className="mt-12 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow)] sm:p-8">
           <form action="/profile" method="get" className="grid items-center gap-5 md:grid-cols-[1fr_1.2fr]">
             <div>

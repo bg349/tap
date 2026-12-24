@@ -65,7 +65,7 @@ function seed(now = Date.now()) {
 // "Legacy" mode imitates the live database before Ben runs the pending SQL files: those columns
 // and functions do not exist yet, and the app has to cope.
 const MISSING_COLS = { profiles: ["hide_from_leaderboards", "tapcap_days"], connections: ["unproven"] };
-const MISSING_RPCS = ["tapcap_items", "unverified_sources", "provider_block", "provider_blocked", "admin_funnel", "begin_proof", "claim_account", "people_you_may_know_v2"];
+const MISSING_RPCS = ["tapcap_items", "unverified_sources", "provider_block", "provider_blocked", "admin_funnel", "admin_reports", "begin_proof", "claim_account", "people_you_may_know_v2"];
 const state = { fail: new Set(), legacy: false, now: Date.now(), db: seed(), log: [], unknown: new Set(), seq: 100 };
 export const resetDb = (now, legacy = false) => { state.fail = new Set(); state.legacy = legacy; state.now = now ?? Date.now(); state.db = seed(state.now); state.log = []; state.unknown = new Set(); };
 
@@ -167,6 +167,7 @@ const rpcs = {
   admin_stats: () => ({}),
   admin_stats_more: () => ({}),
   admin_funnel: () => ({}),
+  admin_reports: () => [],
   mute_user: () => null,
   block_user: () => null,
   circle_invite_create: () => "mock-token",

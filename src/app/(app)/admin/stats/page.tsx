@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { closeReport } from "./actions";
 
 export const metadata: Metadata = { title: "Stats · Tap", robots: { index: false, follow: false } };
 
@@ -25,6 +26,8 @@ type More = {
   with_app: number; with_friend: number; paused_conns: number; verified_conns: number; failing_conns: number;
   sharing_paused: number; groups: number; notifications_7d: number; reports_total: number; retained: number; older_than_7d: number;
 };
+
+type ReportRow = { id: string; created_at: string; reason: string; details: string | null; reporter: string; reported: string; comment: string | null; open_against: number };
 
 type FunnelData = {
   signed_up: number; onboarded: number; linked: number; verified: number; first_item: number; first_friend: number;
@@ -66,11 +69,15 @@ async function Content() {
   // Needs pending-sql/admin_funnel.sql; the block stays hidden until it has been run.
   const { data: fData } = await supabase.rpc("admin_funnel");
   const f = (fData ?? null) as FunnelData | null;
+  // Needs pending-sql/admin_reports.sql; until then only the count shows, with a hint.
+  const { data: rData, error: rErr } = await supabase.rpc("admin_reports");
+  const reports = rErr ? null : ((rData ?? []) as ReportRow[]);
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "0%");
   const maxApp = Math.max(1, ...s.apps.map((a) => a.n));
 
   return (
     <div className="mt-6 space-y-6">
+      <Reports reports={reports} openCount={s.reports_open} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile label="Total users" value={s.users} sub={`${pct(s.onboarded, s.users)} finished setup`} />
         <Tile label="New today" value={s.new_24h} sub={`${s.new_7d} this week`} />
@@ -225,5 +232,44 @@ function Funnel({ steps }: { steps: [string, number][] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const REASON_TEXT: Record<string, string> = { spam: "Spam", harassment: "Harassment", inappropriate: "Inappropriate", impersonation: "Impersonation", other: "Something else" };
+
+/** Open reports with one-press "Handled" and "Ignore". Text from people is shown as plain text only. */
+function Reports({ reports, openCount }: { reports: ReportRow[] | null; openCount: number }) {
+  if (!reports) {
+    return (
+      <Section title={`Reports: ${openCount} open`}>
+        <p className="text-sm opacity-70">
+          {openCount ? "To read and close them here, run admin_reports.sql once in the Supabase SQL Editor. Until then, read them with select * from public.open_reports;" : "Nothing to look at."}
+        </p>
+      </Section>
+    );
+  }
+  return (
+    <Section title={`Reports: ${reports.length ? `${reports.length} open` : "all clear"}`}>
+      {reports.length === 0 ? <p className="text-sm opacity-70">Nobody has reported anything that is still open.</p> : (
+        <ul className="divide-y divide-current/10">
+          {reports.map((r) => (
+            <li key={r.id} className="py-3 text-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span><b>@{r.reported}</b> <span className="opacity-60">reported by @{r.reporter}</span></span>
+                <span className="text-xs opacity-60">{REASON_TEXT[r.reason] ?? r.reason} · {new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}{r.open_against > 1 ? ` · ${r.open_against} open against them` : ""}</span>
+              </div>
+              {r.comment && <p className="mt-1 rounded-lg bg-current/5 px-3 py-2">&ldquo;{r.comment}&rdquo;</p>}
+              {r.details && <p className="mt-1 opacity-80">{r.details}</p>}
+              <form action={closeReport} className="mt-2 flex gap-2">
+                <input type="hidden" name="id" value={r.id} />
+                <button name="status" value="reviewed" className="h-9 rounded-full border border-current/20 px-4 text-xs font-medium">Handled</button>
+                <button name="status" value="dismissed" className="h-9 rounded-full px-4 text-xs opacity-70">Ignore</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-xs opacity-60">To remove someone, delete their user in the Supabase dashboard (Authentication, Users).</p>
+    </Section>
   );
 }

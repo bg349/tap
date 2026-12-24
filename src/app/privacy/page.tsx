@@ -7,8 +7,7 @@ export const metadata: Metadata = {
   description: "What Tap collects, why, and how to have it deleted.",
 };
 
-// TODO(Ben): replace with the real contact address before Google verification.
-const CONTACT_EMAIL = "CONTACT-EMAIL-TO-BE-CONFIRMED";
+import { CONTACT_EMAIL } from "@/lib/contact";
 const UPDATED = "24 December 2026";
 
 export default function PrivacyPage() {
@@ -121,7 +120,7 @@ export default function PrivacyPage() {
 
       <Section title="Your choices">
         <p>
-          You can download all your data or delete your account yourself from the Account page, at any time. You can also ask us by email. You can
+          You can download all your data or delete your account yourself from the Account page, at any time. You can
           also revoke Tap&apos;s access from your Google or Apple account settings. Cookies are
           used only to keep you signed in, not for tracking.
         </p>
@@ -133,9 +132,12 @@ export default function PrivacyPage() {
 
       <Section title="Changes and contact">
         <p>
-          If we change this policy, we&apos;ll update the date above. Questions or deletion
-          requests:{" "}
-          <span className="font-medium">{CONTACT_EMAIL}</span>
+          If we change this policy, we&apos;ll update the date above.{" "}
+          {CONTACT_EMAIL ? (
+            <>Questions: <a className="font-medium underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></>
+          ) : (
+            <>A contact address will be added here. You never need one to delete your data: do it yourself on the Account page.</>
+          )}
         </p>
       </Section>
 

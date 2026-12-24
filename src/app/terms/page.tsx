@@ -6,8 +6,7 @@ export const metadata: Metadata = {
   description: "The plain-language rules for using Tap.",
 };
 
-// TODO(Ben): replace with the real contact address before submitting to Google.
-const CONTACT = "contact email to be confirmed";
+import { CONTACT_EMAIL } from "@/lib/contact";
 const UPDATED = "November 28, 2026";
 
 const sections: { title: string; body: string[] }[] = [
@@ -70,7 +69,7 @@ const sections: { title: string; body: string[] }[] = [
   },
   {
     title: "10. Contact",
-    body: [`Questions about these terms? Reach us at ${CONTACT}.`],
+    body: [CONTACT_EMAIL ? `Questions about these terms? Reach us at ${CONTACT_EMAIL}.` : "Questions about these terms? A contact address will be added here. Help with using Tap is on the Help page."],
   },
 ];
 

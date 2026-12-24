@@ -152,7 +152,7 @@ async function journeys(browser, label, opts) {
     await anon.getByRole("heading", { level: 1 }).first().waitFor();
     expect(!(await anon.getByRole("dialog").count()), "a popup covers the landing page for a new visitor");
   });
-  for (const [n, p] of [["login", "/login"], ["terms", "/terms"], ["privacy", "/privacy"], ["forgot password", "/forgot-password"]]) {
+  for (const [n, p] of [["login", "/login"], ["terms", "/terms"], ["privacy", "/privacy"], ["help", "/help"], ["forgot password", "/forgot-password"]]) {
     await step(anon, n, async () => { const r = await go(anon, p); expect(r.status() < 400, `HTTP ${r.status()}`); expect(!(await anon.getByRole("dialog").count()), "a popup covers the page for a new visitor"); });
   }
   await step(anon, "sign-up", async () => {

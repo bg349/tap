@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { getUser } from "@/lib/supabase/server";
+
+// People's profiles and signed-in pages must never turn up in search engines.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Pages that show the app navigation (sidebar + mobile tabs) when you're signed in.

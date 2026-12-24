@@ -10,7 +10,7 @@ import { joinCircle } from "@/lib/social/group-actions";
 import { circlePreview } from "@/lib/social/circle-invites";
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Join a circle · Tap" };
+export const metadata: Metadata = { title: "Join a circle · Tap", robots: { index: false, follow: false } };
 
 export default function CirclePage(props: PageProps<"/circle/[token]">) {
   return (

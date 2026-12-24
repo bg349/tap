@@ -15,7 +15,7 @@ export async function generateMetadata(props: PageProps<"/invite/[handle]">): Pr
   const who = await invitePreview(await createClient(), handle).catch(() => null);
   const title = who ? `${who.displayName} invited you to Tap` : "You're invited · Tap";
   const description = "See what your friends are playing, listening to and watching, live. Join them on Tap.";
-  return { title, description, openGraph: { title, description, type: "website", siteName: "Tap" }, twitter: { card: "summary_large_image", title, description } };
+  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description, type: "website", siteName: "Tap" }, twitter: { card: "summary_large_image", title, description } };
 }
 
 export default function InvitePage(props: PageProps<"/invite/[handle]">) {
