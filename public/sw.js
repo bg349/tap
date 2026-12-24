@@ -49,17 +49,49 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : "" }; }
-  const title = data.title || "Tap";
-  event.waitUntil(
-    bumpBadge().then(() => self.registration.showNotification(title, {
-      body: data.body || "",
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
-      tag: data.tag,
-      data: { url: data.url || "/notifications" },
-    })),
-  );
+  event.waitUntil(show(data));
 });
+
+// Reactions and comments on the same post arrive with the same tag. Fold them into one alert that
+// updates in place ("Ana and 2 others reacted") instead of stacking one alert per tap.
+async function show(data) {
+  let title = data.title || "Tap";
+  let body = data.body || "";
+  let extra = {};
+  let isUpdate = false;
+  const m = data.merge;
+  if (m && data.tag) {
+    let prev = null;
+    try { prev = (await self.registration.getNotifications({ tag: data.tag }))[0] || null; } catch { /* fall through */ }
+    // Titles can repeat across days ("Playing chess"), so only fold alerts that are close together in time.
+    if (prev && Date.now() - ((prev.data && prev.data.at) || 0) < 6 * 3600 * 1000) {
+      isUpdate = true;
+      const pd = prev.data || {};
+      const names = Array.isArray(pd.names) ? pd.names.slice() : [];
+      if (!names.includes(m.who)) names.push(m.who);
+      const count = (pd.count || 1) + 1;
+      extra = { names, count, at: (prev.data && prev.data.at) || Date.now() };
+      if (m.kind === "reaction") {
+        const others = names.length - 1;
+        title = others > 0 ? `${names[0]} and ${others} other${others === 1 ? "" : "s"} reacted` : `${m.who} reacted ${m.emoji || ""}`.trim();
+        body = `to ${m.item}`;
+      } else {
+        title = `${count} new comments on ${m.item}`;
+        body = `${m.who}: ${m.text || ""}`.slice(0, 140);
+      }
+    } else {
+      extra = { names: [m.who], count: 1, at: Date.now() };
+    }
+  }
+  if (!isUpdate) await bumpBadge(); // an update to an alert already counted adds nothing new
+  await self.registration.showNotification(title, {
+    body,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: data.tag,
+    data: { url: data.url || "/notifications", ...extra },
+  });
+}
 
 // Icon badge: the push doesn't carry a count, so keep a plain number (no personal data) and add one per push.
 // The app replaces it with the exact unread count whenever it is opened, and clears it on sign-out.

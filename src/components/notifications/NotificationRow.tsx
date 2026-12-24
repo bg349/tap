@@ -23,6 +23,9 @@ export interface RowData {
   itemTitle: string | null;
   itemId?: string | null;
   pendingFriendshipId: string | null;
+  /** Reactions to the same post are folded into one row: the other people, and every notification id it stands for. */
+  others?: string[];
+  ids?: string[];
 }
 
 function tapcapMilestone(detail?: string | null): string | null {
@@ -86,6 +89,7 @@ function QuickReply({ n, run }: { n: RowData; run: (fn: () => Promise<unknown>) 
 export function NotificationRow({ n }: { n: RowData }) {
   const [busy, start] = useTransition();
   const run = (fn: () => Promise<unknown>) => start(async () => { await fn(); ping(); });
+  const markRead = () => run(async () => { for (const id of n.ids ?? [n.id]) await markNotificationRead(id); });
 
   const text =
     n.type === "tapcap" ? (
@@ -104,18 +108,19 @@ export function NotificationRow({ n }: { n: RowData }) {
       </>
     ) : (
       <>
+        {n.others?.length ? <>{n.others.length === 1 ? `and ${n.others[0]}` : `and ${n.others.length} others`} </> : null}
         reacted {n.emoji} to {n.itemTitle ? <>“{n.itemTitle}”</> : "your tap"}.
       </>
     );
 
   return (
     <li className={`flex items-start gap-3 border-l-[3px] px-4 py-3.5 transition-colors ${n.read ? "border-transparent" : "border-[var(--brand)] bg-[var(--brand)]/[0.06]"} ${busy ? "opacity-60" : ""}`}>
-      <Link href={`/u/${n.handle}`} className="shrink-0" onClick={() => !n.read && run(() => markNotificationRead(n.id))}>
+      <Link href={`/u/${n.handle}`} className="shrink-0" onClick={() => !n.read && markRead()}>
         <Avatar name={n.name} src={n.avatarUrl} />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="text-[15px] leading-snug [overflow-wrap:anywhere]">
-          <Link href={`/u/${n.handle}`} className="font-semibold hover:underline" onClick={() => !n.read && run(() => markNotificationRead(n.id))}>
+          <Link href={`/u/${n.handle}`} className="font-semibold hover:underline" onClick={() => !n.read && markRead()}>
             {n.name}
           </Link>{" "}
           {text} <span className="whitespace-nowrap text-sm text-[var(--muted)]">{n.ago}</span>
@@ -149,7 +154,7 @@ export function NotificationRow({ n }: { n: RowData }) {
       {!n.read && (
         <button
           disabled={busy}
-          onClick={() => run(() => markNotificationRead(n.id))}
+          onClick={markRead}
           aria-label="Mark as read"
           title="Mark as read"
           className="mt-1.5 grid size-6 shrink-0 place-items-center rounded-full hover:bg-[var(--surface-2)]"

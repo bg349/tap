@@ -86,7 +86,16 @@ async function Notifications() {
       id: n.id, type: n.type, read: n.read, ago: timeAgo(n.createdAt, now), name: n.actor.displayName, avatarUrl: n.actor.avatarUrl,
       handle: n.actor.handle, emoji: n.emoji, detail: n.detail, itemTitle: n.itemTitle, itemId: n.itemId, pendingFriendshipId: n.pendingFriendshipId,
     };
-    groups.set(b, [...(groups.get(b) ?? []), row]);
+    const rows = groups.get(b) ?? [];
+    // Several reactions on one post become one row ("Ana and 2 others reacted"), not a pile.
+    const same = n.type === "reaction" && n.itemId ? rows.find((r) => r.type === "reaction" && r.itemId === n.itemId) : undefined;
+    if (same) {
+      if (n.actor.handle !== same.handle && !(same.others ?? []).includes(n.actor.displayName)) same.others = [...(same.others ?? []), n.actor.displayName];
+      same.ids = [...(same.ids ?? [same.id]), n.id];
+      if (!n.read) same.read = false;
+    } else {
+      groups.set(b, [...rows, row]);
+    }
   }
 
   return (

@@ -20,13 +20,22 @@ interface Target {
   auth: string;
 }
 
-function message(t: Target): { title: string; body: string; url: string } {
+type Merge = { kind: "reaction" | "comment"; who: string; item: string; emoji?: string; text?: string };
+interface Message { title: string; body: string; url: string; group?: string; merge?: Merge }
+
+/**
+ * What the lock screen says. Reactions and comments on the same post share a `group` tag, and the
+ * service worker folds them into one alert ("Ana and 2 others reacted") instead of one per tap.
+ * `id` is the notification's id: /n/<id> opens exactly the post or profile it is about.
+ */
+function message(t: Target, id: string): Message {
   const who = t.actor_name || "Someone";
-  const what = t.item_title ? `“${t.item_title.slice(0, 80)}”` : "your activity";
+  const item = t.item_title ? `“${t.item_title.slice(0, 60)}”` : "your tap";
   switch (t.type) {
-    case "friend_request": return { title: "New friend request", body: `${who} wants to be friends.`, url: "/notifications" };
-    case "friend_accepted": return { title: "Request accepted", body: `${who} accepted your friend request.`, url: "/notifications" };
-    case "reaction": return { title: "New reaction", body: `${who} reacted ${t.emoji ?? ""} to ${what}.`, url: "/notifications" };
+    case "friend_request": return { title: `${who} wants to be friends`, body: "Tap to accept or decline.", url: "/notifications" };
+    case "friend_accepted": return { title: `${who} is now your friend`, body: "See what they're up to.", url: `/n/${id}` };
+    case "reaction":
+      return { title: `${who} reacted ${t.emoji ?? ""}`.trim(), body: `to ${item}`, url: `/n/${id}`, group: t.item_title ? `reaction:${t.item_title}` : undefined, merge: { kind: "reaction", who, item, emoji: t.emoji ?? "" } };
     case "tapcap": {
       const ms = /^milestone:(\d+)$/.exec(t.detail ?? "");
       const m = ms ? milestoneFor(Number(ms[1])) : null;
@@ -34,9 +43,12 @@ function message(t: Target): { title: string; body: string; url: string } {
         ? { title: `TapCap No. ${m.n}: ${m.label} ${m.emoji}`, body: `${m.blurb} Come see today's.`, url: "/tapcap" }
         : { title: "Your TapCap is ready", body: "See your day in a card and share it with friends.", url: "/tapcap" };
     }
-    case "join_in": return { title: "Join in", body: `${who} ${joinInPhrase(t.detail)}.`, url: "/notifications" };
-    case "join_back": return { title: "Tapped back", body: `${who} ${tapBackPhrase}`, url: "/notifications" };
-    default: return { title: `${who} commented`, body: t.detail ? `“${t.detail.slice(0, 120)}”` : `on ${what}.`, url: "/notifications" };
+    case "join_in": return { title: `${who} ${joinInPhrase(t.detail)}`, body: "Tap to see.", url: "/notifications" };
+    case "join_back": return { title: `${who} tapped back`, body: "You're on!", url: "/notifications" };
+    default: {
+      const text = t.detail ? `“${t.detail.slice(0, 120)}”` : `on ${item}`;
+      return { title: `${who} commented on ${item}`.slice(0, 90), body: text, url: `/n/${id}`, group: t.item_title ? `comment:${t.item_title}` : undefined, merge: { kind: "comment", who, item, text } };
+    }
   }
 }
 
@@ -66,11 +78,11 @@ export async function POST(req: NextRequest) {
   let sent = 0;
   await Promise.all(
     targets.map(async (t) => {
-      const m = message(t);
+      const m = message(t, body.id!);
       try {
         await webpush.sendNotification(
           { endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } },
-          JSON.stringify({ ...m, tag: `${t.type}-${body.id}` }),
+          JSON.stringify({ ...m, tag: m.group ?? `${t.type}-${body.id}` }),
           { TTL: 60 * 60 * 24, urgency: "normal" },
         );
         sent++;
