@@ -66,8 +66,8 @@ function seed(now = Date.now()) {
 // and functions do not exist yet, and the app has to cope.
 const MISSING_COLS = { profiles: ["hide_from_leaderboards", "tapcap_days"], connections: ["unproven"] };
 const MISSING_RPCS = ["tapcap_items", "unverified_sources", "provider_block", "provider_blocked", "admin_funnel", "begin_proof", "claim_account", "people_you_may_know_v2"];
-const state = { legacy: false, now: Date.now(), db: seed(), log: [], unknown: new Set(), seq: 100 };
-export const resetDb = (now, legacy = false) => { state.legacy = legacy; state.now = now ?? Date.now(); state.db = seed(state.now); state.log = []; state.unknown = new Set(); };
+const state = { fail: new Set(), legacy: false, now: Date.now(), db: seed(), log: [], unknown: new Set(), seq: 100 };
+export const resetDb = (now, legacy = false) => { state.fail = new Set(); state.legacy = legacy; state.now = now ?? Date.now(); state.db = seed(state.now); state.log = []; state.unknown = new Set(); };
 
 // ---- PostgREST filter handling -------------------------------------------------------------
 const num = (v) => (v !== "" && !isNaN(Number(v)) ? Number(v) : v);
@@ -193,6 +193,7 @@ function send(res, status, body, extra = {}) {
 
 async function rest(req, res, url, bodyText) {
   const table = url.pathname.replace("/rest/v1/", "");
+  if (state.fail.has(`table:${table}`) && req.method === "GET") return send(res, 500, { code: "XX000", message: "mock failure" });
   const params = [...url.searchParams];
   const select = url.searchParams.get("select") ?? "*";
   const accept = req.headers.accept ?? "";
@@ -264,6 +265,8 @@ export function startMock(port = 54321) {
     let bodyText = ""; for await (const c of req) bodyText += c;
     try {
       if (url.pathname === "/__reset") { resetDb(Number(url.searchParams.get("now")) || undefined, url.searchParams.get("legacy") === "1"); return send(res, 200, { ok: true }); }
+      // /__fail?table=friendships or ?rpc=unverified_sources makes reads of that thing return a server error.
+      if (url.pathname === "/__fail") { for (const k of ["table", "rpc"]) { const v = url.searchParams.get(k); if (v) state.fail.add(`${k}:${v}`); } return send(res, 200, { ok: true }); }
       if (url.pathname === "/__state") return send(res, 200, { db: state.db, unknown: [...state.unknown], log: state.log.slice(-200) });
       const p = url.pathname;
       state.log.push(`${req.method} ${p}${url.search.slice(0, 120)}`);
@@ -275,6 +278,7 @@ export function startMock(port = 54321) {
       if (p.startsWith("/rest/v1/rpc/")) {
         const name = p.slice("/rest/v1/rpc/".length);
         let args = {}; try { args = bodyText ? JSON.parse(bodyText) : {}; } catch { /* ignore */ }
+        if (state.fail.has(`rpc:${name}`)) return send(res, 500, { code: "XX000", message: "mock failure" });
         if (state.legacy && MISSING_RPCS.includes(name)) return send(res, 404, { code: "PGRST202", message: `Could not find the function public.${name} in the schema cache`, details: null, hint: null });
         if (!(name in rpcs)) state.unknown.add(`rpc ${name}`);
         return send(res, 200, name in rpcs ? rpcs[name](args) : null);

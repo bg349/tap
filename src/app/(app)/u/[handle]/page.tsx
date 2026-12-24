@@ -16,8 +16,10 @@ import { card } from "@/components/ui";
 import { loadPosts } from "@/lib/feed/queries";
 import { RANGE_DAYS, buildRecap, type RecapRange } from "@/lib/feed/recap";
 import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
+import { LookupNote } from "@/components/LookupNote";
 import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
+import { isMissingFeature } from "@/lib/feed/lookup";
 import { keepVerified } from "@/lib/feed/unverified";
 import { LinkedApps, type LinkedApp } from "@/components/profile/LinkedApps";
 import { InCommon } from "@/components/compare/InCommon";
@@ -75,23 +77,25 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
     // Verified, unpaused apps this person shares with the viewer (checked in the database).
     supabase.rpc("profile_linked_apps", { p_user: p.id }),
     // For "in common": recent comparable activity from both sides (RLS limits theirs to what they share with you).
-    isFriend ? loadCompareRows(supabase, user.id) : Promise.resolve([]),
-    isFriend ? loadCompareRows(supabase, p.id) : Promise.resolve([]),
+    isFriend ? loadCompareRows(supabase, user.id).catch(() => []) : Promise.resolve([]),
+    isFriend ? loadCompareRows(supabase, p.id).catch(() => []) : Promise.resolve([]),
   ]);
   const common = relation.state === "friends" ? compare(myRows, theirRows) : null;
   // Which of these apps were linked without proof (the function exists only after pending-sql/instant_link.sql).
-  const { data: unv } = await supabase.rpc("unverified_sources", { p_users: [p.id] });
+  const { data: unv, error: unvError } = await supabase.rpc("unverified_sources", { p_users: [p.id] });
+  // Not installed yet is fine (nothing is unproven); any other failure means we cannot tell, so the recap is held back.
+  const unvFailed = Boolean(unvError) && !isMissingFeature(unvError);
   const unverifiedSet = new Set(((unv ?? []) as { source: string }[]).map((u) => u.source));
   const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source)).map((a) => ({ ...a, unverified: unverifiedSet.has(a.source) }));
   const tz = await viewerTz();
   const recap = buildRecap(
-    keepVerified(recapRows.data ?? [], unverifiedSet.size ? new Set([...unverifiedSet].map((s) => `${p.id}:${s}`)) : new Set(), p.id).map((r) => ({
+    keepVerified(unvFailed ? [] : recapRows.data ?? [], unverifiedSet.size ? new Set([...unverifiedSet].map((s) => `${p.id}:${s}`)) : new Set(), p.id).map((r) => ({
       id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
       payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
     })),
     tz,
   );
-  const streaks = (await loadStreaks(supabase, [p.id], tz)).get(p.id)!;
+  const streaks = (await loadStreaks(supabase, [p.id], tz)).get(p.id); // undefined: the read failed
   const now = currentTime();
 
   return (
@@ -121,9 +125,11 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
 
       {common && <InCommon c={common} name={p.display_name} />}
 
-      {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} isMe={relation.state === "self"} />}
+      {(relation.state === "friends" || relation.state === "self") && !streaks && <LookupNote what="streaks" className="mt-8" />}
+      {(relation.state === "friends" || relation.state === "self") && streaks && <StreaksCard overall={streaks.overall} apps={streaks.apps} isMe={relation.state === "self"} />}
 
-      {(relation.state === "friends" || relation.state === "self") && (
+      {(relation.state === "friends" || relation.state === "self") && unvFailed && <LookupNote what="the recap" className="mt-8" />}
+      {(relation.state === "friends" || relation.state === "self") && !unvFailed && (
         <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} isSelf={relation.state === "self"} />
       )}
 

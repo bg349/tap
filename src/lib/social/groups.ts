@@ -1,4 +1,5 @@
 import "server-only";
+import { LookupFailed } from "@/lib/feed/lookup";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadFriendships, type Person } from "./queries";
 
@@ -34,10 +35,11 @@ export async function loadGroup(supabase: SupabaseClient, me: string, id: string
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data: g } = await supabase.from("friend_groups").select("id,name").eq("id", id).eq("owner_id", me).maybeSingle();
   if (!g) return null;
-  const [{ data: rows }, { friends }] = await Promise.all([
+  const [{ data: rows }, { friends, failed }] = await Promise.all([
     supabase.from("friend_group_members").select("friend_id").eq("group_id", id),
     loadFriendships(supabase, me),
   ]);
+  if (failed) throw new LookupFailed("your friends");
   const ids = new Set((rows ?? []).map((r) => r.friend_id as string));
   const all: Person[] = friends.map((f) => f.person);
   return { id: g.id as string, name: g.name as string, members: all.filter((p) => ids.has(p.id)), friends: all };

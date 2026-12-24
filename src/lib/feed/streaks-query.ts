@@ -5,6 +5,7 @@ import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readAllPages } from "./pages";
 import { keepVerified, unverifiedKeys } from "./unverified";
+import { LookupFailed } from "./lookup";
 import { STREAK_WINDOW_DAYS, buildStreaks, isValidTz, type Streak, type StreakRow } from "./streaks";
 
 export async function viewerTz(): Promise<string> {
@@ -14,12 +15,18 @@ export async function viewerTz(): Promise<string> {
 }
 
 type Rows = Map<string, StreakRow[]>;
-const requestScope = cache(() => new Map<string, Promise<Rows>>());
+/** Per person: their rows, or null when reading them failed (so they get no streak at all, never a false 0). */
+const requestScope = cache(() => new Map<string, Promise<StreakRow[] | null>>());
+
+/** People per database read. Each read has its own row ceiling, so one chatty friend group can't shorten everyone's history. */
+const CHUNK = 25;
 
 /**
  * Streaks for several people at once. RLS hides anything the viewer may not see (paused apps, audience limits).
  * The home page asks for overlapping sets (stories row and feed cards): within one request each person is read once.
  * The memo lives only as long as the request, so nothing is shared between people or kept after a pause or block.
+ * If reading someone's activity fails they are left out of the result: callers show no streak for them
+ * (`.get(id)` is undefined) instead of a streak of 0.
  */
 export async function loadStreaks(
   supabase: SupabaseClient,
@@ -30,12 +37,13 @@ export async function loadStreaks(
   if (!userIds.length) return out;
   const memo = requestScope();
   const missing = userIds.filter((id) => !memo.has(id));
-  if (missing.length) {
-    const batch = readRows(supabase, missing);
-    for (const id of missing) memo.set(id, batch.then((m) => new Map([[id, m.get(id) ?? []]])));
+  for (let i = 0; i < missing.length; i += CHUNK) {
+    const ids = missing.slice(i, i + CHUNK);
+    const batch = readRows(supabase, ids).catch((e) => { if (!(e instanceof LookupFailed)) console.error("streaks", e); return null; });
+    for (const id of ids) memo.set(id, batch.then((m) => (m ? m.get(id) ?? [] : null)));
   }
   const parts = await Promise.all(userIds.map((id) => memo.get(id)!));
-  userIds.forEach((id, i) => out.set(id, buildStreaks(parts[i].get(id) ?? [], tz)));
+  userIds.forEach((id, i) => { if (parts[i]) out.set(id, buildStreaks(parts[i]!, tz)); });
   return out;
 }
 

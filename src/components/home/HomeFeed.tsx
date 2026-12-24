@@ -12,6 +12,7 @@ import { dayKey } from "@/lib/feed/streaks";
 import type { FeedItem } from "@/lib/providers/types";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { LookupNote } from "@/components/LookupNote";
 import { GroupTabs } from "./GroupTabs";
 import { FriendsRow, type Friend } from "./FriendsRow";
 import { isTapcapOpen } from "@/lib/tapcap/schedule";
@@ -49,10 +50,11 @@ export async function HomeFeed({ notice, limit = 40 }: { notice?: string; limit?
 
 async function Friends({ userId, name, friendships }: { userId: string; name: string; friendships: ReturnType<typeof loadFriendships> }) {
   const supabase = await createClient();
-  const [{ friends }, { data: me }] = await Promise.all([
+  const [{ friends, failed }, { data: me }] = await Promise.all([
     friendships,
     supabase.from("profiles").select("display_name,avatar_url,handle").eq("id", userId).maybeSingle(),
   ]);
+  if (failed) return <LookupNote what="your friends" />;
   const now = currentTime();
   // Daily recap stories: only rows the viewer may already see (RLS hides paused apps / audience limits).
   const tz = await viewerTz();

@@ -328,3 +328,35 @@ test("chess opening names read well for common chess.com slugs and Lichess varia
   // castled, promoted and flipped-colour positions are just piece placements
   assert.equal(boardOf("2kr3r/8/8/8/8/8/8/R4RK1"), "2kr3r/8/8/8/8/8/8/R4RK1");
 });
+
+import { seenOffers, withOfferSeen } from "../src/lib/offers/cookie.ts";
+import { readAllPages } from "../src/lib/feed/pages.ts";
+import { LookupFailed, isMissingFeature } from "../src/lib/feed/lookup.ts";
+
+test("offers are remembered per person, so a shared device doesn't hide them from the next person", () => {
+  const ana = "aaaaaaaa-1111", ben = "bbbbbbbb-2222";
+  let c = withOfferSeen(undefined, ana, "push");
+  assert.deepEqual([...seenOffers(c, ana)], ["push"]);
+  assert.deepEqual([...seenOffers(c, ben)], []);
+  c = withOfferSeen(c, ben, "circle");
+  assert.deepEqual([...seenOffers(c, ana)], ["push"]);
+  assert.deepEqual([...seenOffers(c, ben)], ["circle"]);
+  assert.equal(withOfferSeen(c, ana, "push"), c, "no change when already seen");
+  assert.ok(seenOffers("push,circle", ben).has("push"), "old entries without an id still count");
+  let big = ""; for (let i = 0; i < 60; i++) big = withOfferSeen(big, `u${String(i).padStart(7, "0")}`, "push");
+  assert.ok(big.split(",").length <= 24);
+});
+
+test("a failed page read is an error, never a shorter history", async () => {
+  const ok = (n: number) => ({ data: Array.from({ length: n }, (_, i) => i), error: null });
+  assert.equal((await readAllPages<number>(async (f) => (f === 0 ? ok(1000) : ok(5)))).length, 1005);
+  await assert.rejects(readAllPages<number>(async (f) => (f === 0 ? ok(1000) : { data: null, error: { message: "boom" } })), LookupFailed);
+  await assert.rejects(readAllPages<number>(async () => ({ data: null, error: { message: "boom" } })), LookupFailed);
+});
+
+test("missing database features are told apart from real failures", () => {
+  assert.equal(isMissingFeature({ code: "PGRST202", message: "Could not find the function public.unverified_sources" }), true);
+  assert.equal(isMissingFeature({ code: "42703", message: "column connections.unproven does not exist" }), true);
+  assert.equal(isMissingFeature({ code: "57014", message: "canceling statement due to statement timeout" }), false);
+  assert.equal(isMissingFeature(null), false);
+});

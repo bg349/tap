@@ -7,6 +7,7 @@ import { loadPostsPage } from "@/lib/feed/queries";
 import { syncFeed } from "@/lib/feed/sync";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient, createDetachedClient } from "@/lib/supabase/server";
+import { LookupNote } from "@/components/LookupNote";
 import { InviteButton } from "./InviteButton";
 import { GetStarted, type SetupState } from "./GetStarted";
 import { ExampleCard } from "./ExampleCard";
@@ -52,18 +53,29 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
   // LiveFeed's own refresh keep things current, and new items arrive through the "new activity" pill).
   const detached = await createDetachedClient();
   after(() => syncFeed(detached).catch(() => {}));
-  const [{ posts, more }, { friends }, myRows, setupBase] = await Promise.all([
+  const [{ posts, more }, { friends, failed: friendsFailed }, myRows, setupBase] = await Promise.all([
     loadPostsPage(supabase, userId, { limit }),
     friendships ?? loadFriendships(supabase, userId),
-    loadCompareRows(supabase, userId),
+    loadCompareRows(supabase, userId).catch(() => []), // only feeds the small "in common" line
     loadSetup(supabase, userId),
   ]);
-  const setup = { ...setupBase, friends: friends.length };
-  const offer = await pickOffer(supabase, userId, setup);
+  const { failed: setupFailed, ...setupRest } = setupBase;
+  const setup = { ...setupRest, friends: friends.length };
+  const unsure = friendsFailed || setupFailed;
+  // Without a friend list we cannot tell a new account from a busy one: no setup nudges or offers then.
+  const offer = unsure ? null : await pickOffer(supabase, userId, setup);
   const mine = mySets(myRows);
   const now = currentTime();
   const liveIds = new Set(livePosts(posts, now, userId).map((p) => p.id));
 
+  if (posts.length === 0 && unsure) {
+    return (
+      <div className="flex flex-col gap-4">
+        <LiveFeed knownIds={[]} />
+        <LookupNote what={friendsFailed ? "your friends' activity" : "your linked apps"} />
+      </div>
+    );
+  }
   if (posts.length === 0) {
     const none = friends.length === 0;
     const linked = setup.verified.length > 0;
@@ -98,7 +110,7 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
   }
   return (
     <div className="flex flex-col gap-4">
-      <GetStarted s={setup} />
+      {!unsure && <GetStarted s={setup} />}
       {offer && <NextOffer kind={offer} />}
       <LiveFeed knownIds={posts.map((p) => p.id)} />
       <LiveNow posts={posts} now={now} myId={userId} />
@@ -120,8 +132,8 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
 const nameOf = (s: string) => CODE_SERVICES[s as CodeSource]?.name ?? s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Where a new account is in setup. Failures fall back to "nothing done" so the card still guides them. */
-async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Omit<SetupState, "friends">> {
-  const [{ data: conns }, { count }] = await Promise.all([
+async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<Omit<SetupState, "friends"> & { failed: boolean }> {
+  const [{ data: conns, error: connsError }, { count }] = await Promise.all([
     supabase.from("connections").select("source, verified_at, verify_code, verify_expires_at").eq("user_id", userId),
     supabase.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).eq("user_id", userId),
   ]);
@@ -130,6 +142,8 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
     verified: rows.filter((r) => r.verified_at).map((r) => nameOf(r.source)),
     pending: rows.find((r) => !r.verified_at && r.verify_code) ? nameOf(rows.find((r) => !r.verified_at && r.verify_code)!.source) : null,
     pushOn: (count ?? 0) > 0,
+    /** The connections read failed: "nothing linked" would be a guess, so the Get started card stays away. */
+    failed: Boolean(connsError),
   };
 }
 
@@ -140,7 +154,7 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
 async function pickOffer(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, s: SetupState): Promise<OfferKind | null> {
   const setupOpen = !(s.verified.length > 0 && s.friends > 0);
   if (setupOpen) return null;
-  const seen = await dismissedOffers();
+  const seen = await dismissedOffers(userId);
   if (!s.pushOn && !seen.has("push")) return "push";
   if (!seen.has("circle") && (await loadGroups(supabase, userId).catch(() => [{}])).length === 0) return "circle";
   return null;

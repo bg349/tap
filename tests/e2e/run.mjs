@@ -106,7 +106,7 @@ const dbState = async () => (await (await fetch(`${MOCK}/__state`)).json()).db;
 
 async function journeys(browser, label, opts) {
   const reset = (now, legacy = false) => fetch(`${MOCK}/__reset?now=${now ?? Date.now()}${legacy ? "&legacy=1" : ""}`);
-  const mkCtx = async (signedIn, base = APP, now = AFTERNOON, who = ME) => {
+  const mkCtx = async (signedIn, base = APP, now = AFTERNOON, who = ME, mood = "") => {
     const ctx = await browser.newContext({ ...opts, timezoneId: "Pacific/Honolulu", baseURL: base });
     if (signedIn) {
       const c = sessionCookie(who);
@@ -118,7 +118,7 @@ async function journeys(browser, label, opts) {
     const page = await ctx.newPage();
     page.__errors = [];
     page.on("pageerror", (e) => page.__errors.push(`page error: ${e.message}`));
-    page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource.*(404|401|403|406)|favicon|realtime|WebSocket|service-worker|sw\.js|Manifest/i.test(m.text())) page.__errors.push(`console error: ${m.text().slice(0, 200)}`); });
+    page.on("console", (m) => { if (m.type() === "error" && !(mood === "sad" && /Failed to load resource.*500/.test(m.text())) && !/Failed to load resource.*(404|401|403|406)|favicon|realtime|WebSocket|service-worker|sw\.js|Manifest/i.test(m.text())) page.__errors.push(`console error: ${m.text().slice(0, 200)}`); });
     page.on("response", (r) => { if (r.status() >= 500 && r.url().startsWith(base)) page.__errors.push(`HTTP ${r.status()} on ${r.url().replace(base, "")}`); });
     return page;
   };
@@ -273,6 +273,34 @@ async function journeys(browser, label, opts) {
   await step(old, "old database: friend profile", async () => { await go(old, "/u/bob"); await old.getByText(/Bob Stone/).first().waitFor(); await go(old, "/u/bob/tapcaps"); });
   await step(old, "old database: notifications", async () => { await go(old, "/notifications"); await old.getByRole("heading").first().waitFor(); });
   await old.context().close();
+
+  // ---- things fail: the page must say so quietly and never claim something false ----
+  await reset(AFTERNOON);
+  await fetch(`${MOCK}/__fail?table=friendships`);
+  const sad = await mkCtx(true, APP, AFTERNOON, ME, "sad");
+  await step(sad, "friends lookup fails: home", async () => {
+    await go(sad, "/");
+    await sad.getByText(/Couldn.t load your friends/).first().waitFor({ timeout: 8000 });
+    await sad.getByText(/Midnight City|Won vs rival99|Hades II/).first().waitFor({ timeout: 8000 }); // the rest of the page stays
+    for (const lie of [/Get started/, /It.s quiet in here/, /EXAMPLE/, /Invite a friend/, /Your feed is just you/]) expect(!(await sad.getByText(lie).count()), `a failed friends lookup still shows "${lie.source}"`);
+    await sad.getByRole("button", { name: "Try again" }).first().click();
+  });
+  await step(sad, "friends lookup fails: friends page", async () => {
+    await go(sad, "/friends");
+    await sad.getByText(/Couldn.t load your friends/).first().waitFor({ timeout: 8000 });
+    expect(!(await sad.getByText(/No friends yet/).count()), "a failed friends lookup says 'No friends yet'");
+  });
+  await reset(AFTERNOON);
+  await fetch(`${MOCK}/__fail?rpc=unverified_sources`);
+  await step(sad, "linked-apps lookup fails: home and profile", async () => {
+    await go(sad, "/");
+    await sad.getByText(/Midnight City|Won vs rival99|Hades II/).first().waitFor({ timeout: 8000 });
+    expect(!(await sad.getByText(/Get started/).count()), "Get started shows although the lookup failed");
+    await go(sad, "/u/bob");
+    await sad.getByText(/Bob Stone/).first().waitFor();
+    await sad.getByText(/Couldn.t load streaks/).first().waitFor({ timeout: 6000 });
+  });
+  await sad.context().close();
 
   // ---- signed in, 8:30 PM: TapCap is open ----
   await reset(EVENING);

@@ -1,5 +1,6 @@
 import "server-only";
 import { SHELVED_IN } from "@/lib/providers/shelved";
+import { LookupFailed } from "@/lib/feed/lookup";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildRecap, modeBreakdown, mostPlayedLine, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
@@ -69,7 +70,8 @@ export async function loadLeaderboard(
   only?: Set<string>,
   tz = "UTC",
 ): Promise<{ boards: Record<LbCategory, LbRow[]>; friendCount: number }> {
-  const { friends } = await loadFriendships(supabase, me.id);
+  const { friends, failed } = await loadFriendships(supabase, me.id);
+  if (failed) throw new LookupFailed("your friends"); // a board of just you would be a false answer
   // Separate read so the board keeps working before the opt-out column exists.
   const { data: hiddenRows } = await supabase
     .from("profiles").select("id").eq("hide_from_leaderboards", true).in("id", friends.map((f) => f.person.id));

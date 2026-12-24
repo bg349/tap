@@ -32,16 +32,19 @@ const person = (p: { id: string; handle: string; display_name: string; avatar_ur
 
 /** Everything the friends screen needs: friends, incoming and outgoing requests. */
 export async function loadFriendships(supabase: SupabaseClient, me: string) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("friendships")
     .select("id,requester,addressee,status,created_at")
     .order("created_at", { ascending: false })
     .returns<FriendshipRow[]>();
+  // `failed` means "we could not find out", which is not the same as "no friends": callers must say so, not show a new-user screen.
+  if (error) return { friends: [], incoming: [], outgoing: [], failed: true as const };
   const rows = data ?? [];
   const otherIds = [...new Set(rows.map((r) => (r.requester === me ? r.addressee : r.requester)))];
-  const { data: profs } = otherIds.length
+  const { data: profs, error: profsError } = otherIds.length
     ? await supabase.from("profiles").select("id,handle,display_name,avatar_url").in("id", otherIds)
-    : { data: [] };
+    : { data: [], error: null };
+  if (profsError) return { friends: [], incoming: [], outgoing: [], failed: true as const };
   const byId = new Map((profs ?? []).map((p) => [p.id as string, person(p)]));
   const entry = (r: FriendshipRow) => ({
     friendshipId: r.id,
@@ -52,6 +55,7 @@ export async function loadFriendships(supabase: SupabaseClient, me: string) {
     friends: rows.filter((r) => r.status === "accepted" && ok(r)).map(entry),
     incoming: rows.filter((r) => r.status === "pending" && r.addressee === me && ok(r)).map(entry),
     outgoing: rows.filter((r) => r.status === "pending" && r.requester === me && ok(r)).map(entry),
+    failed: false as const,
   };
 }
 

@@ -12,6 +12,7 @@ import { card, input } from "@/components/ui";
 import { PeopleYouMayKnow } from "@/components/social/PeopleYouMayKnow";
 import { acceptFriendRequest, removeFriendship } from "@/lib/social/actions";
 import { loadFriendships, searchPeople, type Person, type Relation } from "@/lib/social/queries";
+import { LookupNote } from "@/components/LookupNote";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Friends · Tap" };
@@ -54,7 +55,7 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
   const q = typeof rawQ === "string" ? rawQ : "";
 
   const supabase = await createClient();
-  const [{ friends, incoming, outgoing }, results] = await Promise.all([
+  const [{ friends, incoming, outgoing, failed: friendsFailed }, results] = await Promise.all([
     loadFriendships(supabase, user.id),
     searchPeople(supabase, user.id, q),
   ]);
@@ -150,8 +151,10 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
       )}
 
       <section>
-        <h2 className={sectionTitle}>Your friends · {friends.length}</h2>
-        {friends.length === 0 ? (
+        <h2 className={sectionTitle}>Your friends{friendsFailed ? "" : ` · ${friends.length}`}</h2>
+        {friendsFailed ? (
+          <LookupNote what="your friends" className="mt-3" />
+        ) : friends.length === 0 ? (
           <div className={`${card} mt-3 text-center`}>
             <EmptyArt glyph="👋" />
             <p className="mt-2 font-display text-lg font-bold">No friends yet</p>
