@@ -103,7 +103,7 @@ function Landing() {
             {[
               ["No passwords", "Tap never asks for the password of an app you link. It reads public activity only."],
               ["Private to start", "Every app begins as only you. Friends see an app only when you say so."],
-              ["Pause or unlink", "Pause one app or everything, or unlink an app, any time. Activity disappears at once."],
+              ["Pause or unlink", "Pause one app or everything any time. Unlinking an app removes its activity from Tap."],
               ["Delete it all", "Download your data or delete your account yourself from the Account page."],
             ].map(([t, d]) => (
               <li key={t} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
