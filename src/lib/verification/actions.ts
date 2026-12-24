@@ -163,8 +163,9 @@ export async function checkVerification(_prev: LinkState, form: FormData): Promi
 
   // "quiet" = Tap checking by itself while the person is away: a code that isn't there yet is just "waiting", not an error.
   const quiet = form.get("quiet") === "1";
-  const { result: proof, missing } = await inspectCode(source as CodeSource, row.external_username, row.verify_code);
-  if (proof === "unreachable") return quiet ? { waiting: true } : { error: `Couldn't reach ${name} just now. Wait a moment and press Check now again.` };
+  const { result: proof, missing, retryMs } = await inspectCode(source as CodeSource, row.external_username, row.verify_code);
+  // A busy or rate-limiting service says nothing about the code or the username: just keep trying, never show an error.
+  if (proof === "busy" || proof === "unreachable") return { waiting: true, busy: true, retryMs: Math.min(retryMs ?? 30_000, 120_000) };
   if (proof === "no_such_account") {
     return { error: `${name} can't show us a public profile for “${row.external_username}”. Check the spelling, and make sure the profile isn't private. To use another username, type it above and press “Get a new code”.` };
   }

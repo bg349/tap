@@ -29,6 +29,21 @@ export interface PoliteOptions {
   timeoutMs?: number;
   /** Cool-down after a 429 that carries no Retry-After. */
   cooldownMs?: number;
+  /** Never answer with an out-of-date copy: when the service is cooling down or failing, throw RateLimitedError instead (used where a stale answer would be read as a fact, e.g. proof checks). */
+  noStale?: boolean;
+}
+
+/** Milliseconds left of a service's cool-down (0 when it can be called). Shared by the minute-by-minute sync and by proof checks. */
+export function coolingDownMs(service: string): number {
+  const h = hosts.get(service);
+  return h ? Math.max(0, h.blockedUntil - Date.now()) : 0;
+}
+
+/** Leave a service alone for a while (used when a lookup outside politeGet found it busy). */
+export function markBlocked(service: string, ms: number) {
+  const h = hosts.get(service) ?? { blockedUntil: 0, tail: Promise.resolve(), last: 0 };
+  h.blockedUntil = Math.max(h.blockedUntil, Date.now() + ms);
+  hosts.set(service, h);
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +55,7 @@ export async function politeGet(service: string, url: string, o: PoliteOptions):
   hosts.set(service, host);
 
   const blocked = (): { status: number; body: string; stale: boolean } => {
-    if (hit) return { status: hit.status, body: hit.body, stale: true };
+    if (hit && !o.noStale) return { status: hit.status, body: hit.body, stale: true };
     throw new RateLimitedError(`${service} rate limit (cooling down)`);
   };
   if (Date.now() < host.blockedUntil) return blocked();
@@ -73,7 +88,7 @@ export async function politeGet(service: string, url: string, o: PoliteOptions):
       return blocked();
     }
     if (res.status >= 500) {
-      if (hit) return { status: hit.status, body: hit.body, stale: true };
+      if (hit && !o.noStale) return { status: hit.status, body: hit.body, stale: true };
       throw new Error(`${service} returned ${res.status}`);
     }
     const body = await res.text();

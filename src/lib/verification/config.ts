@@ -220,6 +220,10 @@ export type LinkState = {
   notice?: string;
   /** Set by the quiet automatic check: the code isn't there yet, nothing is wrong. */
   waiting?: boolean;
+  /** With `waiting`: the other service is busy or limiting us, so Tap pauses and keeps trying. Never an error. */
+  busy?: boolean;
+  /** How long Tap will wait before trying again, in milliseconds. */
+  retryMs?: number;
   values?: Record<string, string>;
   linked?: boolean;
   preview?: { id: string; title: string; detail: string | null; occurredAt: string }[];

@@ -320,6 +320,8 @@ export function startMock(port = 54321) {
     try {
       if (url.pathname === "/__reset") { resetDb(Number(url.searchParams.get("now")) || undefined, url.searchParams.get("legacy") === "1"); return send(res, 200, { ok: true }); }
       // /__fail?table=friendships or ?rpc=unverified_sources makes reads of that thing return a server error.
+      // /__drop?source=lichess removes the signed-in test person's link to that app, so a test can start it from nothing.
+      if (url.pathname === "/__drop") { state.db.connections = state.db.connections.filter((c) => !(c.user_id === ME.id && c.source === url.searchParams.get("source"))); return send(res, 200, { ok: true }); }
       // /__expire makes every pending code time out (a person coming back hours later).
       if (url.pathname === "/__expire") { for (const c of state.db.connections) if (c.verify_code) c.verify_expires_at = iso(Date.now() - 3600_000); return send(res, 200, { ok: true }); }
       if (url.pathname === "/__fail") { if (url.searchParams.get("clear")) state.fail.clear(); for (const k of ["table", "rpc", "write"]) { const v = url.searchParams.get(k); if (v) state.fail.add(`${k}:${v}`); } return send(res, 200, { ok: true }); }

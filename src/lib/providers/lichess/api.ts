@@ -36,8 +36,8 @@ export interface LichessGame {
 }
 
 /** Lichess asks for one request at a time and a full minute of quiet after a 429; politeGet does both and reuses recent answers. */
-async function get(path: string, accept = "application/json", ttlMs = 0) {
-  const r = await politeGet("lichess", `${BASE}${path}`, { accept, ttlMs, gapMs: 600, cooldownMs: 60_000, timeoutMs: 8000 });
+async function get(path: string, accept = "application/json", ttlMs = 0, noStale = false) {
+  const r = await politeGet("lichess", `${BASE}${path}`, { accept, ttlMs, gapMs: 600, cooldownMs: 60_000, timeoutMs: 8000, noStale });
   return { status: r.status, ok: r.status >= 200 && r.status < 300, json: async () => JSON.parse(r.body) as unknown, text: async () => r.body };
 }
 
@@ -51,8 +51,9 @@ function gamesTtl(username: string): number {
 }
 
 /** Public profile, or null if no such account (or it was closed). */
-export async function fetchLichessProfile(username: string): Promise<LichessProfile | null> {
-  const res = await get(`/user/${encodeURIComponent(username)}`);
+/** `fresh`: never answer from an old copy (proof checks), throw while Lichess is asking for quiet. */
+export async function fetchLichessProfile(username: string, fresh = false): Promise<LichessProfile | null> {
+  const res = await get(`/user/${encodeURIComponent(username)}`, "application/json", 0, fresh);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Lichess returned ${res.status}`);
   const u = (await res.json()) as {

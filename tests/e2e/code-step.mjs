@@ -14,7 +14,7 @@ const OUT = "/tmp/code-step"; mkdirSync(OUT, { recursive: true });
 const env = {
   ...process.env,
   NEXT_PUBLIC_SUPABASE_URL: MOCK, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mock-publishable-key", NEXT_PUBLIC_SITE_URL: APP,
-  CRON_SECRET: "mock-cron-secret", NEXT_TELEMETRY_DISABLED: "1", CHESSCOM_API_BASE: `http://127.0.0.1:${CHESS_PORT}`,
+  CRON_SECRET: "mock-cron-secret", NEXT_TELEMETRY_DISABLED: "1", CHESSCOM_API_BASE: `http://127.0.0.1:${CHESS_PORT}`, PROOF_BUSY_MS: "3000",
 };
 for (const k of ["INSTANT_LINK", "EXTRA_LINKS_ENABLED"]) delete env[k];
 
@@ -25,8 +25,12 @@ const ok = (cond, what) => { if (!cond) { failures.push(what); console.log("  âœ
 
 // A fake chess.com: the Location box is whatever this script last set.
 let location = "Honolulu";
+let limited = false;
+const m0 = (p) => /^\/player\//.test(p);
 const chess = createServer((req, res) => {
   const u = new URL(req.url, "http://x");
+  if (u.pathname === "/__limit") { limited = u.searchParams.get("v") === "1"; res.end("ok"); return; }
+  if (limited && m0(u.pathname)) { res.writeHead(429, { "retry-after": "3" }); res.end("{}"); return; }
   if (u.pathname === "/__loc") { location = u.searchParams.get("v") ?? ""; res.end("ok"); return; }
   const m = u.pathname.match(/^\/player\/([^/]+)$/);
   if (m && !m[1].startsWith("nobody")) { res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ username: m[1], player_id: 1, location, status: "basic", joined: 1, last_online: 1 })); return; }
@@ -105,10 +109,19 @@ try {
     ok(await say(/couldn't see your code/), "not saved yet: says so, mentions pressing save");
     await pg.screenshot({ path: `${OUT}/panel-error-${scheme}.png` });
 
+    // 4b. chess.com says "slow down": that is never shown as a wrong code or a missing username.
+    await fetch(`http://127.0.0.1:${CHESS_PORT}/__limit?v=1`);
+    await panel.getByRole("button", { name: "Check now" }).click();
+    ok(await say(/Chess\.com is busy right now/), "rate limited: says Chess.com is busy and Tap keeps trying");
+    ok(await panel.getByRole("alert").count() === 0, "rate limited: no error shown");
+    await pg.screenshot({ path: `${OUT}/panel-busy-${scheme}.png` });
+    await fetch(`http://127.0.0.1:${CHESS_PORT}/__limit?v=0`);
+    await pg.waitForTimeout(4000);
+
     // 5. The person saves it in the other app and just comes back: Tap notices by itself.
     await setLoc("Honolulu TAP-ABCD-1234");
     await pg.evaluate(() => window.dispatchEvent(new Event("focus")));
-    const verified = await pg.getByText("Verified", { exact: true }).first().waitFor({ timeout: 15000 }).then(() => true, () => false);
+    const verified = await pg.getByText("Verified", { exact: true }).first().waitFor({ timeout: 25000 }).then(() => true, () => false);
     ok(verified, "coming back verifies by itself, no button pressed");
     ok(!(await pg.getByTestId("proof-panel").count()), "panel goes away once verified");
     ok(await pg.getByText("Ownership confirmed.").count() === 1, "says ownership confirmed");

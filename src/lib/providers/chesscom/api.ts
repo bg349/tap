@@ -125,6 +125,14 @@ export async function getJson<T>(path: string, ttlMs = 0): Promise<T> {
   return JSON.parse(r.body) as T;
 }
 
+/** The "Location" text of a public profile, for proof checks. null = no such player. Never answers from an old copy, and throws RateLimitedError while chess.com is asking for quiet. */
+export async function fetchChessLocation(username: string): Promise<string | null> {
+  const r = await politeGet("chess.com", `${API_BASE}/player/${encodeURIComponent(username)}`, { accept: "application/json", ttlMs: 0, gapMs: 300, cooldownMs: 120_000, noStale: true });
+  if (r.status === 404 || r.status === 410) return null;
+  if (r.status < 200 || r.status >= 300) throw new Error(`chess.com ${r.status}`);
+  return String((JSON.parse(r.body) as { location?: string }).location ?? "");
+}
+
 /** When each player's newest game ended (unix seconds), so quiet players are checked less often. */
 const newestGame = new Map<string, number>();
 export function noteNewestGame(username: string, endTimes: number[]) {

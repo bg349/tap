@@ -2,6 +2,8 @@ import "server-only";
 import type { CodeSource } from "./config";
 import { conversationText, lookupGamertag } from "@/lib/providers/xbox/api";
 import { fetchLichessProfile } from "@/lib/providers/lichess/api";
+import { fetchChessLocation } from "@/lib/providers/chesscom/api";
+import { coolingDownMs, markBlocked, RateLimitedError } from "@/lib/providers/polite";
 import { fetchRedditProfile } from "@/lib/providers/reddit/api";
 import { fetchTwitchProfile } from "@/lib/providers/twitch/api";
 import { fetchGithubProfile } from "@/lib/providers/github/api";
@@ -15,18 +17,29 @@ import { fetchYtChannel } from "@/lib/providers/youtube/api";
 import { fetchMastoProfile } from "@/lib/providers/mastodon/api";
 
 const UA = "Tap/0.1 (account verification; https://github.com/bg349/tap)";
-const CHESS_API = process.env.CHESSCOM_API_BASE ?? "https://api.chess.com/pub";
 const LETTERBOXD = process.env.LETTERBOXD_BASE ?? "https://letterboxd.com";
 
-export type ProofResult = "found" | "missing" | "no_such_account" | "unreachable";
+/** "busy" = the service is rate limiting us or is down for now: not an answer about the code or the username. */
+export type ProofResult = "found" | "missing" | "no_such_account" | "unreachable" | "busy";
+
+/** The cool-down name shared with the activity sync (chess.com and Lichess); the other apps get their own, kept only for proof checks. */
+const serviceKey = (s: CodeSource) => (s === "chesscom" ? "chess.com" : s);
 
 import { hasCodeBase, classifyMissing, type MissingKind } from "./proof-text";
 export type { MissingKind };
 
 /** Like findCode, and when the code isn't there says whether a cut-off or older code is. Only reads, never writes. */
-export async function inspectCode(source: CodeSource, account: string, code: string): Promise<{ result: ProofResult; missing?: MissingKind }> {
+export async function inspectCode(source: CodeSource, account: string, code: string): Promise<{ result: ProofResult; missing?: MissingKind; retryMs?: number }> {
+  // While the service is cooling down (after a rate limit, or because Tap's sync hit one) don't ask it at all.
+  const waiting = coolingDownMs(serviceKey(source));
+  if (waiting > 0) return { result: "busy", retryMs: waiting };
   const sink = { text: "" };
-  const result = await findCode(source, account, code, sink);
+  let result = await findCode(source, account, code, sink);
+  if (result === "unreachable") {
+    markBlocked(serviceKey(source), Number(process.env.PROOF_BUSY_MS) || 30_000);
+    result = "busy";
+  }
+  if (result === "busy") return { result, retryMs: Math.max(5000, coolingDownMs(serviceKey(source))) };
   return result === "missing" ? { result, missing: classifyMissing(sink.text, code) } : { result };
 }
 
@@ -39,11 +52,9 @@ export async function findCode(source: CodeSource, account: string, code: string
   const hasCode = (text: string, c: string) => { if (sink) sink.text = text; return hasCodeBase(text, c); };
   try {
     if (source === "chesscom") {
-      const res = await get(`${CHESS_API}/player/${encodeURIComponent(account)}`, "application/json");
-      if (res.status === 404) return "no_such_account";
-      if (!res.ok) return "unreachable";
-      const body = (await res.json()) as { location?: string; name?: string };
-      return hasCode(body.location ?? "", code) ? "found" : "missing";
+      const location = await fetchChessLocation(account);
+      if (location === null) return "no_such_account";
+      return hasCode(location, code) ? "found" : "missing";
     }
     if (source === "lastfm") {
       // last.fm's website refuses server requests (406), so read "Name" through the official API.
@@ -57,7 +68,7 @@ export async function findCode(source: CodeSource, account: string, code: string
       return hasCode(body.user?.realname ?? "", code) ? "found" : "missing";
     }
     if (source === "lichess") {
-      const p = await fetchLichessProfile(account);
+      const p = await fetchLichessProfile(account, true);
       if (!p) return "no_such_account";
       return hasCode(p.bio, code) ? "found" : "missing";
     }
@@ -138,7 +149,7 @@ export async function findCode(source: CodeSource, account: string, code: string
     if (res.status === 404) return "no_such_account";
     if (!res.ok) return "unreachable";
     return hasCode(await res.text(), code) ? "found" : "missing";
-  } catch {
-    return "unreachable";
+  } catch (e) {
+    return e instanceof RateLimitedError ? "busy" : "unreachable";
   }
 }

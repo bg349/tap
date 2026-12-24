@@ -5,8 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { button } from "@/components/ui";
 import { CODE_SERVICES, type CodeSource, type LinkState } from "@/lib/verification/config";
 
-const AUTO_EVERY_MS = 12_000;
-const AUTO_MAX_RUNS = 25; // about five minutes of checking by itself, then it waits for the person
+/**
+ * How often Tap looks for the code by itself, in seconds: quick at first (most people paste it within a minute), then slower and slower.
+ * At most 20 timed looks plus 10 for coming back to the tab per code, and none while the tab is hidden or once the code has expired.
+ */
+const SCHEDULE_S = [10, 15, 20, 30, 45, 60];
+const MAX_TIMED = 20;
+const MAX_ON_RETURN = 10;
+const RETURN_GAP_MS = 15_000;
 
 async function copyText(text: string) {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
@@ -33,8 +39,7 @@ export function ProofPanel({
   const formRef = useRef<HTMLFormElement>(null);
   const quietRef = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
-  const runs = useRef(0);
-  const [copied, setCopied] = useState(false);
+    const [copied, setCopied] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => { busy.current = checking; }, [checking]);
@@ -52,22 +57,45 @@ export function ProofPanel({
   // When the code runs out, ask the page again: it then shows the one-tap "Get a new code".
   useEffect(() => { if (expired) router.refresh(); }, [expired, router]);
 
-  // Tap checks by itself: when the person comes back to this tab or app, and every few seconds while it is open.
+  // Tap checks by itself, politely (see SCHEDULE_S), and always when the person comes back to the tab.
+  const holdUntil = useRef(0);
+  useEffect(() => { if (checkState?.busy && checkState.retryMs) holdUntil.current = Date.now() + checkState.retryMs; }, [checkState]);
   useEffect(() => {
-    const quiet = () => {
-      if (document.visibilityState !== "visible" || busy.current || !formRef.current || !quietRef.current) return;
-      if (runs.current >= AUTO_MAX_RUNS) { setGaveUp(true); return; }
-      runs.current += 1;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    let timed = 0, returns = 0, lastRun = 0;
+    const run = () => {
+      if (!formRef.current || !quietRef.current) return;
+      lastRun = Date.now();
       quietRef.current.value = "1";
       formRef.current.requestSubmit();
     };
-    let soon: ReturnType<typeof setTimeout> | undefined;
-    const onBack = () => { if (document.visibilityState === "visible") { runs.current = Math.min(runs.current, AUTO_MAX_RUNS - 5); setGaveUp(false); clearTimeout(soon); soon = setTimeout(quiet, 600); } };
+    const tick = () => {
+      if (document.visibilityState !== "visible") return; // paused while hidden; coming back restarts it
+      if (expiry !== null && Date.now() >= expiry) return;
+      const wait = Math.max(busy.current ? 2000 : 0, holdUntil.current - Date.now());
+      if (wait > 0) { timer = setTimeout(tick, wait); return; }
+      if (timed >= MAX_TIMED) { setGaveUp(true); return; }
+      timed += 1;
+      run();
+      timer = setTimeout(tick, SCHEDULE_S[Math.min(timed, SCHEDULE_S.length - 1)] * 1000);
+    };
+    timer = setTimeout(tick, SCHEDULE_S[0] * 1000);
+    const onBack = () => {
+      if (document.visibilityState !== "visible" || returns >= MAX_ON_RETURN) return;
+      clearTimeout(soon);
+      // Looks as soon as it politely can: not twice in a row, and not while the other service has asked for quiet.
+      const delay = Math.max(600, holdUntil.current - Date.now(), RETURN_GAP_MS - (Date.now() - lastRun));
+      soon = setTimeout(() => {
+        if (busy.current) return;
+        returns += 1; setGaveUp(false); run();
+        if (timed < MAX_TIMED) { clearTimeout(timer); timer = setTimeout(tick, SCHEDULE_S[Math.min(timed, SCHEDULE_S.length - 1)] * 1000); }
+      }, delay);
+    };
     document.addEventListener("visibilitychange", onBack);
     window.addEventListener("focus", onBack);
-    const t = setInterval(quiet, AUTO_EVERY_MS);
-    return () => { document.removeEventListener("visibilitychange", onBack); window.removeEventListener("focus", onBack); clearInterval(t); clearTimeout(soon); };
-  }, []);
+    return () => { document.removeEventListener("visibilitychange", onBack); window.removeEventListener("focus", onBack); clearTimeout(timer); clearTimeout(soon); };
+  }, [expiry]);
 
   const copy = async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 2500); } };
   const openName = source === "letterboxd" ? "Letterboxd" : svc.name;
@@ -108,6 +136,8 @@ export function ProofPanel({
             ? "Checking…"
             : gaveUp
             ? "Still waiting. Once you've saved it, press Check now."
+            : checkState?.busy
+            ? `${svc.name} is busy right now, so we couldn't look yet. Nothing is wrong: Tap keeps trying by itself.`
             : checkState?.waiting
             ? "Not there yet. Tap keeps checking by itself, so just save it and come back."
             : "Waiting for your code. Tap checks by itself when you come back."}
