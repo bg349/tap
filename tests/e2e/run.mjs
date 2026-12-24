@@ -25,6 +25,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mock-publishable-key",
   NEXT_PUBLIC_SITE_URL: APP,
   CRON_SECRET: "mock-cron-secret",
+  CHESSCOM_API_BASE: "http://127.0.0.1:54398/pub", // nothing listens here: the real chess.com is never called from tests
   NEXT_TELEMETRY_DISABLED: "1",
 };
 for (const k of ["WORDLE_ENABLED", "HEVY_ENABLED", "EXTRA_LINKS_ENABLED", "ANILIST_ENABLED", "INSTANT_LINK", "LASTFM_ENABLED", "XBL_API_KEY"]) delete env[k]; // test the app as a plain deploy
@@ -96,7 +97,7 @@ export async function main() {
     for (const sv of servers) { try { process.kill(-sv.pid, "SIGTERM"); } catch { /* already gone */ } }
     mock.close();
   }
-  const unexpected = serverLog.split("\n").filter((l) => /⨯|Error:|digest/i.test(l) && !/ECONNREFUSED/.test(l));
+  const unexpected = serverLog.split("\n").filter((l) => /⨯|Error:|digest/i.test(l) && !/ECONNREFUSED|\[chesscom\] TypeError: fetch failed/.test(l));
   if (unexpected.length) { console.log("\nserver errors:\n" + unexpected.slice(0, 15).join("\n")); failures.push(`server logged ${unexpected.length} error line(s)`); }
   console.log(failures.length ? `\nFAILED (${failures.length}):\n - ${failures.join("\n - ")}` : "\nAll checks passed.");
   process.exitCode = failures.length ? 1 : 0;
