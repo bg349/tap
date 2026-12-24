@@ -184,7 +184,20 @@ const rpcs = {
   mute_user: () => null,
   block_user: () => null,
   circle_invite_create: () => "mock-token",
-  start_verification: () => "TAP-MOCK-1",
+  // Like the real function: (re)start a claim for the signed-in person, one pending row per app, code valid 30 minutes.
+  start_verification: (b) => {
+    const code = "TAP-MOCK-1234".replace("MOCK", "ABCD");
+    const row = { user_id: state.who, source: b.p_source, external_username: String(b.p_account).toLowerCase(), audience: "only-me", paused: false, verified_at: null, verify_code: code, verify_expires_at: iso(state.now + 30 * 60_000), created_at: iso(state.now), fail_count: 0 };
+    const at = state.db.connections.findIndex((c) => c.user_id === state.who && c.source === b.p_source);
+    if (at >= 0) { if (state.db.connections[at].verified_at && state.db.connections[at].external_username === row.external_username) return null; Object.assign(state.db.connections[at], row); } else state.db.connections.push({ id: `cv${state.db.connections.length}`, ...row });
+    return code;
+  },
+  finish_verification: (b) => {
+    const c = state.db.connections.find((x) => x.user_id === b.p_user && x.source === b.p_source);
+    if (!c || c.verify_code !== b.p_code || Date.parse(c.verify_expires_at) < state.now) return "expired";
+    Object.assign(c, { verified_at: iso(state.now), verify_code: null, verify_expires_at: null });
+    return "ok";
+  },
   delete_my_account: () => null,
 };
 
@@ -283,6 +296,8 @@ export function startMock(port = 54321) {
     try {
       if (url.pathname === "/__reset") { resetDb(Number(url.searchParams.get("now")) || undefined, url.searchParams.get("legacy") === "1"); return send(res, 200, { ok: true }); }
       // /__fail?table=friendships or ?rpc=unverified_sources makes reads of that thing return a server error.
+      // /__expire makes every pending code time out (a person coming back hours later).
+      if (url.pathname === "/__expire") { for (const c of state.db.connections) if (c.verify_code) c.verify_expires_at = iso(Date.now() - 3600_000); return send(res, 200, { ok: true }); }
       if (url.pathname === "/__fail") { if (url.searchParams.get("clear")) state.fail.clear(); for (const k of ["table", "rpc", "write"]) { const v = url.searchParams.get(k); if (v) state.fail.add(`${k}:${v}`); } return send(res, 200, { ok: true }); }
       // /__seed (POST {table: [rows]}) appends rows, for screenshot scripts.
       if (url.pathname === "/__seed") { const add = JSON.parse(bodyText || "{}"); for (const [t, rows] of Object.entries(add)) state.db[t] = [...(state.db[t] ?? []), ...rows]; return send(res, 200, { ok: true }); }

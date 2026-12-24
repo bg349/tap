@@ -6,6 +6,10 @@ export interface SetupState {
   verified: string[];
   /** A service whose code was issued but not yet confirmed. */
   pending: string | null;
+  /** Links started and never finished, for the one-time "Finish linking" reminder. */
+  unfinished?: { source: string; name: string; expired: boolean }[];
+  /** The pending code has already timed out. */
+  pendingExpired?: boolean;
   friends: number;
   pushOn: boolean;
 }
@@ -19,7 +23,7 @@ export function GetStarted({ s }: { s: SetupState }) {
     {
       done: hasApp,
       title: hasApp ? `${s.verified[0]} is linked` : s.pending ? `Finish verifying ${s.pending}` : "Link your first app",
-      hint: hasApp ? "Your activity shows up here as it happens." : s.pending ? "Paste your code into your profile, then press Check now." : "Chess.com, Lichess, Letterboxd, Duolingo and more. About a minute.",
+      hint: hasApp ? "Your activity shows up here as it happens." : s.pending ? (s.pendingExpired ? "Your code timed out. Get a fresh one, it takes about a minute." : "Paste your code into your profile. Tap notices by itself.") : "Chess.com, Lichess, Letterboxd, Duolingo and more. About a minute.",
       href: s.pending ? `/account?find=${encodeURIComponent(s.pending)}` : "/account",
       cta: s.pending ? "Finish" : "Link",
     },

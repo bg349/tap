@@ -26,7 +26,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import { hevy } from "@/lib/providers/hevy";
 import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
-import { findCode } from "./check";
+import { inspectCode } from "./check";
 import { finishXboxLink } from "./xbox-link";
 import { isInstantSource } from "./instant";
 import { firstSync } from "./first-sync";
@@ -54,6 +54,14 @@ export async function startVerification(_prev: LinkState, form: FormData): Promi
     // null means the database step for instant linking isn't installed yet: carry on with the normal code flow.
     const instant = await instantLink(supabase, user.id, source, account, raw, Boolean(form.get("retry")));
     if (instant) return instant;
+  }
+
+  if (source !== "xbox") {
+    // Catch a typo now, before a code is issued, instead of after the person has pasted it into the wrong account's profile.
+    const found = await p.fetchAccount(account).catch(() => null);
+    if (found && !found.ok && found.error === "not_found") {
+      return { error: `${CODE_SERVICES[source].name} says “${raw}” doesn't exist. Check the spelling, then try again.`, values: { account: raw } };
+    }
   }
 
   const { data: code, error } = await supabase.rpc("start_verification", { p_source: source, p_account: account });
@@ -153,13 +161,19 @@ export async function checkVerification(_prev: LinkState, form: FormData): Promi
     return { error: "That code expired. Press “Get a new code” and try again." };
   }
 
-  const proof = await findCode(source as CodeSource, row.external_username, row.verify_code);
-  if (proof === "unreachable") return { error: `Couldn't reach ${name} just now. Wait a moment and press Check now again.` };
-  if (proof === "no_such_account") return { error: `${name} says “${row.external_username}” doesn't exist.` };
+  // "quiet" = Tap checking by itself while the person is away: a code that isn't there yet is just "waiting", not an error.
+  const quiet = form.get("quiet") === "1";
+  const { result: proof, missing } = await inspectCode(source as CodeSource, row.external_username, row.verify_code);
+  if (proof === "unreachable") return quiet ? { waiting: true } : { error: `Couldn't reach ${name} just now. Wait a moment and press Check now again.` };
+  if (proof === "no_such_account") {
+    return { error: `${name} can't show us a public profile for “${row.external_username}”. Check the spelling, and make sure the profile isn't private. To use another username, type it above and press “Get a new code”.` };
+  }
   if (proof === "missing") {
-    return {
-      error: `We couldn't see your code on ${row.external_username}'s ${name} profile yet. Make sure you saved it in ${CODE_SERVICES[source].field}, wait a few seconds, and try again.`,
-    };
+    if (quiet) return { waiting: true };
+    const where = CODE_SERVICES[source].field;
+    if (missing === "partial") return { error: `We can see the start of your code on ${name}, but not all of it. Copy the code again and paste the whole thing into ${where}, then save.` };
+    if (missing === "older") return { error: `We can see an older Tap code on ${name}, not this one. Delete it, paste the new code into ${where}, and save.` };
+    return { error: `We couldn't see your code on ${row.external_username}'s ${name} profile yet. Check that it's in ${where} and that you pressed save. Changes can take a few seconds to show.` };
   }
 
   const secret = process.env.CRON_SECRET;

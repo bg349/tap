@@ -385,3 +385,15 @@ test("friend search: exact username first, then prefix, then the rest in order",
   const out = rankPeople([p("zed", "Bob Stone"), p("bobby", "Robert"), p("bob", "Someone")], "bob").map((x) => x.handle);
   assert.deepEqual(out, ["bob", "bobby", "zed"]);
 });
+
+import { classifyMissing, hasCodeBase } from "../src/lib/verification/proof-text.ts";
+
+test("a missing code is told apart: cut off, an older code, or nothing", () => {
+  const code = "TAP-ABCD-2345";
+  assert.equal(hasCodeBase("Honolulu tap-abcd-\n2345", code), true); // case and line breaks don't matter
+  assert.equal(classifyMissing("Honolulu TAP-ABCD", code), "partial");
+  assert.equal(classifyMissing("Honolulu TAP-ABCD-23", code), "partial");
+  assert.equal(classifyMissing("Honolulu TAP-ZZZZ-9999", code), "older");
+  assert.equal(classifyMissing("Honolulu", code), "none");
+  assert.equal(classifyMissing("a TAP- b", code), "none");
+});

@@ -10,6 +10,8 @@ export interface CodeService {
   /** Click-by-click steps. */
   steps: string[];
   editUrl: string;
+  /** Extra line for the phone app, only where the vendor's own help confirms where the box lives there. */
+  app?: string;
 }
 
 export const CODE_SERVICES: Record<CodeSource, CodeService> = {
@@ -18,12 +20,11 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     accountLabel: "Your chess.com username",
     placeholder: "e.g. hikaru",
     field: "Location",
-    editUrl: "https://www.chess.com/settings",
+    editUrl: "https://www.chess.com/settings/profile",
+    app: "In the Chess.com app: More → Profile → the three dots (top right) → Edit Profile, paste into Location, then tap the check mark.",
     steps: [
-      "Open chess.com/settings and sign in.",
-      "Find the Location box.",
-      "Paste the code into Location (you can put it after your city). Click Save.",
-      "Come back here and press “Check now”.",
+      "Open Chess.com settings, sign in, and choose Profile. Scroll down to the Details section.",
+      "Paste the code into the Location box (after your city is fine). Press Save.",
     ],
   },
   lastfm: {
@@ -35,7 +36,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open last.fm/settings and sign in.",
       "Paste the code into the Name box (you can put it after your name). Click Save changes.",
-      "Come back here and press “Check now”.",
     ],
   },
   letterboxd: {
@@ -45,9 +45,8 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     field: "review",
     editUrl: "https://letterboxd.com/film/the-godfather/",
     steps: [
-      "Open any film page on Letterboxd and sign in.",
-      "Click “Review or log” and write a review with the code in it, then Save. (You can delete the review once verified.)",
-      "Come back here and press “Check now”.",
+      "Open any film page on Letterboxd and sign in. Press “Review or Log…”.",
+      "Write the code in the review box, then Save and Publish it as public (Tap can't see a private review). You can edit or remove the review once it says Verified.",
     ],
   },
   xbox: {
@@ -71,7 +70,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open lichess.org/account/profile and sign in.",
       "Paste the code into the Biography box (you can put it after your text). Click Save.",
-      "Come back here and press “Check now”.",
     ],
   },
   reddit: {
@@ -83,7 +81,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open reddit.com/settings/profile and sign in.",
       "Paste the code into the “About description” box. Click Save.",
-      "Come back here and press “Check now”.",
     ],
   },
   twitch: {
@@ -95,7 +92,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open dashboard.twitch.tv/settings/channel and sign in (or Twitch → profile picture → Creator Dashboard → Settings → Channel).",
       "Paste the code into the “About” / bio box under your profile. Click Save Changes.",
-      "Come back here and press “Check now”.",
     ],
   },
   github: {
@@ -107,19 +103,18 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open github.com/settings/profile and sign in.",
       "Paste the code into the Bio box (you can put it after your text). Click Update profile.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   roblox: {
     name: "Roblox",
     accountLabel: "Your Roblox username",
     placeholder: "e.g. Builderman",
-    field: "About (description)",
+    field: "About Me",
     editUrl: "https://www.roblox.com/my/account#!/info",
+    app: "In the Roblox app: More (three dots) → Account Info → Personal (labels may differ slightly).",
     steps: [
-      "Open roblox.com/my/account and sign in.",
-      "Under Personal, paste the code into the “About” / description box. Click Save.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
+      "Open Roblox settings (the gear, top right → Settings) on the website and sign in, then choose Account Info.",
+      "Under Personal, paste the code into the “About Me” box. Press Save at the bottom of the page.",
     ],
   },
   anilist: {
@@ -131,19 +126,17 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open anilist.co/settings and sign in.",
       "Paste the code into the About box (you can put it after your text). Click Save changes.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   bluesky: {
     name: "Bluesky",
     accountLabel: "Your Bluesky handle",
     placeholder: "e.g. alice.bsky.social",
-    field: "Bio (description)",
+    field: "Description",
     editUrl: "https://bsky.app/settings",
     steps: [
-      "Open bsky.app and sign in, then open your profile and tap “Edit profile”.",
-      "Paste the code into your Bio (you can put it after your text). Click Save.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
+      "Open bsky.app and sign in. In the side menu choose Profile, then Edit Profile.",
+      "Paste the code into the Description box (after your text is fine). Press Save Changes.",
     ],
   },
   hackernews: {
@@ -155,7 +148,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open news.ycombinator.com and sign in, then click your username at the top.",
       "Paste the code into the “about” box (you can put it after your text). Click update.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   codeforces: {
@@ -167,7 +159,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open codeforces.com/settings/social and sign in.",
       "Paste the code into the “Organization” box (you can put it after your text). Click Save changes.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   youtube: {
@@ -177,9 +168,8 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     field: "Description (at the very start)",
     editUrl: "https://studio.youtube.com",
     steps: [
-      "Open studio.youtube.com and sign in. Click Customization, then Basic info.",
-      "Paste the code at the very start of the Description box, before your other text. Click Publish.",
-      "Come back here and press “Check now”. It can take a few minutes to show up. You can remove the code afterwards.",
+      "Open YouTube Studio and sign in. In the left menu choose Customization, then Profile.",
+      "Paste the code at the very start of the Description box, before your other text. Press Publish.",
     ],
   },
   listenbrainz: {
@@ -191,7 +181,6 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     steps: [
       "Open musicbrainz.org/account/edit and sign in (it is the same account as ListenBrainz).",
       "Paste the code into the Biography box (you can put it after your text). Click Save.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   mastodon: {
@@ -201,9 +190,8 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     field: "Bio",
     editUrl: "https://joinmastodon.org/servers",
     steps: [
-      "Open your Mastodon server, sign in, and go to Preferences → Profile.",
+      "Open your Mastodon server on the web, sign in, and go to Preferences → Public profile → Edit profile.",
       "Paste the code into the Bio box (you can put it after your text). Click Save changes.",
-      "Come back here and press “Check now”. You can remove the code afterwards.",
     ],
   },
   duolingo: {
@@ -212,10 +200,11 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
     placeholder: "e.g. luis",
     field: "Name",
     editUrl: "https://www.duolingo.com/settings/account",
+    app: "In the Duolingo app: Profile tab → the gear → Profile → the name box. If you can't find it, use duolingo.com in your phone's browser.",
     steps: [
-      "Open duolingo.com in a browser and sign in, then go to Settings → Profile.",
+      "Open duolingo.com in a browser and sign in, then open More → Settings.",
       "Paste the code into the Name box (you can put it after your name). Click Save changes.",
-      "Make sure your profile is public, then come back here and press “Check now”. You can change your name back afterwards.",
+      "Make sure your profile is public (Settings → Privacy).",
     ],
   },
 };
@@ -229,6 +218,8 @@ export type LinkStatus = "none" | "unverified" | "pending" | "expired" | "verifi
 export type LinkState = {
   error?: string;
   notice?: string;
+  /** Set by the quiet automatic check: the code isn't there yet, nothing is wrong. */
+  waiting?: boolean;
   values?: Record<string, string>;
   linked?: boolean;
   preview?: { id: string; title: string; detail: string | null; occurredAt: string }[];

@@ -20,15 +20,23 @@ const LETTERBOXD = process.env.LETTERBOXD_BASE ?? "https://letterboxd.com";
 
 export type ProofResult = "found" | "missing" | "no_such_account" | "unreachable";
 
-const norm = (s: string) => s.toUpperCase().replace(/\s+/g, "");
-const hasCode = (text: string, code: string) => norm(text).includes(norm(code));
+import { hasCodeBase, classifyMissing, type MissingKind } from "./proof-text";
+export type { MissingKind };
+
+/** Like findCode, and when the code isn't there says whether a cut-off or older code is. Only reads, never writes. */
+export async function inspectCode(source: CodeSource, account: string, code: string): Promise<{ result: ProofResult; missing?: MissingKind }> {
+  const sink = { text: "" };
+  const result = await findCode(source, account, code, sink);
+  return result === "missing" ? { result, missing: classifyMissing(sink.text, code) } : { result };
+}
 
 async function get(url: string, accept: string) {
   return fetch(url, { headers: { "User-Agent": UA, Accept: accept }, cache: "no-store", signal: AbortSignal.timeout(8000) });
 }
 
 /** Reads the user's public profile and looks for their one-time code in the field we asked them to edit. */
-export async function findCode(source: CodeSource, account: string, code: string): Promise<ProofResult> {
+export async function findCode(source: CodeSource, account: string, code: string, sink?: { text: string }): Promise<ProofResult> {
+  const hasCode = (text: string, c: string) => { if (sink) sink.text = text; return hasCodeBase(text, c); };
   try {
     if (source === "chesscom") {
       const res = await get(`${CHESS_API}/player/${encodeURIComponent(account)}`, "application/json");

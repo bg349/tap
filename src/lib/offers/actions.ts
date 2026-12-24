@@ -8,7 +8,7 @@ const KINDS = ["push", "circle"];
 
 /** Remember that this person has seen an offer on this browser, so it is not shown to them again. */
 export async function dismissOffer(kind: string) {
-  if (!KINDS.includes(kind)) return;
+  if (!KINDS.includes(kind) && !/^finish-[a-z]{2,20}$/.test(kind)) return;
   const user = await getUser();
   if (!user) return;
   const jar = await cookies();
