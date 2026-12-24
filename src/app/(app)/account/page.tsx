@@ -31,7 +31,7 @@ import { anilistEnabled } from "@/lib/providers/anilist";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
-export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; wordle?: string; m?: string }> }) {
+export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -72,10 +72,10 @@ function toView(row: Row | undefined, failing = false): LinkView {
   };
 }
 
-async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; wordle?: string; m?: string }> }) {
+async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { steam: steamResult, xbox: xboxResult, spotify: spotifyResult, tour, wordle: wordleKind, m: wordleMsg } = await searchParams;
+  const { steam: steamResult, xbox: xboxResult, spotify: spotifyResult, tour, find, wordle: wordleKind, m: wordleMsg } = await searchParams;
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -161,7 +161,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
       <h2 className="mt-12 text-xl font-semibold tracking-tight">Linked apps</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">Prove each account is yours, then choose who sees it.</p>
-      <AppGrid items={apps} />
+      <AppGrid items={apps} initialQuery={typeof find === "string" ? find.slice(0, 40) : ""} />
       <TapcapHistory days={tapcapDays} />
 
       <Link href="/notifications#settings" className="mt-12 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">

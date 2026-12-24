@@ -18,7 +18,7 @@ import { FriendsRow, type Friend } from "./FriendsRow";
 import { isTapcapOpen } from "@/lib/tapcap/schedule";
 
 /** Logged-in homepage. Returns null when signed out so the caller can show the landing page. */
-export async function HomeFeed() {
+export async function HomeFeed({ notice }: { notice?: string } = {}) {
   const user = await getUser();
   if (!user) return null;
   const circle = await pendingCircleToken();
@@ -30,6 +30,7 @@ export async function HomeFeed() {
 
   return (
     <AppShell>
+      {notice && <p role="status" className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm font-medium">{notice}</p>}
       <Suspense fallback={<div className="h-24" />}>
         <Friends userId={user.id} name={name} />
       </Suspense>

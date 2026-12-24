@@ -8,6 +8,8 @@ import { loadFriendships } from "@/lib/social/queries";
 import { createClient } from "@/lib/supabase/server";
 import { upcoming } from "@/lib/providers/registry";
 import { InviteButton } from "./InviteButton";
+import { GetStarted, type SetupState } from "./GetStarted";
+import { CODE_SERVICES, type CodeSource } from "@/lib/verification/config";
 import { LiveFeed } from "./LiveFeed";
 import { LiveNow, livePosts } from "./LiveNow";
 import { groupPosts } from "@/lib/feed/group";
@@ -44,20 +46,25 @@ export async function Feed({ userId }: { userId: string }) {
   const supabase = await createClient();
   await Promise.race([syncFeed(supabase), new Promise((r) => setTimeout(r, 7000))]).catch(() => {});
   const [posts, { friends }, myRows] = await Promise.all([loadPosts(supabase, userId), loadFriendships(supabase, userId), loadCompareRows(supabase, userId)]);
+  const setup = await loadSetup(supabase, userId, friends.length);
   const mine = mySets(myRows);
   const now = currentTime();
   const liveIds = new Set(livePosts(posts, now, userId).map((p) => p.id));
 
   if (posts.length === 0) {
     const none = friends.length === 0;
+    const linked = setup.verified.length > 0;
     return (
       <div className="flex flex-col gap-4">
         <LiveFeed knownIds={[]} />
+        <GetStarted s={setup} />
         <div className={`${card} relative overflow-hidden text-center`}>
           <EmptyArt glyph={none ? "👋" : "🌙"} />
-          <p className="mt-3 font-display text-2xl font-extrabold tracking-tight">{none ? "It's quiet in here" : "Nothing live yet"}</p>
+          <p className="mt-3 font-display text-2xl font-extrabold tracking-tight">{linked ? "Nothing to show yet" : none ? "It's quiet in here" : "Nothing live yet"}</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">
-            {none
+            {linked
+              ? `${setup.verified[0]} is linked. Recent activity shows up here within a few minutes and new activity appears as it happens. Your account is only shared with friends if its audience is set to Friends on the Account page.`
+              : none
               ? "Tap is better with friends. Invite someone and you'll see what they're up to the moment they do it."
               : "When you or a friend finish a game, it lands here instantly. Make sure your accounts are shared with friends."}
           </p>
@@ -85,6 +92,7 @@ export async function Feed({ userId }: { userId: string }) {
   }
   return (
     <div className="flex flex-col gap-4">
+      <GetStarted s={setup} />
       <LiveFeed knownIds={posts.map((p) => p.id)} />
       <LiveNow posts={posts} now={now} myId={userId} />
       {liveIds.size > 0 && <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-[var(--muted)] uppercase">Earlier</h2>}
@@ -95,12 +103,23 @@ export async function Feed({ userId }: { userId: string }) {
           <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={e.post.author.id === userId} viewerId={userId} common={commonLine(e.post, mine)} />
         ),
       )}
-      {friends.length === 0 && (
-        <div className={`${card} flex items-center justify-between gap-3`}>
-          <p className="text-sm text-[var(--muted)]">Your feed is just you. Bring a friend along.</p>
-          <InviteButton className="h-10 shrink-0 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)]" />
-        </div>
-      )}
     </div>
   );
+}
+
+const nameOf = (s: string) => CODE_SERVICES[s as CodeSource]?.name ?? s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Where a new account is in setup. Failures fall back to "nothing done" so the card still guides them. */
+async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, friends: number): Promise<SetupState> {
+  const [{ data: conns }, { count }] = await Promise.all([
+    supabase.from("connections").select("source, verified_at, verify_code, verify_expires_at").eq("user_id", userId),
+    supabase.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  const rows = (conns ?? []) as { source: string; verified_at: string | null; verify_code: string | null }[];
+  return {
+    verified: rows.filter((r) => r.verified_at).map((r) => nameOf(r.source)),
+    pending: rows.find((r) => !r.verified_at && r.verify_code) ? nameOf(rows.find((r) => !r.verified_at && r.verify_code)!.source) : null,
+    friends,
+    pushOn: (count ?? 0) > 0,
+  };
 }

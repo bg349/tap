@@ -18,16 +18,17 @@ const providers = allProviders.filter((p) =>
   : !isShelved(p.id));
 import { ProviderIcon } from "@/components/ProviderIcon";
 
-export default function Home() {
+export default function Home(props: PageProps<"/">) {
   return (
     <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
-      <Gate />
+      <Gate searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function Gate() {
-  return (await HomeFeed()) ?? <Landing />;
+async function Gate({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  const { reset } = await searchParams;
+  return (await HomeFeed({ notice: reset === "1" ? "Your password is updated." : undefined })) ?? <Landing />;
 }
 
 function Landing() {
@@ -80,7 +81,7 @@ function Landing() {
 
         <section className="mt-24 grid gap-4 sm:grid-cols-3">
           {[
-            ["1", "Link your apps", "Connect chess.com, Lichess, Last.fm, Letterboxd and more. Public data only, no passwords. Everything starts private to you."],
+            ["1", "Link your apps", "Connect chess.com, Lichess, Letterboxd, Duolingo and more. Public data only, no passwords. Everything starts private to you."],
             ["2", "Add your friends", "Add friends by handle and choose which of your accounts they can see. Each one starts as only you."],
             ["3", "Watch it happen", "Games, songs and films from your friends gather in one calm feed, refreshed whenever you open Tap."],
           ].map(([n, t, d]) => (

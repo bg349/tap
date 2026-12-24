@@ -49,7 +49,22 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
     return { error: "That email already has an account. Try signing in.", values };
   }
   if (data.session) redirect("/");
-  return { notice: `Check ${email} for a link to confirm your account.` };
+  return { notice: `We emailed a confirmation link to ${email}.`, values: { email } };
+}
+
+export async function resendConfirmation(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = field(form, "email");
+  if (!email.includes("@")) return { error: "Enter a valid email." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${await siteOrigin()}/auth/confirm?next=/` },
+  });
+  if (error) {
+    return { error: /rate|seconds|too many/i.test(error.message) ? "Too many emails. Wait a minute, then try again." : "Couldn't resend right now. Try again in a minute." };
+  }
+  return { notice: "Sent again. It can take a minute, so check spam too." };
 }
 
 export async function signIn(_prev: FormState, form: FormData): Promise<FormState> {

@@ -7,8 +7,8 @@ export interface AppItem { id: string; name: string; category: string; node: Rea
 const ORDER = ["Music", "Gaming", "Chess & board", "Film & TV", "Social", "Dev", "Learning", "Streaming", "Fitness"];
 
 /** Search + category filter + responsive grid (1 col phone, 2 tablet, 3 desktop) of app cards. */
-export function AppGrid({ items }: { items: AppItem[] }) {
-  const [q, setQ] = useState("");
+export function AppGrid({ items, initialQuery = "" }: { items: AppItem[]; initialQuery?: string }) {
+  const [q, setQ] = useState(initialQuery);
   const [cat, setCat] = useState("All");
   const cats = useMemo(() => {
     const present = new Set(items.map((i) => i.category));

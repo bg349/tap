@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { button, card, input, label } from "@/components/ui";
-import { signIn, signUp } from "./actions";
+import { resendConfirmation, signIn, signUp } from "./actions";
 import { SocialButtons } from "./SocialButtons";
 
 export function AuthForm({ mode }: { mode: "signup" | "login" }) {
@@ -15,6 +15,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       <div className={`${card} mt-10`}>
         <div className="font-semibold">Almost there</div>
         <p className="mt-2 text-[var(--muted)]">{state.notice}</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">Nothing after a minute? Look in spam or promotions, then resend it. Tapping the link signs you in.</p>
+        <ResendBox email={state.values?.email ?? ""} />
+        <Link href="/signup" className="mt-4 inline-block text-sm text-[var(--muted)] underline underline-offset-4">Wrong email? Start over</Link>
       </div>
     );
   }
@@ -92,5 +95,19 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       </p>
     </form>
     </div>
+  );
+}
+
+function ResendBox({ email }: { email: string }) {
+  const [state, action, pending] = useActionState(resendConfirmation, undefined);
+  return (
+    <form action={action} className="mt-4">
+      <input type="hidden" name="email" value={email} />
+      <button type="submit" disabled={pending} className="h-11 rounded-full border border-[var(--border)] px-5 text-sm font-medium disabled:opacity-50">
+        {pending ? "Sending…" : "Resend the email"}
+      </button>
+      {state?.error && <p role="alert" className="mt-2 text-sm text-[var(--loss)]">{state.error}</p>}
+      {state?.notice && <p role="status" className="mt-2 text-sm text-[var(--win-text)]">{state.notice}</p>}
+    </form>
   );
 }

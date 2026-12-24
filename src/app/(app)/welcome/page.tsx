@@ -9,6 +9,8 @@ import { card } from "@/components/ui";
 import { CalmToggle } from "@/components/privacy/CalmMode";
 import { ensureVapid } from "@/lib/push/vapid";
 import { PushSettings } from "@/components/notifications/PushSettings";
+import { ProviderIcon } from "@/components/ProviderIcon";
+import { isShelved } from "@/lib/providers/shelved";
 import { TourLink } from "./TourLink";
 import { validToken } from "@/lib/social/circle-token";
 import { WelcomeFlow, type WelcomeStep } from "./WelcomeFlow";
@@ -28,6 +30,7 @@ export default function WelcomePage(props: PageProps<"/welcome">) {
   );
 }
 
+const QUICK: [string, string][] = [["chesscom", "Chess.com"], ["lichess", "Lichess"], ["letterboxd", "Letterboxd"], ["duolingo", "Duolingo"], ["roblox", "Roblox"], ["listenbrainz", "ListenBrainz"]].filter(([id]) => id !== "listenbrainz" || !isShelved("listenbrainz")) as [string, string][];
 const cta = "inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]";
 const ghost = "inline-flex h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium";
 
@@ -56,11 +59,18 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
     {
       id: "apps",
       title: "Link your first app",
-      blurb: "Chess.com, Lichess, Last.fm, Letterboxd, Reddit, Duolingo and more. Everything starts private to you, and you choose who sees each one.",
+      blurb: "Chess.com, Lichess, Letterboxd, Duolingo, Roblox and more. Everything starts private to you, and you choose who sees each one.",
       body: (
         <div className={card}>
-          <p className="text-sm text-[var(--muted)]">Pick one to start. You can add the rest any time from Account, and come back to finish this tour after.</p>
-          <TourLink href="/account?tour=1" next={1} className={`${cta} mt-4`}>Choose apps to link</TourLink>
+          <p className="text-sm text-[var(--muted)]">Tap one you use. It takes about a minute: you type your username, then paste a short code into that app&apos;s profile to prove it&apos;s yours. You can add the rest later.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {QUICK.map(([id, name]) => (
+              <TourLink key={id} href={`/account?tour=1&find=${encodeURIComponent(name)}`} next={1} className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 text-sm font-medium">
+                <ProviderIcon source={id} className="size-4" />{name}
+              </TourLink>
+            ))}
+          </div>
+          <TourLink href="/account?tour=1" next={1} className={`${cta} mt-4`}>See all apps</TourLink>
           <p className="mt-3 text-xs text-[var(--muted)]">There&apos;s a &ldquo;Back to the tour&rdquo; link at the top of that page.</p>
         </div>
       ),

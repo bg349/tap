@@ -23,7 +23,7 @@ async function ConfirmFailed({ searchParams }: { searchParams: PageProps<"/login
   if (confirm !== "failed") return null;
   return (
     <p className="mt-4 text-sm text-[var(--loss)]">
-      That confirmation link didn&apos;t work or has expired. Sign in, or sign up again for a new link.
+      That confirmation link didn&apos;t work or has expired. If you already confirmed, just sign in. Otherwise sign up again and we&apos;ll send a fresh one.
     </p>
   );
 }
