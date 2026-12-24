@@ -1,3 +1,4 @@
+import { keepVerified, unverifiedKeys } from "@/lib/feed/unverified";
 import type { Metadata } from "next";
 import { SHELVED_IN } from "@/lib/providers/shelved";
 import Link from "next/link";
@@ -48,7 +49,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
   const { data } = await supabase
     .from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
     .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(2000);
-  const items = (data ?? []).map((r) => ({
+  const items = keepVerified(data ?? [], await unverifiedKeys(supabase, [p.id]), p.id).map((r) => ({
     id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
     payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
   }));

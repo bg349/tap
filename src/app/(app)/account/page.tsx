@@ -177,7 +177,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       )}
 
       <h2 className="mt-12 text-xl font-semibold tracking-tight">Linked apps</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">Prove each account is yours, then choose who sees it.</p>
+      <p className="mt-1 text-sm text-[var(--muted)]">{instantLinkEnabled() ? "Link in seconds, prove it later, and choose who sees it." : "Prove each account is yours, then choose who sees it."}</p>
       <AppGrid items={apps} initialQuery={typeof find === "string" ? find.slice(0, 40) : ""} />
       <TapcapHistory days={tapcapDays} />
 

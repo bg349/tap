@@ -1,3 +1,4 @@
+import { keepVerified, unverifiedKeys } from "@/lib/feed/unverified";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { COMPARE_DAYS, COMPARE_KINDS, COMPARE_SELECT, COMPARE_SOURCES, type CompareRow } from "./compare";
@@ -18,5 +19,5 @@ export async function loadCompareRows(supabase: SupabaseClient, userId: string):
     .order("occurred_at", { ascending: false })
     .limit(800)
     .returns<CompareRow[]>();
-  return data ?? [];
+  return keepVerified(data ?? [], await unverifiedKeys(supabase, [userId]), userId);
 }

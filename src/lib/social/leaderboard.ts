@@ -5,6 +5,7 @@ import { buildRecap, modeBreakdown, mostPlayedLine, type Recap } from "@/lib/fee
 import { currentTime } from "@/lib/feed/time";
 import { startOfDay } from "@/lib/feed/day";
 import { readAllPages } from "@/lib/feed/pages";
+import { keepVerified, unverifiedKeys } from "@/lib/feed/unverified";
 import { loadFriendships, type Person } from "./queries";
 
 export type LbRange = "today" | "week" | "month" | "all";
@@ -92,9 +93,11 @@ export async function loadLeaderboard(
     return q.range(from, to);
   }, 8000);
 
+  // Apps linked without proof are shown in the feed but never count toward a ranking.
+  const counted = keepVerified(data, await unverifiedKeys(supabase, people.map((p) => p.id)));
   const byUser = new Map<string, Recap>();
   const grouped = new Map<string, typeof data>();
-  for (const r of data) {
+  for (const r of counted) {
     const list = grouped.get(r.user_id) ?? [];
     list.push(r);
     grouped.set(r.user_id, list);

@@ -3,6 +3,7 @@ import { SHELVED_IN } from "@/lib/providers/shelved";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readAllPages } from "./pages";
+import { keepVerified, unverifiedKeys } from "./unverified";
 import { STREAK_WINDOW_DAYS, buildStreaks, isValidTz, type Streak, type StreakRow } from "./streaks";
 
 export async function viewerTz(): Promise<string> {
@@ -33,7 +34,7 @@ export async function loadStreaks(
       .range(from, to),
   );
   const by = new Map<string, StreakRow[]>();
-  for (const r of data) {
+  for (const r of keepVerified(data, await unverifiedKeys(supabase, userIds))) {
     const list = by.get(r.user_id) ?? [];
     list.push({ source: r.source, occurred_at: r.occurred_at });
     by.set(r.user_id, list);

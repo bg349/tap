@@ -156,6 +156,23 @@ $$;
 revoke all on function public.unverified_sources(uuid[]) from public, anon;
 grant execute on function public.unverified_sources(uuid[]) to authenticated;
 
+-- 8) Counts and suggestions only count proven links (typed, unproven links are not "verified").
+do $$ declare d text; begin
+  if to_regprocedure('public.admin_stats_more()') is not null then
+    select pg_get_functiondef('public.admin_stats_more()'::regprocedure) into d;
+    if position('not unproven' in d) = 0 and position('from public.connections where verified_at is not null' in d) > 0 then
+      execute replace(d, 'from public.connections where verified_at is not null', 'from public.connections where verified_at is not null and not unproven');
+    end if;
+  end if;
+  -- Only exists if pending suggestions_shared_apps.sql was ever run; keeps it from suggesting people by unproven apps.
+  if to_regprocedure('public.people_you_may_know_v2(integer)') is not null then
+    select pg_get_functiondef('public.people_you_may_know_v2(integer)'::regprocedure) into d;
+    if position('not c.unproven' in d) = 0 then
+      execute replace(d, 'c.verified_at is not null', 'c.verified_at is not null and not c.unproven');
+    end if;
+  end if;
+end $$;
+
 -- Self-check: if anything is wrong the whole run is undone.
 do $$
 declare bad text := '';
@@ -164,6 +181,8 @@ begin
   if pg_get_functiondef('public.finish_verification(text,uuid,text,text,text)'::regprocedure) not like '%unproven%' then bad := bad || ' finish_verification'; end if;
   if pg_get_functiondef('private.guard_connection()'::regprocedure) not like '%unproven%' then bad := bad || ' guard'; end if;
   if not exists (select 1 from pg_indexes where indexname='connections_verified_account_key' and indexdef like '%unproven%') then bad := bad || ' index'; end if;
+  if to_regprocedure('public.admin_stats_more()') is not null
+     and pg_get_functiondef('public.admin_stats_more()'::regprocedure) like '%verified_at is not null)%' then bad := bad || ' admin_count'; end if;
   if has_function_privilege('anon', 'public.begin_proof(text)', 'execute') then bad := bad || ' begin_proof_anon'; end if;
   if bad <> '' then raise exception 'instant_link self-check failed:%', bad; end if;
 end $$;

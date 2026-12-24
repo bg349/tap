@@ -50,7 +50,11 @@ export async function startVerification(_prev: LinkState, form: FormData): Promi
   if (invalid) return { error: invalid, values: { account: raw } };
   const account = p.normalizeAccount(raw);
 
-  if (isInstantSource(source)) return instantLink(supabase, user.id, source, account, raw, Boolean(form.get("retry")));
+  if (isInstantSource(source)) {
+    // null means the database step for instant linking isn't installed yet: carry on with the normal code flow.
+    const instant = await instantLink(supabase, user.id, source, account, raw, Boolean(form.get("retry")));
+    if (instant) return instant;
+  }
 
   const { data: code, error } = await supabase.rpc("start_verification", { p_source: source, p_account: account });
   if (error) return { error: "Couldn't start verification. Try again.", values: { account: raw } };
@@ -82,7 +86,7 @@ export async function startVerification(_prev: LinkState, form: FormData): Promi
  * Instant link: typing the username links it. The account must exist and be reachable; the link is stored as unproven
  * (friends see it marked Unverified, never anyone wider) and the owner can still verify later to earn the mark.
  */
-async function instantLink(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, source: CodeSource, account: string, raw: string, retry: boolean): Promise<LinkState> {
+async function instantLink(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, source: CodeSource, account: string, raw: string, retry: boolean): Promise<LinkState | null> {
   const name = CODE_SERVICES[source].name;
   const secret = process.env.CRON_SECRET;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -99,6 +103,7 @@ async function instantLink(supabase: Awaited<ReturnType<typeof createClient>>, u
     return { error: found.error === "not_found" ? `${name} says “${raw}” doesn't exist. Check the spelling.` : `Couldn't reach ${name} just now. Try again in a moment.`, values: { account: raw } };
   }
   const { data: result, error } = await db.rpc("claim_account", { p_secret: secret, p_user: userId, p_source: source, p_account: account });
+  if (error && (error.code === "PGRST202" || /could not find the function/i.test(error.message))) return null;
   if (error) return { error: "Couldn't link that account. Try again.", values: { account: raw } };
   if (result === "taken") return { error: `Someone on Tap has already verified “${account}”, so it can't be linked here.`, values: { account: raw } };
   if (result === "verified") return { notice: "Already linked and verified.", values: { account } };

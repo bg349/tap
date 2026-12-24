@@ -1,3 +1,4 @@
+import { keepVerified, unverifiedKeys } from "@/lib/feed/unverified";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -66,8 +67,9 @@ async function Archive({ params }: { params: PageProps<"/u/[handle]/tapcaps">["p
     ? (await supabase.from("items").select("id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
         .eq("user_id", p.id).gte("occurred_at", since).order("occurred_at", { ascending: false }).limit(3000)).data
     : (rpc.data as { id: string; source: string; kind: string; title: string; detail: string | null; payload: unknown; occurred_at: string }[] | null)?.filter((r) => !(SHELVED_SOURCES as readonly string[]).includes(r.source));
+  const unv = await unverifiedKeys(supabase, [p.id]);
   const byDay = new Map<string, FeedItem[]>();
-  for (const r of data ?? []) {
+  for (const r of keepVerified(data ?? [], unv, p.id)) {
     const it = { id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail, payload: r.payload ?? {}, occurredAt: r.occurred_at } as FeedItem;
     const k = dayKey(r.occurred_at, tz);
     const list = byDay.get(k);

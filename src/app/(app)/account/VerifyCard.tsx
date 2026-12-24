@@ -143,7 +143,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
               <button type="submit" disabled={proving} className="h-11 rounded-full border border-[var(--border)] px-5 text-sm font-medium">
                 {proving ? "Working…" : "Verify it's you"}
               </button>
-              <p className="mt-2 text-xs text-[var(--muted)]">Earns the Verified mark and keeps anyone else from taking this account name on Tap.</p>
+              <p className="mt-2 text-xs text-[var(--muted)]">Earns the Verified mark, keeps anyone else from taking this account name on Tap, and lets it count toward your streaks, leaderboards and TapCap.</p>
               <Msg state={proveState} />
             </form>
           )}

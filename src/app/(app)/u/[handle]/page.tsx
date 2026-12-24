@@ -18,6 +18,7 @@ import { RANGE_DAYS, buildRecap, type RecapRange } from "@/lib/feed/recap";
 import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
 import { StreaksCard } from "@/components/streaks/StreaksCard";
 import { RecapCard } from "@/components/recap/Recap";
+import { keepVerified } from "@/lib/feed/unverified";
 import { LinkedApps, type LinkedApp } from "@/components/profile/LinkedApps";
 import { InCommon } from "@/components/compare/InCommon";
 import { compare } from "@/lib/compare/compare";
@@ -84,7 +85,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source)).map((a) => ({ ...a, unverified: unverifiedSet.has(a.source) }));
   const tz = await viewerTz();
   const recap = buildRecap(
-    (recapRows.data ?? []).map((r) => ({
+    keepVerified(recapRows.data ?? [], unverifiedSet.size ? new Set([...unverifiedSet].map((s) => `${p.id}:${s}`)) : new Set(), p.id).map((r) => ({
       id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
       payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
     })),
