@@ -517,6 +517,27 @@ async function journeys(browser, label, opts) {
   }
   await fresh.context().close();
 
+  // ---- most real people: one linked app, a few items, no friends yet ----
+  await reset(AFTERNOON);
+  const NOW = Date.now();
+  await fetch(`${MOCK}/__seed`, { method: "POST", body: JSON.stringify({
+    connections: [{ id: "one1", user_id: NEWBIE.id, source: "chesscom", external_username: "nova_c", audience: "friends", paused: false, verified_at: new Date(NOW - 3600_000).toISOString(), created_at: new Date(NOW - 7200_000).toISOString(), last_synced_at: new Date(NOW - 60_000).toISOString(), fail_count: 0 }],
+    items: [{ id: "00000000-0000-4000-8000-0000000000c1", user_id: NEWBIE.id, source: "chesscom", external_id: "n1", kind: "game", title: "Won vs tester", detail: "Blitz · 3 min", payload: { outcome: "win", result: "checkmated", timeClass: "blitz", rating: 1000, delta: 8, opponent: "tester", opponentRating: 990, color: "white" }, occurred_at: new Date(NOW - 1800_000).toISOString(), hidden: false, created_at: new Date(NOW - 1800_000).toISOString() }],
+  }) });
+  const one = await mkCtx(true, APP, AFTERNOON, NEWBIE);
+  await step(one, "one app, no friends: home", async () => {
+    await go(one, "/");
+    await one.getByText(/Won vs tester/).first().waitFor({ timeout: 8000 });
+    await one.screenshot({ path: `/tmp/tap-check-${label}-one-app-home.png`, fullPage: true });
+    const ctas = await one.locator("main a, main button").evaluateAll((els) => els.filter((e) => /link an app|invite|add (a )?friend|get started|find friends|create a circle|turn on|enable/i.test(e.textContent ?? "") && e.getBoundingClientRect().height > 30).map((e) => (e.textContent ?? "").trim().slice(0, 40)));
+    console.log("   one-app Home prompts:", ctas.join(" | "));
+    expect(ctas.length <= 5, `one-app Home shows ${ctas.length} competing prompts: ${ctas.join(" | ")}`);
+  });
+  for (const [n, path] of [["one app: tapcap", "/tapcap"], ["one app: profile", "/u/nova"], ["one app: stats", "/u/nova/stats"], ["one app: first month", "/first-month"], ["one app: leaderboard", "/leaderboard"]]) {
+    await step(one, n, async () => { await go(one, path); await one.getByRole("heading").first().waitFor({ timeout: 8000 }); });
+  }
+  await one.context().close();
+
   // ---- the live database as it is today: pending SQL not run yet ----
   await reset(AFTERNOON, true);
   const old = await mkCtx(true);
