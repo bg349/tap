@@ -1,5 +1,6 @@
 "use client";
 
+import { isMusic } from "@/lib/feed/music";
 import { SHELVED_IN } from "@/lib/providers/shelved";
 import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
@@ -53,6 +54,7 @@ function describe(r: Row, now: number): string {
     case "xbox":
       return `${r.kind === "playing" ? "Playing" : "Played"} ${r.title}`;
     case "lastfm":
+    case "listenbrainz":
     case "spotify":
       return `${r.kind === "listening" ? "Listening to" : "Played"} ${r.title}${r.detail ? ` · ${r.detail}` : ""}`;
     case "twitch":
@@ -191,7 +193,7 @@ export function ActivityPanel() {
       for (const r of pool) {
         if (seen.has(r.source)) continue;
         seen.add(r.source);
-        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, url: joinLink(r.payload) ?? undefined, title: r.title ?? undefined, image: r.source === "roblox" && (r.kind === "playing" || r.kind === "played") ? robloxArt(r.payload) ?? undefined : undefined, track: (r.source === "lastfm" || r.source === "spotify") && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
+        lines.push({ source: r.source, text: describe(r, now), at: r.occurred_at, url: joinLink(r.payload) ?? undefined, title: r.title ?? undefined, image: r.source === "roblox" && (r.kind === "playing" || r.kind === "played") ? robloxArt(r.payload) ?? undefined : undefined, track: isMusic(r.source) && r.title ? { title: r.title, artist: r.detail ?? "" } : undefined });
       }
       return { friend, lines, live: recent.length > 0 };
     };
