@@ -159,8 +159,8 @@ const rpcs = {
   push_public_key: () => null,
   push_vapid: () => null,
   play_context: () => [],
-  invite_preview: () => null,
-  circle_invite_preview: () => null,
+  invite_preview: (b) => (b.p_handle === "nova" ? [{ handle: "nova", display_name: "Nova Quinn", avatar_url: null }] : null),
+  circle_invite_preview: (b) => (b.p_handle === "nova" ? [{ handle: "nova", display_name: "Nova Quinn", avatar_url: null }] : null),
   unverified_sources: () => [],
   stale_syncs: () => [],
   people_you_may_know: () => [],
@@ -195,7 +195,8 @@ const authUser = (id = ME.id, email = ME.email) => ({
 export const session = (id = ME.id, email = ME.email) => ({ access_token: fakeJwt(id), token_type: "bearer", expires_in: 3600, expires_at: 4102444800, refresh_token: "mock-refresh", user: authUser(id, email) });
 /** The cookie name/value pair @supabase/ssr reads for a mock on 127.0.0.1. */
 export const sessionCookie = (who = ME) => ({ name: `sb-127-auth-token`, value: "base64-" + Buffer.from(JSON.stringify(session(who.id, who.email))).toString("base64url") });
-const whoIs = (req) => { try { const sub = JSON.parse(Buffer.from((req.headers.authorization ?? "").split(".")[1], "base64url").toString()).sub; return sub === NEWBIE.id ? NEWBIE : ME; } catch { return ME; } };
+const SIGNED_UP = { id: "00000000-0000-4000-8000-0000000000aa", handle: "temp_aa", name: "", email: "new@example.test" };
+const whoIs = (req) => { try { const sub = JSON.parse(Buffer.from((req.headers.authorization ?? "").split(".")[1], "base64url").toString()).sub; return sub === NEWBIE.id ? NEWBIE : sub === SIGNED_UP.id ? SIGNED_UP : ME; } catch { return ME; } };
 
 function send(res, status, body, extra = {}) {
   res.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "Content-Range", ...extra });
@@ -286,8 +287,12 @@ export function startMock(port = 54321) {
       state.log.push(`${req.method} ${p}${url.search.slice(0, 120)}`);
       if (p === "/auth/v1/user") { const w = whoIs(req); return send(res, 200, authUser(w.id, w.email)); }
       if (p === "/auth/v1/settings") return send(res, 200, { external: { google: false, apple: false, email: true }, disable_signup: false, mailer_autoconfirm: true });
-      if (p === "/auth/v1/token") return send(res, 200, session());
-      if (p === "/auth/v1/signup") return send(res, 200, session("00000000-0000-4000-8000-0000000000aa", "new@example.test"));
+      if (p === "/auth/v1/token" || p === "/auth/v1/verify") return send(res, 200, session());
+      if (p === "/auth/v1/signup") {
+        // A genuinely new person: their profile exists but onboarding is not finished.
+        if (!state.db.profiles.some((x) => x.id === SIGNED_UP.id)) state.db.profiles.push({ ...P(9, "temp_aa", "New"), id: SIGNED_UP.id, onboarded: false });
+        return send(res, 200, session(SIGNED_UP.id, SIGNED_UP.email));
+      }
       if (p === "/auth/v1/logout" || p === "/auth/v1/recover" || p === "/auth/v1/resend") return send(res, 200, {});
       if (p.startsWith("/rest/v1/rpc/")) {
         const name = p.slice("/rest/v1/rpc/".length);

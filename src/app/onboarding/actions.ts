@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { NEXT_COOKIE, safeNext } from "@/lib/auth/next";
 import { handleProblem } from "@/lib/handle";
 import { bioProblem, displayNameProblem } from "@/lib/social/profanity";
 import { pendingCircleToken } from "@/lib/social/circle-invites";
@@ -91,6 +92,11 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
     const from = await redeemInvite(supabase, user.id);
     (await cookies()).delete("tap_ref");
     const circle = await pendingCircleToken();
+    // Someone who was headed to a specific page (not arriving from an invite) goes there; invites keep the welcome tour.
+    const jar = await cookies();
+    const wanted = safeNext(jar.get(NEXT_COOKIE)?.value);
+    jar.delete(NEXT_COOKIE);
+    if (wanted && !from && !circle) redirect(wanted);
     const q = new URLSearchParams();
     if (from) q.set("from", from);
     if (circle) q.set("circle", circle);

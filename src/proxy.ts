@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { isPrivatePath, NEXT_COOKIE, NEXT_MAX_AGE, safeNext } from "@/lib/auth/next";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Keeps the Supabase session cookie fresh on each request.
@@ -22,7 +23,17 @@ export async function proxy(request: NextRequest) {
   // Pages still verify the user with Supabase (getUser) before showing anything private, and the database enforces access.
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
-  if (!userId) return response;
+  if (!userId) {
+    // A signed-out visitor opened a private page (a push alert, a shared profile link): remember it so signing in lands them there.
+    // Only real page loads count, not link prefetches or app-internal requests.
+    const h = request.headers;
+    const isPage = request.method === "GET" && (h.get("accept") ?? "").includes("text/html") && !h.has("next-router-prefetch") && !h.has("rsc") && h.get("purpose") !== "prefetch";
+    if (isPage && isPrivatePath(request.nextUrl.pathname)) {
+      const dest = safeNext(request.nextUrl.pathname + request.nextUrl.search);
+      if (dest) response.cookies.set(NEXT_COOKIE, dest, { path: "/", maxAge: NEXT_MAX_AGE, sameSite: "lax", httpOnly: true });
+    }
+    return response;
+  }
 
   // Signed-in users without a finished profile go to onboarding. A cookie caches
   // "done" so most requests skip the database. Lookup failures never block anyone.

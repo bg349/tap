@@ -169,10 +169,75 @@ async function journeys(browser, label, opts) {
     const h = anon.locator('input[name="handle"]');
     if (!(await h.count())) return; // already moved on
     await h.fill("newbie"); await anon.locator('input[name="display_name"]').fill("New Bee");
-    await anon.getByRole("button", { name: /continue|save|finish|done|next|start/i }).first().click();
+    await anon.getByRole("button", { name: /create my tap/i }).click();
     await anon.waitForTimeout(800);
   });
   await anon.context().close();
+
+  // ---- opening a private link while signed out: sign in (or sign up) and land exactly there ----
+  const scenario = async (name, fn) => {
+    if (only && !name.toLowerCase().includes(only)) return;
+    await reset(AFTERNOON);
+    const pg = await mkCtx(false);
+    await step(pg, name, () => fn(pg));
+    await pg.context().close();
+  };
+  const fillLogin = async (pg) => {
+    await pg.getByLabel("Email").fill("ada@example.test");
+    await pg.getByLabel("Password").fill("a-long-test-password-1");
+    await pg.getByRole("button", { name: /^sign in$/i }).click();
+    await pg.waitForURL((u) => !/login/.test(u.pathname), { timeout: 10000 });
+    expect(pg.url().startsWith(APP), `left the site (${pg.url()})`);
+  };
+  for (const [name, from] of [["push alert", "/notifications"], ["profile link", "/u/nova?x=1"], ["tapcap link", "/tapcap"]]) {
+    await scenario(`return to ${name} after sign-in`, async (pg) => {
+      await go(pg, from);
+      await pg.waitForURL(/\/login/, { timeout: 8000 });
+      await fillLogin(pg);
+      const u = new URL(pg.url());
+      expect(u.pathname + u.search === from, `landed on ${u.pathname + u.search}, wanted ${from}`);
+    });
+  }
+  await scenario("return from a friend's invite after sign-in", async (pg) => {
+    await go(pg, "/invite/nova");
+    await pg.getByRole("link", { name: /already have an account/i }).click();
+    await pg.waitForURL(/\/login/);
+    await fillLogin(pg);
+    expect(/^\/u\/nova/.test(new URL(pg.url()).pathname), `landed on ${pg.url()}`);
+  });
+  await scenario("a crafted link cannot leave the site", async (pg) => {
+    await pg.context().addCookies([{ name: "tap_next", value: encodeURIComponent("//evil.example/x"), url: APP }]);
+    await go(pg, "/login");
+    await fillLogin(pg);
+  });
+  await scenario("email confirmation link lands where the person was headed", async (pg) => {
+    await pg.goto("/auth/confirm?token_hash=abc&type=signup&next=%2Fu%2Fnova");
+    expect(new URL(pg.url()).pathname === "/u/nova", `landed on ${pg.url()}`);
+  });
+  await scenario("email confirmation remembers a link opened earlier in this browser", async (pg) => {
+    await go(pg, "/notifications");
+    await pg.waitForURL(/\/login/);
+    await pg.goto("/auth/confirm?token_hash=abc&type=signup&next=%2F");
+    expect(new URL(pg.url()).pathname === "/notifications", `landed on ${pg.url()}`);
+  });
+  await scenario("a crafted confirmation link cannot leave the site", async (pg) => {
+    await pg.goto("/auth/confirm?token_hash=abc&type=signup&next=%2F%2Fevil.example%2Fx");
+    expect(pg.url().startsWith(APP), `left the site: ${pg.url()}`);
+  });
+  await scenario("new person keeps their link through sign-up and setup", async (pg) => {
+    await go(pg, "/u/ada");
+    await pg.waitForURL(/\/login/);
+    await pg.getByRole("link", { name: /create one/i }).click();
+    await pg.waitForURL(/signup/);
+    await pg.getByLabel("Email").fill("new@example.test");
+    await pg.getByLabel("Password").fill("a-long-test-password-1");
+    await pg.getByRole("button", { name: /create account/i }).click();
+    await pg.waitForURL(/onboarding/, { timeout: 10000 });
+    await pg.locator('input[name="handle"]').fill("newbie");
+    await pg.locator('input[name="display_name"]').fill("New Bee");
+    await pg.getByRole("button", { name: /create my tap/i }).first().click();
+    await pg.waitForURL((u) => /^\/u\/ada/.test(u.pathname), { timeout: 10000 });
+  });
 
   // ---- signed in, 2 PM ----
   await reset(AFTERNOON);
