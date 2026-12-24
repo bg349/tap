@@ -25,8 +25,8 @@ type SuggestionRow = { id: string; handle: string; display_name: string; avatar_
 
 export async function loadSuggestions(supabase: SupabaseClient, limit = 8): Promise<Suggestion[]> {
   // v2 also ranks by shared apps; fall back to the original function until its SQL has been run.
-  let { data, error } = await supabase.rpc("people_you_may_know_v2", { max_rows: limit });
-  if (error) ({ data } = await supabase.rpc("people_you_may_know", { max_rows: limit }));
+  const v2 = await supabase.rpc("people_you_may_know_v2", { max_rows: limit });
+  const data = v2.error ? (await supabase.rpc("people_you_may_know", { max_rows: limit })).data : v2.data;
   return ((data ?? []) as SuggestionRow[]).map((r) => ({
     id: r.id, handle: r.handle, displayName: r.display_name, avatarUrl: r.avatar_url, mutual: r.mutual_count, sharedSources: r.shared_sources ?? [],
   }));
