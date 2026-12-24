@@ -27,11 +27,11 @@ import { isShelved } from "./shelved";
 export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon, hevy, wordle, spotify].filter((p) => !isShelved(p.id) && (p.id !== "hevy" || hevyEnabled()) && (p.id !== "wordle" || wordleEnabled()) && (p.id !== "spotify" || spotifyEnabled()));
 
 /** Shown on the link screen as "coming soon". */
+// Strava is left out on purpose: its API terms forbid showing one person's data to other people.
 export const upcoming: UpcomingProvider[] = [
   { id: "spotify", name: "Spotify", accent: "#1db954" },
   { id: "epic", name: "Epic Games", accent: "#a0a0a0" },
-  { id: "strava", name: "Strava", accent: "#fc4c02" },
-];
+].filter((u) => !providers.some((p) => p.id === u.id));
 
 export function getProvider(id: string) {
   return providers.find((p) => p.id === id);
