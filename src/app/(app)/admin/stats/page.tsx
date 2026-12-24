@@ -26,6 +26,19 @@ type More = {
   sharing_paused: number; groups: number; notifications_7d: number; reports_total: number; retained: number; older_than_7d: number;
 };
 
+type FunnelData = {
+  signed_up: number; onboarded: number; linked: number; verified: number; first_item: number; first_friend: number;
+  linked_no_item: number; median_min_to_item: number | null; median_min_to_friend: number | null;
+};
+
+/** "12 min", "3 h", "2 days"; "none yet" when nobody has got there. */
+function span(min: number | null) {
+  if (min == null) return "none yet";
+  if (min < 90) return `${min} min`;
+  if (min < 60 * 36) return `${Math.round(min / 60)} h`;
+  return `${Math.round(min / 1440)} days`;
+}
+
 export default function StatsPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:py-14">
@@ -50,6 +63,9 @@ async function Content() {
   const s = data as Stats;
   const { data: moreData } = await supabase.rpc("admin_stats_more");
   const m = (moreData ?? null) as More | null;
+  // Needs pending-sql/admin_funnel.sql; the block stays hidden until it has been run.
+  const { data: fData } = await supabase.rpc("admin_funnel");
+  const f = (fData ?? null) as FunnelData | null;
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "0%");
   const maxApp = Math.max(1, ...s.apps.map((a) => a.n));
 
@@ -90,6 +106,17 @@ async function Content() {
         <Tile label="Comments" value={s.comments} />
         <Tile label="Open reports" value={s.reports_open} sub={s.reports_open ? "needs a look" : "all clear"} />
       </div>
+
+      {f && (
+        <Section title="Sign-up funnel: where people stop">
+          <Funnel steps={[["Signed up", f.signed_up], ["Finished setup", f.onboarded], ["Linked an app", f.linked], ["Verified an app", f.verified], ["Has a feed item", f.first_item], ["Has a friend", f.first_friend]]} />
+          <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+            <div><div className="text-xs opacity-60">Sign-up to first feed item</div><div className="mt-1 text-lg font-semibold">{span(f.median_min_to_item)}</div><div className="text-xs opacity-50">typical</div></div>
+            <div><div className="text-xs opacity-60">Sign-up to first friend</div><div className="mt-1 text-lg font-semibold">{span(f.median_min_to_friend)}</div><div className="text-xs opacity-50">typical</div></div>
+            <div><div className="text-xs opacity-60">Linked, nothing in feed</div><div className="mt-1 text-lg font-semibold">{f.linked_no_item}</div><div className="text-xs opacity-50">{f.linked_no_item ? "stuck" : "none"}</div></div>
+          </div>
+        </Section>
+      )}
 
       {m && (
         <>

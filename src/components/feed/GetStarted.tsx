@@ -10,7 +10,7 @@ export interface SetupState {
   pushOn: boolean;
 }
 
-/** Three-step "get started" card for new accounts. Hidden once an app is verified and a friend is added. */
+/** Two-step "get started" card for new accounts. Hidden once an app is verified and a friend is added. */
 export function GetStarted({ s }: { s: SetupState }) {
   const hasApp = s.verified.length > 0;
   const hasFriend = s.friends > 0;
@@ -29,13 +29,6 @@ export function GetStarted({ s }: { s: SetupState }) {
       hint: hasFriend ? "" : "Tap is only fun with people in it. Send your invite link.",
       href: "/invite",
       cta: "Invite",
-    },
-    {
-      done: s.pushOn,
-      title: s.pushOn ? "Notifications are on" : "Turn on notifications",
-      hint: s.pushOn ? "" : "Friend requests and daily TapCap, only if you want them.",
-      href: "/notifications#settings",
-      cta: "Turn on",
     },
   ];
   const left = steps.filter((x) => !x.done).length;

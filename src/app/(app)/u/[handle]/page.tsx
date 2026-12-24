@@ -121,7 +121,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
 
       {common && <InCommon c={common} name={p.display_name} />}
 
-      {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} />}
+      {(relation.state === "friends" || relation.state === "self") && <StreaksCard overall={streaks.overall} apps={streaks.apps} isMe={relation.state === "self"} />}
 
       {(relation.state === "friends" || relation.state === "self") && (
         <RecapCard recap={recap} range={range} handle={p.handle} name={p.display_name} isSelf={relation.state === "self"} />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/home/Avatar";
+import { ExampleCard } from "@/components/feed/ExampleCard";
 import { Logo } from "@/components/Logo";
 import { RefCookie } from "@/components/social/RefCookie";
 import { card } from "@/components/ui";
@@ -49,6 +50,7 @@ async function Invite({ params }: { params: PageProps<"/invite/[handle]">["param
         <p className="mx-auto mt-4 max-w-xs text-sm text-[var(--muted)]">
           Tap is one calm feed of what your friends are playing, listening to and watching. Everything is private until it&apos;s shared, so join and send them a request.
         </p>
+        <div className="mt-5 text-left"><ExampleCard /></div>
         <Link href="/signup" className="mt-6 block h-12 rounded-full bg-[var(--brand)] text-base leading-[3rem] font-semibold text-[var(--brand-ink)] shadow-[var(--shadow)]">
           Join {who.displayName.split(" ")[0]} on Tap
         </Link>

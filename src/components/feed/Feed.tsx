@@ -9,6 +9,10 @@ import { createClient } from "@/lib/supabase/server";
 import { upcoming } from "@/lib/providers/registry";
 import { InviteButton } from "./InviteButton";
 import { GetStarted, type SetupState } from "./GetStarted";
+import { ExampleCard } from "./ExampleCard";
+import { NextOffer } from "./NextOffer";
+import { dismissedOffers, type OfferKind } from "@/lib/offers/dismissed";
+import { loadGroups } from "@/lib/social/groups";
 import { CODE_SERVICES, type CodeSource } from "@/lib/verification/config";
 import { LiveFeed } from "./LiveFeed";
 import { LiveNow, livePosts } from "./LiveNow";
@@ -47,6 +51,7 @@ export async function Feed({ userId, limit = 40 }: { userId: string; limit?: num
   await Promise.race([syncFeed(supabase), new Promise((r) => setTimeout(r, 7000))]).catch(() => {});
   const [{ posts, more }, { friends }, myRows] = await Promise.all([loadPostsPage(supabase, userId, { limit }), loadFriendships(supabase, userId), loadCompareRows(supabase, userId)]);
   const setup = await loadSetup(supabase, userId, friends.length);
+  const offer = await pickOffer(supabase, userId, setup);
   const mine = mySets(myRows);
   const now = currentTime();
   const liveIds = new Set(livePosts(posts, now, userId).map((p) => p.id));
@@ -58,6 +63,7 @@ export async function Feed({ userId, limit = 40 }: { userId: string; limit?: num
       <div className="flex flex-col gap-4">
         <LiveFeed knownIds={[]} />
         <GetStarted s={setup} />
+        {offer && <NextOffer kind={offer} />}
         <div className={`${card} relative overflow-hidden text-center`}>
           <EmptyArt glyph={none ? "👋" : "🌙"} />
           <p className="mt-3 font-display text-2xl font-extrabold tracking-tight">{linked ? "Nothing to show yet" : none ? "It's quiet in here" : "Nothing live yet"}</p>
@@ -76,6 +82,7 @@ export async function Feed({ userId, limit = 40 }: { userId: string; limit?: num
             </p>
           </div>
         </div>
+        {none && <ExampleCard />}
         <div className={card}>
           <p className="text-sm font-semibold">More services coming</p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">Each one adds a new kind of live activity to your feed.</p>
@@ -93,6 +100,7 @@ export async function Feed({ userId, limit = 40 }: { userId: string; limit?: num
   return (
     <div className="flex flex-col gap-4">
       <GetStarted s={setup} />
+      {offer && <NextOffer kind={offer} />}
       <LiveFeed knownIds={posts.map((p) => p.id)} />
       <LiveNow posts={posts} now={now} myId={userId} />
       {liveIds.size > 0 && <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-[var(--muted)] uppercase">Earlier</h2>}
@@ -131,4 +139,17 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
     friends,
     pushOn: (count ?? 0) > 0,
   };
+}
+
+/**
+ * At most one suggestion, and never while the "Get started" card is showing. After a first friend
+ * exists: turn on notifications, then (once that is settled) start a circle. Each is shown once.
+ */
+async function pickOffer(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, s: SetupState): Promise<OfferKind | null> {
+  const setupOpen = !(s.verified.length > 0 && s.friends > 0);
+  if (setupOpen) return null;
+  const seen = await dismissedOffers();
+  if (!s.pushOn && !seen.has("push")) return "push";
+  if (!seen.has("circle") && (await loadGroups(supabase, userId).catch(() => [{}])).length === 0) return "circle";
+  return null;
 }

@@ -14,7 +14,7 @@ function Dots({ week, color }: { week: boolean[]; color?: string }) {
   );
 }
 
-export function StreaksCard({ overall, apps }: { overall: Streak; apps: Streak[] }) {
+export function StreaksCard({ overall, apps, isMe = false }: { overall: Streak; apps: Streak[]; isMe?: boolean }) {
   if (!overall.longest) return null;
   const mile = milestoneFor(overall.current);
   const alive = overall.current > 0;
@@ -32,7 +32,7 @@ export function StreaksCard({ overall, apps }: { overall: Streak; apps: Streak[]
               <span className="ml-1 text-base font-semibold text-[var(--muted)]">day{overall.current === 1 ? "" : "s"}</span>
             </div>
             <div className="text-sm text-[var(--muted)]">
-              {mile ? `🎉 ${mile}-day milestone` : alive ? (overall.activeToday ? "Tap streak · on fire today" : "Tap streak · keep it alive today") : "No active streak"} · best {overall.longest}
+              {mile ? `🎉 ${mile}-day milestone · best ${overall.longest}` : alive ? `${overall.activeToday ? "Tap streak · on fire today" : "Tap streak · going strong"} · best ${overall.longest}` : `${isMe ? "Welcome back · your next tap starts a new one" : "Between streaks"} · best ${overall.longest}`}
             </div>
           </div>
         </div>
