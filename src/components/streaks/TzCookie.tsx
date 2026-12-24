@@ -18,7 +18,7 @@ export function TzCookie() {
       // Also keep it on the account so the daily TapCap lands at the right local time.
       // Once per browser session (not once per browser): a second account on the same device must still get its zone saved.
       if (sessionStorage.getItem("tap_tz_saved") !== tz) {
-        void saveTimeZone(tz).then(() => { try { sessionStorage.setItem("tap_tz_saved", tz); } catch {} }).catch(() => {});
+        if (navigator.onLine) void saveTimeZone(tz).then(() => { try { sessionStorage.setItem("tap_tz_saved", tz); } catch {} }).catch(() => {});
       }
     } catch {}
   }, [router]);

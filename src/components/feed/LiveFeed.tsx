@@ -25,12 +25,15 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
   const syncNow = useCallback(
     async (force = false) => {
       if (!force && Date.now() - lastSync.current < 30_000) return;
+      if (!navigator.onLine) return; // a failed request while offline makes Next reload the page, which lands on the offline screen
       lastSync.current = Date.now();
       setUpdating(true);
       try {
         // Always refresh on a manual tap: the background sync may already have stored the item.
         const added = await refreshMine();
         if (added > 0 || force) router.refresh();
+      } catch {
+        // Weak signal: the next visit or tap tries again.
       } finally {
         setUpdating(false);
       }
@@ -65,7 +68,7 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
     // Catch up after the tab was in the background (browsers throttle sockets).
     let last = Date.now();
     const onVisible = () => {
-      if (document.visibilityState === "visible" && Date.now() - last > 20_000) {
+      if (document.visibilityState === "visible" && navigator.onLine && Date.now() - last > 20_000) {
         last = Date.now();
         router.refresh();
       }

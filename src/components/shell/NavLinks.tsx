@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
-import { UnreadBadge } from "@/components/notifications/UnreadProvider";
+import { UnreadBadge, useUnread } from "@/components/notifications/UnreadProvider";
 import { navItems } from "./nav";
 
 function isActive(pathname: string, href: string) {
@@ -48,6 +48,7 @@ export function SidebarLinks() {
 /** Bottom tab bar (mobile). */
 export function TabBar() {
   const pathname = usePathname();
+  const unread = useUnread();
   return (
     <nav
       aria-label="Main"
@@ -71,7 +72,7 @@ export function TabBar() {
           return (
             <li key={item.id} className="flex-1">
               {item.ready ? (
-                <Link href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined} className={cls}>
+                <Link href={item.href} aria-label={item.id === "notifications" && unread > 0 ? `${item.label}, ${unread} unread` : item.label} aria-current={active ? "page" : undefined} className={cls}>
                   {inner}
                 </Link>
               ) : (

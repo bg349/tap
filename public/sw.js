@@ -2,7 +2,7 @@
 //  - Never caches pages, API responses or anything signed-in (so no stale or leaked data).
 //  - Caches only immutable build assets (/_next/static) and app icons, cache-first.
 //  - If a page navigation fails because the phone is offline, shows /offline.
-const CACHE = "tap-static-v1";
+const CACHE = "tap-static-v2";
 const OFFLINE = "/offline";
 
 self.addEventListener("install", (event) => {
@@ -51,15 +51,27 @@ self.addEventListener("push", (event) => {
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : "" }; }
   const title = data.title || "Tap";
   event.waitUntil(
-    self.registration.showNotification(title, {
+    bumpBadge().then(() => self.registration.showNotification(title, {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       tag: data.tag,
       data: { url: data.url || "/notifications" },
-    }),
+    })),
   );
 });
+
+// Icon badge: the push doesn't carry a count, so keep a plain number (no personal data) and add one per push.
+// The app replaces it with the exact unread count whenever it is opened, and clears it on sign-out.
+async function bumpBadge() {
+  try {
+    const c = await caches.open("tap-badge");
+    const hit = await c.match("/__badge");
+    const n = (hit ? parseInt(await hit.text(), 10) || 0 : 0) + 1;
+    await c.put("/__badge", new Response(String(n)));
+    if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+  } catch { /* badges are a nicety */ }
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

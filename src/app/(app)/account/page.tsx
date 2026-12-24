@@ -11,7 +11,7 @@ import { healLegacyXbox } from "@/lib/verification/xbox-link";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
-import { signOut } from "@/app/auth/actions";
+import { SignOutForm } from "./SignOutForm";
 import { SteamCard } from "./SteamCard";
 import { isShelved } from "@/lib/providers/shelved";
 import { twitchEnabled } from "@/lib/providers/twitch/api";
@@ -39,11 +39,7 @@ export default function AccountPage({ searchParams }: { searchParams: Promise<{ 
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <form action={signOut}>
-          <button type="submit" className="hit text-sm text-[var(--muted)] underline-offset-4 hover:underline">
-            Sign out
-          </button>
-        </form>
+        <SignOutForm />
       </header>
       <Suspense fallback={<div className={`${card} mt-14 h-48 animate-pulse`} />}>
         <Account searchParams={searchParams} />

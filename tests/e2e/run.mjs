@@ -140,7 +140,7 @@ async function journeys(browser, label, opts) {
   const step = async (page, name, fn) => {
     if (only && !name.toLowerCase().includes(only)) return;
     console.log(`- ${name}`);
-    try { await fn(); await guard(page, name); } catch (e) { fail(`${label}/${name}`, String(e.message).split("\n")[0]); await page.screenshot({ path: `/tmp/tap-check-${label}-${name.replace(/\W+/g, "-")}.png` }).catch(() => {}); page.__errors.length = 0; }
+    try { await fn(); await guard(page, name); } catch (e) { fail(`${label}/${name}`, String(e.message).split("\n").slice(0,3).join(" | ")); await page.screenshot({ path: `/tmp/tap-check-${label}-${name.replace(/\W+/g, "-")}.png` }).catch(() => {}); page.__errors.length = 0; }
   };
   const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 
@@ -236,6 +236,30 @@ async function journeys(browser, label, opts) {
     await field.fill("ada_l2");
     await me.getByRole("button", { name: /get a code|link account|get a new code/i }).first().click();
     await me.getByRole("alert").or(me.getByRole("status")).or(me.getByText(/code|linked|couldn.t find|try again/i)).first().waitFor({ timeout: 8000 });
+  });
+  await step(me, "installed-app feel", async () => {
+    if (label !== "phone") return;
+    // Pretend to be the home-screen app, then check offline notice, bottom padding and pull to refresh.
+    await me.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode: standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false } : mm(q)); });
+    await go(me, "/");
+    await me.waitForLoadState("networkidle").catch(() => {}); await me.waitForTimeout(1500); // let the page's own start-up refresh settle first
+    await me.context().setOffline(true);
+    await me.getByRole("status").filter({ hasText: /you.re offline/i }).waitFor({ timeout: 3000 });
+    await me.context().setOffline(false);
+    await me.evaluate(() => window.dispatchEvent(new Event("online")));
+    await me.getByRole("status").filter({ hasText: /you.re offline/i }).waitFor({ state: "detached", timeout: 8000 });
+    await me.waitForTimeout(500); me.__errors.splice(0); // failed requests while the signal was genuinely gone are expected
+    await go(me, "/");
+    await me.waitForLoadState("networkidle").catch(() => {}); await me.waitForTimeout(1500); // wait for the page to finish starting up
+    const pad = await me.evaluate(() => getComputedStyle(document.querySelector("main")).paddingBottom);
+    expect(parseFloat(pad) >= 96, `bottom padding too small for the tab bar (${pad})`);
+    // Synthetic touches: x stays put, y drags down from 420 to 600 (a clear pull from the very top of the page).
+    const fire = (type, y) => me.evaluate(([type, y]) => { const t = new Touch({ identifier: 1, target: document.body, clientX: 195, clientY: y }); document.body.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [t], changedTouches: [t] })); }, [type, y]);
+    await me.evaluate(() => window.scrollTo(0, 0));
+    await fire("touchstart", 420); for (const y of [460, 520, 600]) await fire("touchmove", y);
+    await me.getByText(/release to refresh|pull to refresh/i).waitFor({ timeout: 3000 });
+    await fire("touchend", 600);
+    await me.getByText(/refreshing/i).or(me.getByText(/release to refresh/i)).waitFor({ state: "detached", timeout: 6000 });
   });
   await step(me, "settings", async () => { await go(me, "/account"); await go(me, "/account/blocked"); });
   await step(me, "sign out", async () => {

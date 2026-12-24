@@ -458,3 +458,16 @@ html[data-calm] .streak-ui { display: none !important; }
 body:has(main[data-wide]) > footer { max-width: 64rem; padding-inline: 1.25rem; }
 /* Same for the narrow sign-in and invite pages. */
 body:has(main.max-w-md) > footer { max-width: 28rem; }
+
+/* ===== iPhone app feel ===== */
+html { background: var(--bg); scroll-padding-bottom: 7rem; }
+body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+/* Long-press on buttons and links shouldn't open iOS's callout or select text in the interface. */
+button, a, [role="button"], nav { -webkit-touch-callout: none; }
+button, [role="button"], nav a { -webkit-user-select: none; user-select: none; }
+/* Keyboard open: the tab bar and the music mini-player step aside so they never sit on top of what is being typed. */
+html[data-kb] .tabbar, html[data-kb] [aria-label="Music preview player"] { display: none; }
+/* Every animation, everywhere, stands down for people who asked for less motion (finishes instantly, so nothing is left half-drawn). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
