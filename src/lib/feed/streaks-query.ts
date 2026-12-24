@@ -25,10 +25,11 @@ export async function loadStreaks(
   const data = await readAllPages<{ user_id: string; source: string; occurred_at: string }>((from, to) =>
     supabase
       .from("items")
-      .select("user_id,source,occurred_at").not("source", "in", SHELVED_IN)
+      .select("id,user_id,source,occurred_at").not("source", "in", SHELVED_IN)
       .in("user_id", userIds)
       .gte("occurred_at", since)
       .order("occurred_at", { ascending: false })
+      .order("id")
       .range(from, to),
   );
   const by = new Map<string, StreakRow[]>();

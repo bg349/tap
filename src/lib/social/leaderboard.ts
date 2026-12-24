@@ -86,7 +86,8 @@ export async function loadLeaderboard(
       .from("items")
       .select("user_id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
       .in("user_id", people.map((p) => p.id))
-      .order("occurred_at", { ascending: false });
+      .order("occurred_at", { ascending: false })
+      .order("id");
     if (since) q = q.gte("occurred_at", since);
     return q.range(from, to);
   }, 8000);
