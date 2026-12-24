@@ -1,0 +1,292 @@
+// Browser smoke checks: `npm run check`.
+// Builds the app against an in-memory fake Supabase (never the real one), drives the main
+// journeys on a phone and a desktop size, and fails on page errors, console errors, visible code
+// or "undefined", failed same-origin requests and sideways scrolling.
+//   npm run check                 full run (build + both sizes)
+//   npm run check -- --no-build   reuse the last build (only if no code changed since)
+//   npm run check -- --phone      only the phone size   (--desktop for the other)
+//   npm run check -- --only=feed  only steps whose name contains "feed"
+import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import { startMock, sessionCookie, ME, NEWBIE } from "./mock-supabase.mjs";
+
+const args = process.argv.slice(2);
+const flag = (f) => args.includes(f);
+const only = args.find((a) => a.startsWith("--only="))?.slice(7).toLowerCase();
+const MOCK_PORT = 54321, APP_PORT = 3199, LATE_PORT = 3198;
+const APP = `http://localhost:${APP_PORT}`, LATE = `http://localhost:${LATE_PORT}`;
+// The app server believes it is 2 PM (HST) on one port and 8:30 PM on the other, to test the TapCap lock.
+const AFTERNOON = Date.parse("2026-12-25T00:00:00Z"), EVENING = Date.parse("2026-12-25T06:30:00Z");
+const env = {
+  ...process.env,
+  NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${MOCK_PORT}`,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mock-publishable-key",
+  NEXT_PUBLIC_SITE_URL: APP,
+  CRON_SECRET: "mock-cron-secret",
+  NEXT_TELEMETRY_DISABLED: "1",
+};
+for (const k of ["WORDLE_ENABLED", "HEVY_ENABLED", "EXTRA_LINKS_ENABLED", "ANILIST_ENABLED", "INSTANT_LINK", "LASTFM_ENABLED", "XBL_API_KEY"]) delete env[k]; // test the app as a plain deploy
+
+function loadPlaywright() {
+  for (const p of ["playwright", "/opt/node-tools/node_modules/playwright", "playwright-core"]) {
+    try { return createRequire(import.meta.url)(p); } catch { /* try next */ }
+  }
+  throw new Error("Playwright is not installed (it comes pre-installed in the cloud sandbox).");
+}
+
+// The newest release note's version, so the one-off "What's new" popup does not slow every page.
+const releases = readFileSync(new URL("../../src/lib/changelog.ts", import.meta.url), "utf8");
+const LATEST_VERSION = releases.slice(releases.indexOf("export const RELEASES")).match(/version: "([\d.]+)"/)?.[1] ?? "";
+const failures = [];
+const fail = (where, what) => { failures.push(`${where}: ${what}`); console.log(`  ✗ ${what}`); };
+
+// Text that must never be visible to a person.
+const JUNK = [
+  [/\bundefined\b/i, "the word 'undefined'"], [/\bNaN\b/, "NaN"], [/\[object \w+\]/, "[object Object]"],
+  [/Application error|Internal Server Error|This page couldn.t load|Unhandled Runtime Error/i, "an error page"],
+  [/\b(const|let|var) \w+ ?=|=> ?[{(]|<\/?(div|span|script|svg)\b|\bfunction ?\(|\$RC\(|\$RS\(|self\.__next|\{"[a-z_]+":|import \{|console\.log/, "code on screen"],
+  [/\bnull\b(?! ?(?:and|or))/i, "the word 'null'"],
+];
+
+export async function main() {
+  if (!flag("--no-build")) {
+    console.log("Building against the fake database…");
+    spawnSync("rm", ["-rf", ".next"]); // never trust a half-finished earlier build
+    const b = spawnSync("npx", ["next", "build"], { env, stdio: "pipe", encoding: "utf8" });
+    if (b.status !== 0) { console.log(b.stdout.slice(-3000), b.stderr.slice(-2000)); throw new Error("build failed"); }
+  }
+  for (const port of [APP_PORT, LATE_PORT]) {
+    if (await fetch(`http://localhost:${port}/login`).then(() => true, () => false)) throw new Error(`Something is already listening on port ${port}; stop it first.`);
+  }
+  const mock = await startMock(MOCK_PORT);
+  const servers = [];
+  let serverLog = "";
+  const launch = (port, now) => {
+    const sv = spawn("npx", ["next", "start", "-p", String(port)], {
+      env: { ...env, FAKE_NOW: String(now), NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --require ${new URL("./fake-clock.cjs", import.meta.url).pathname}` },
+      stdio: "pipe", detached: true,
+    });
+    sv.stdout.on("data", (d) => (serverLog += d)); sv.stderr.on("data", (d) => (serverLog += d));
+    servers.push(sv);
+  };
+  launch(APP_PORT, AFTERNOON); launch(LATE_PORT, EVENING);
+  try {
+    for (const port of [APP_PORT, LATE_PORT]) {
+      let up = false;
+      for (let i = 0; i < 60 && !up; i++) { up = await fetch(`http://localhost:${port}/login`).then((r) => r.ok, () => false); if (!up) await new Promise((r) => setTimeout(r, 500)); }
+      if (!up) throw new Error(`the app did not start on port ${port}\n${serverLog.slice(-1500)}`);
+    }
+    const { chromium } = loadPlaywright();
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+    const sizes = [
+      ...(flag("--desktop") ? [] : [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }]]),
+      ...(flag("--phone") ? [] : [["desktop", { viewport: { width: 1280, height: 800 } }]]),
+    ];
+    for (const [label, opts] of sizes) {
+      console.log(`\n== ${label} ==`);
+      await journeys(browser, label, opts);
+    }
+    await browser.close();
+    const st = await (await fetch(`http://127.0.0.1:${MOCK_PORT}/__state`)).json();
+    const unknown = st.unknown.filter((u) => !/^rpc (push_|play_context|circle_invite_preview)/.test(u));
+    if (unknown.length) console.log("\nnote: the app asked the fake database for things it does not model:", unknown.join(", "));
+  } finally {
+    for (const sv of servers) { try { process.kill(-sv.pid, "SIGTERM"); } catch { /* already gone */ } }
+    mock.close();
+  }
+  const unexpected = serverLog.split("\n").filter((l) => /⨯|Error:|digest/i.test(l) && !/ECONNREFUSED/.test(l));
+  if (unexpected.length) { console.log("\nserver errors:\n" + unexpected.slice(0, 15).join("\n")); failures.push(`server logged ${unexpected.length} error line(s)`); }
+  console.log(failures.length ? `\nFAILED (${failures.length}):\n - ${failures.join("\n - ")}` : "\nAll checks passed.");
+  process.exitCode = failures.length ? 1 : 0;
+}
+
+const MOCK = `http://127.0.0.1:${MOCK_PORT}`;
+const dbState = async () => (await (await fetch(`${MOCK}/__state`)).json()).db;
+
+async function journeys(browser, label, opts) {
+  const reset = (now, legacy = false) => fetch(`${MOCK}/__reset?now=${now ?? Date.now()}${legacy ? "&legacy=1" : ""}`);
+  const mkCtx = async (signedIn, base = APP, now = AFTERNOON, who = ME) => {
+    const ctx = await browser.newContext({ ...opts, timezoneId: "Pacific/Honolulu", baseURL: base });
+    if (signedIn) {
+      const c = sessionCookie(who);
+      await ctx.addCookies([{ name: c.name, value: c.value, url: base }, { name: "tap_onboarded", value: "1", url: base }, { name: "tap_tz", value: "Pacific/Honolulu", url: base }]);
+    }
+    await ctx.clock.setFixedTime(now); // the browser agrees with the app server about what time it is
+    if (signedIn) await ctx.addInitScript((v) => { try { localStorage.setItem("tap_seen_version", v); } catch { /* ignore */ } }, LATEST_VERSION);
+    ctx.setDefaultTimeout(6000);
+    const page = await ctx.newPage();
+    page.__errors = [];
+    page.on("pageerror", (e) => page.__errors.push(`page error: ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource.*(404|401|403|406)|favicon|realtime|WebSocket|service-worker|sw\.js|Manifest/i.test(m.text())) page.__errors.push(`console error: ${m.text().slice(0, 200)}`); });
+    page.on("response", (r) => { if (r.status() >= 500 && r.url().startsWith(base)) page.__errors.push(`HTTP ${r.status()} on ${r.url().replace(base, "")}`); });
+    return page;
+  };
+  const guard = async (page, name) => {
+    await page.waitForLoadState("networkidle").catch(() => {});
+    await page.waitForTimeout(250);
+    const text = await page.evaluate(() => document.body.innerText);
+    for (const [re, what] of JUNK) { const m = text.match(re); if (m) fail(`${label}/${name}`, `${what} is visible ("${text.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, " ")}")`); }
+    const over = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+    if (over.sw > over.iw + 1) fail(`${label}/${name}`, `scrolls sideways (${over.sw}px wide in a ${over.iw}px window)`);
+    for (const e of page.__errors.splice(0)) fail(`${label}/${name}`, e);
+  };
+  // Opens a page; for signed-in people also closes the one-off "What's new" popup like a person would.
+  const go = async (page, path) => {
+    const r = await page.goto(path);
+    await page.getByRole("dialog").getByRole("button", { name: /got it/i }).click({ timeout: 150 }).catch(() => {});
+    return r;
+  };
+  const step = async (page, name, fn) => {
+    if (only && !name.toLowerCase().includes(only)) return;
+    console.log(`- ${name}`);
+    try { await fn(); await guard(page, name); } catch (e) { fail(`${label}/${name}`, String(e.message).split("\n")[0]); await page.screenshot({ path: `/tmp/tap-check-${label}-${name.replace(/\W+/g, "-")}.png` }).catch(() => {}); page.__errors.length = 0; }
+  };
+  const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+
+  // ---- signed out ----
+  await reset(AFTERNOON);
+  const anon = await mkCtx(false);
+  await step(anon, "landing", async () => {
+    await go(anon, "/");
+    await anon.getByRole("heading", { level: 1 }).first().waitFor();
+    expect(!(await anon.getByRole("dialog").count()), "a popup covers the landing page for a new visitor");
+  });
+  for (const [n, p] of [["login", "/login"], ["terms", "/terms"], ["privacy", "/privacy"], ["forgot password", "/forgot-password"]]) {
+    await step(anon, n, async () => { const r = await go(anon, p); expect(r.status() < 400, `HTTP ${r.status()}`); expect(!(await anon.getByRole("dialog").count()), "a popup covers the page for a new visitor"); });
+  }
+  await step(anon, "sign-up", async () => {
+    await go(anon, "/signup");
+    expect(!(await anon.getByRole("dialog").count()), "a popup covers the sign-up form");
+    await anon.getByLabel("Email").fill("new@example.test");
+    await anon.getByLabel("Password").fill("a-long-test-password-1");
+    const un = anon.locator('input[name="chesscom"]'); if (await un.count()) await un.fill("hikaru");
+    await anon.getByRole("button", { name: /create account/i }).click();
+    await anon.waitForURL(/onboarding|check|welcome|\/$/, { timeout: 8000 });
+  });
+  await step(anon, "setup (onboarding)", async () => {
+    await go(anon, "/onboarding");
+    const h = anon.locator('input[name="handle"]');
+    if (!(await h.count())) return; // already moved on
+    await h.fill("newbie"); await anon.locator('input[name="display_name"]').fill("New Bee");
+    await anon.getByRole("button", { name: /continue|save|finish|done|next|start/i }).first().click();
+    await anon.waitForTimeout(800);
+  });
+  await anon.context().close();
+
+  // ---- signed in, 2 PM ----
+  await reset(AFTERNOON);
+  const me = await mkCtx(true);
+  await step(me, "feed", async () => {
+    await go(me, "/");
+    await me.getByText(/Midnight City|Won vs rival99|Hades II/).first().waitFor({ timeout: 8000 });
+    await me.getByText("Show older").first().waitFor({ timeout: 800 }).catch(() => {});
+  });
+  await step(me, "story", async () => {
+    await go(me, "/");
+    const story = me.getByRole("button", { name: /^View .* TapCap$|^View your story$/ }).first();
+    await story.waitFor({ timeout: 8000 });
+    await story.click();
+    await me.getByRole("dialog").or(me.locator('[data-story-viewer], [role="dialog"], .story')).first().waitFor({ timeout: 4000 });
+    await me.keyboard.press("Escape");
+  });
+  await step(me, "reaction", async () => {
+    await go(me, "/");
+    const before = (await dbState()).reactions.length;
+    const bar = me.getByRole("group", { name: "Reactions" }).nth(1);
+    await bar.waitFor({ timeout: 8000 });
+    await bar.getByRole("button").first().click();
+    await me.waitForTimeout(700);
+    expect((await dbState()).reactions.length !== before, "tapping a reaction did not save it");
+  });
+  await step(me, "comment", async () => {
+    await go(me, "/");
+    const before = (await dbState()).comments.length;
+    const box = me.getByLabel("Add a comment").first();
+    if (!(await box.count())) await me.getByRole("button", { name: /comment/i }).first().click();
+    await me.getByLabel("Add a comment").first().fill("Great stuff");
+    await me.keyboard.press("Enter");
+    await me.waitForTimeout(700);
+    expect((await dbState()).comments.length === before + 1, "the comment did not save");
+    await me.getByText("Great stuff").first().waitFor({ timeout: 4000 });
+  });
+  await step(me, "friend request", async () => {
+    await go(me, "/friends");
+    await me.getByText(/Eve Hollis/).first().waitFor({ timeout: 8000 });
+    await me.getByRole("button", { name: /accept/i }).first().click();
+    await me.waitForTimeout(800);
+    expect((await dbState()).friendships.find((f) => f.id === "f4").status === "accepted", "accepting a friend request did not save");
+  });
+  await step(me, "circle", async () => { await go(me, "/groups"); await me.getByText(/Weekend crew/).first().waitFor({ timeout: 8000 }); await go(me, "/groups/g1"); });
+  await step(me, "tapcap before 8 PM", async () => {
+    await go(me, "/tapcap");
+    await me.getByText(/opens at 8 PM/i).first().waitFor({ timeout: 6000 });
+    await me.getByRole("timer").waitFor({ timeout: 2000 });
+  });
+  await step(me, "leaderboard", async () => { await go(me, "/leaderboard"); });
+  await step(me, "notifications", async () => { await go(me, "/notifications"); await me.getByText(/Eve|friend request|reacted|🔥/i).first().waitFor({ timeout: 8000 }); });
+  await step(me, "friend profile", async () => { await go(me, "/u/bob"); await me.getByText(/Bob Stone/).first().waitFor(); await go(me, "/u/bob/stats"); });
+  await step(me, "invite", async () => { await go(me, "/invite"); });
+  await step(me, "welcome tour", async () => { await go(me, "/welcome"); });
+  await step(me, "link an app", async () => {
+    await go(me, "/account");
+    await me.getByLabel("Search apps").first().fill("chess.com");
+    const field = me.locator("#acct-chesscom");
+    await field.waitFor({ timeout: 6000 });
+    await field.fill("ada_l2");
+    await me.getByRole("button", { name: /get a code|link account|get a new code/i }).first().click();
+    await me.getByRole("alert").or(me.getByRole("status")).or(me.getByText(/code|linked|couldn.t find|try again/i)).first().waitFor({ timeout: 8000 });
+  });
+  await step(me, "settings", async () => { await go(me, "/account"); await go(me, "/account/blocked"); });
+  await step(me, "sign out", async () => {
+    await go(me, "/account");
+    await me.getByRole("button", { name: /sign out/i }).first().click();
+    await me.waitForURL((u) => u.pathname === "/" || /login/.test(u.pathname), { timeout: 8000 });
+  });
+  await me.context().close();
+
+  // ---- a brand-new account: nothing linked, no friends (where prompts pile up) ----
+  await reset(AFTERNOON);
+  const fresh = await mkCtx(true, APP, AFTERNOON, NEWBIE);
+  const prompts = [];
+  await step(fresh, "new user feed", async () => {
+    await go(fresh, "/");
+    await fresh.getByRole("heading").first().waitFor({ timeout: 8000 });
+    await fresh.screenshot({ path: `/tmp/tap-check-${label}-new-user.png`, fullPage: true });
+    // Several different "do this next" boxes at once is clutter: count the primary calls to action.
+    const ctas = await fresh.locator("main a, main button").evaluateAll((els) => els.filter((e) => /link an app|invite|add (a )?friend|get started|find friends|create a circle|turn on|enable/i.test(e.textContent ?? "") && e.getBoundingClientRect().height > 30).map((e) => (e.textContent ?? "").trim().slice(0, 40)));
+    prompts.push(...ctas);
+    expect(ctas.length <= 6, `a new user sees ${ctas.length} competing calls to action: ${ctas.join(" | ")}`);
+  });
+  for (const [n, path] of [["new user tapcap", "/tapcap"], ["new user friends", "/friends"], ["new user leaderboard", "/leaderboard"], ["new user notifications", "/notifications"], ["new user account", "/account"], ["new user circles", "/groups"], ["new user invite", "/invite"]]) {
+    await step(fresh, n, async () => { await go(fresh, path); await fresh.getByRole("heading").first().waitFor({ timeout: 8000 }); });
+  }
+  await fresh.context().close();
+
+  // ---- the live database as it is today: pending SQL not run yet ----
+  await reset(AFTERNOON, true);
+  const old = await mkCtx(true);
+  await step(old, "old database: feed", async () => { await go(old, "/"); await old.getByText(/Midnight City|Won vs rival99|Hades II/).first().waitFor({ timeout: 8000 }); });
+  await step(old, "old database: tapcap", async () => { await go(old, "/tapcap"); await old.getByRole("heading").first().waitFor(); });
+  await step(old, "old database: leaderboard", async () => { await go(old, "/leaderboard"); await old.getByRole("heading").first().waitFor(); });
+  await step(old, "old database: account", async () => { await go(old, "/account"); await old.getByLabel("Search apps").first().waitFor(); });
+  await step(old, "old database: friend profile", async () => { await go(old, "/u/bob"); await old.getByText(/Bob Stone/).first().waitFor(); await go(old, "/u/bob/tapcaps"); });
+  await step(old, "old database: notifications", async () => { await go(old, "/notifications"); await old.getByRole("heading").first().waitFor(); });
+  await old.context().close();
+
+  // ---- signed in, 8:30 PM: TapCap is open ----
+  await reset(EVENING);
+  const late = await mkCtx(true, LATE, EVENING);
+  await step(late, "tapcap after 8 PM", async () => {
+    await go(late, "/tapcap");
+    await late.getByText(/Teardrop|Massive Attack|songs?|tracks?|plays?|games?/i).first().waitFor({ timeout: 8000 });
+    expect(!(await late.getByText(/opens at 8 ?PM|unlocks in/i).count()), "TapCap still shows as locked after 8 PM");
+  });
+  await step(late, "feed after 8 PM", async () => { await go(late, "/"); await late.getByText(/Midnight City|Won vs rival99|Hades II/).first().waitFor({ timeout: 8000 }); });
+  await late.context().close();
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((e) => { console.error(e); process.exit(1); });
+}
+void ME;

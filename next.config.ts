@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 // Content-Security-Policy. Next.js needs inline scripts/styles for hydration, so those stay allowed;
 // everything else is locked to this site and Supabase (API + realtime websocket).
+// Only the browser checks (npm run check) point Supabase at a local fake; real deploys never match this.
+const localDb = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ? ` ${process.env.NEXT_PUBLIC_SUPABASE_URL} ${process.env.NEXT_PUBLIC_SUPABASE_URL!.replace("http", "ws")}` : "";
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
@@ -9,7 +11,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${localDb}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
