@@ -64,19 +64,26 @@ export async function removeFriend(friendshipId: string): Promise<FriendResult> 
   return { ok: !error };
 }
 
-export async function toggleReaction(itemId: string, emoji: string) {
+/** Result of a reaction: error is a short, kind sentence the UI can show as is. */
+export type ReactionResult = { ok: boolean; error?: string };
+
+/** Toggle my reaction on a post. mode "set" never removes (used by story quick-reactions). */
+export async function toggleReaction(itemId: string, emoji: string, mode: "toggle" | "set" = "toggle"): Promise<ReactionResult> {
   const { user, supabase } = await me();
-  if (!isSingleEmoji(emoji)) return;
+  if (!isSingleEmoji(emoji)) return { ok: false, error: "That emoji can't be used." };
   const { data: existing } = await supabase
     .from("reactions").select("emoji").eq("item_id", itemId).eq("user_id", user.id).maybeSingle();
+  let error: { code?: string; message: string } | null = null;
   if (existing?.emoji === emoji) {
-    await supabase.from("reactions").delete().eq("item_id", itemId).eq("user_id", user.id);
+    if (mode === "toggle") ({ error } = await supabase.from("reactions").delete().eq("item_id", itemId).eq("user_id", user.id));
   } else if (existing) {
-    await supabase.from("reactions").update({ emoji }).eq("item_id", itemId).eq("user_id", user.id);
+    ({ error } = await supabase.from("reactions").update({ emoji }).eq("item_id", itemId).eq("user_id", user.id));
   } else {
-    await supabase.from("reactions").insert({ item_id: itemId, user_id: user.id, emoji });
+    ({ error } = await supabase.from("reactions").insert({ item_id: itemId, user_id: user.id, emoji }));
   }
   refresh();
+  if (error) return { ok: false, error: error.code === "P0001" ? error.message : "Couldn't save that reaction. Try again." };
+  return { ok: true };
 }
 
 export async function setAudience(source: string, audience: "only-me" | "friends") {

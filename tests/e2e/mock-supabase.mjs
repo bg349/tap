@@ -209,6 +209,7 @@ function send(res, status, body, extra = {}) {
 async function rest(req, res, url, bodyText) {
   const table = url.pathname.replace("/rest/v1/", "");
   if (state.fail.has(`table:${table}`) && req.method === "GET") return send(res, 500, { code: "XX000", message: "mock failure" });
+  if (state.fail.has(`write:${table}`) && req.method !== "GET" && req.method !== "HEAD") return send(res, 400, table === "comments" ? { code: "P0001", message: "Slow down: too many comments, try again in a minute." } : { code: "XX000", message: "mock failure" });
   const params = [...url.searchParams];
   const select = url.searchParams.get("select") ?? "*";
   const accept = req.headers.accept ?? "";
@@ -282,7 +283,7 @@ export function startMock(port = 54321) {
     try {
       if (url.pathname === "/__reset") { resetDb(Number(url.searchParams.get("now")) || undefined, url.searchParams.get("legacy") === "1"); return send(res, 200, { ok: true }); }
       // /__fail?table=friendships or ?rpc=unverified_sources makes reads of that thing return a server error.
-      if (url.pathname === "/__fail") { for (const k of ["table", "rpc"]) { const v = url.searchParams.get(k); if (v) state.fail.add(`${k}:${v}`); } return send(res, 200, { ok: true }); }
+      if (url.pathname === "/__fail") { if (url.searchParams.get("clear")) state.fail.clear(); for (const k of ["table", "rpc", "write"]) { const v = url.searchParams.get(k); if (v) state.fail.add(`${k}:${v}`); } return send(res, 200, { ok: true }); }
       // /__seed (POST {table: [rows]}) appends rows, for screenshot scripts.
       if (url.pathname === "/__seed") { const add = JSON.parse(bodyText || "{}"); for (const [t, rows] of Object.entries(add)) state.db[t] = [...(state.db[t] ?? []), ...rows]; return send(res, 200, { ok: true }); }
       if (url.pathname === "/__state") return send(res, 200, { db: state.db, unknown: [...state.unknown], log: state.log.slice(-200) });

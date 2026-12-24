@@ -438,25 +438,28 @@ export function StoryViewer({
 function Reply({ itemId, onFocusChange, stop }: { itemId: string; onFocusChange: (p: boolean) => void; stop: (e: React.PointerEvent) => void }) {
   const [text, setText] = useState("");
   const [note, setNote] = useState<string | null>(null);
-  const flash = (m: string) => { setNote(m); setTimeout(() => setNote(null), 1800); };
+  const [sending, setSending] = useState(false);
+  const flash = (m: string) => { setNote(m); setTimeout(() => setNote((n) => (n === m ? null : n)), 3200); };
   return (
     <div className="relative flex flex-col gap-2 px-4 pb-2" onPointerDown={stop} onPointerUp={stop}>
       <div className="flex items-center justify-center gap-2">
         {QUICK.map((e) => (
-          <button key={e} type="button" onClick={() => { void toggleReaction(itemId, e); flash(`Sent ${e}`); }} className="grid size-10 place-items-center rounded-full bg-white/10 text-xl transition-transform hover:scale-110 active:scale-95" aria-label={`React ${e}`}>{e}</button>
+          <button key={e} type="button" onClick={async () => { flash(`Sent ${e}`); const r = await toggleReaction(itemId, e, "set").catch(() => ({ ok: false, error: "No connection. Try again." })); if (!r.ok) flash(r.error ?? "Couldn't send that. Try again."); }} className="grid size-10 place-items-center rounded-full bg-white/10 text-xl transition-transform hover:scale-110 active:scale-95" aria-label={`React ${e}`}>{e}</button>
         ))}
       </div>
       <form
         className="flex gap-2"
         onSubmit={async (ev) => {
           ev.preventDefault();
-          if (!text.trim()) return;
-          const r = await addComment(itemId, text);
+          if (!text.trim() || sending) return;
+          setSending(true);
+          const r = await addComment(itemId, text).catch(() => ({ error: "No connection. Your reply is still here." }));
+          setSending(false);
           if (r.error) flash(r.error); else { setText(""); flash("Reply sent"); }
         }}
       >
         <input value={text} onChange={(e) => setText(e.target.value)} onFocus={() => onFocusChange(true)} onBlur={() => onFocusChange(false)} maxLength={500} aria-label="Send a quick reply" placeholder="Send a quick reply…" className="min-w-0 flex-1 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-base text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none" />
-        <button type="submit" disabled={!text.trim()} className="rounded-full bg-white px-4 text-sm font-semibold text-black disabled:opacity-40">Send</button>
+        <button type="submit" disabled={!text.trim() || sending} className="rounded-full bg-white px-4 text-sm font-semibold text-black disabled:opacity-40">Send</button>
       </form>
       {note && <p role="status" className="text-center text-xs text-white/70">{note}</p>}
     </div>

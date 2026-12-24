@@ -298,6 +298,30 @@ async function journeys(browser, label, opts) {
     expect((await dbState()).comments.length === before + 1, "the comment did not save");
     await me.getByText("Great stuff").first().waitFor({ timeout: 4000 });
   });
+  await step(me, "reaction refused: count slides back and says why", async () => {
+    await go(me, "/");
+    await fetch(`${MOCK}/__fail?write=reactions`);
+    const bar = me.getByRole("group", { name: "Reactions" }).nth(1);
+    await bar.waitFor({ timeout: 8000 });
+    const first = bar.getByRole("button").first();
+    const label = (await first.innerText()).replace(/\s+/g, " ");
+    await first.click();
+    await bar.getByRole("status").waitFor({ timeout: 4000 });
+    await me.waitForTimeout(800);
+    expect((await first.innerText()).replace(/\s+/g, " ") === label, "the refused reaction did not slide back");
+    await fetch(`${MOCK}/__fail?clear=1`);
+  });
+  await step(me, "comment refused: draft stays, reason shown", async () => {
+    await go(me, "/");
+    await fetch(`${MOCK}/__fail?write=comments`);
+    if (!(await me.getByLabel("Add a comment").count())) await me.getByRole("button", { name: /comment/i }).first().click();
+    const box = me.getByLabel("Add a comment").first();
+    await box.fill("Keep me please");
+    await me.keyboard.press("Enter");
+    await me.getByRole("alert").filter({ hasText: /Slow down/ }).first().waitFor({ timeout: 4000 });
+    expect((await box.inputValue()) === "Keep me please", "the draft was lost after a refused comment");
+    await fetch(`${MOCK}/__fail?clear=1`);
+  });
   await step(me, "friend request", async () => {
     await go(me, "/friends");
     await me.getByText(/Eve Hollis/).first().waitFor({ timeout: 8000 });

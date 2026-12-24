@@ -36,9 +36,13 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
   const [items, setItems] = useState<Comment[] | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [sending, setSending] = useState<{ id: string; body: string; at: number }[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [, start] = useTransition();
+  const box = useRef<HTMLTextAreaElement>(null);
   const client = useRef<ReturnType<typeof createBrowserClient> | null>(null);
-  const count = items ? items.length : initialCount;
+  const shownSending = sending.filter((c) => !items?.some((i) => i.user_id === viewerId && i.body === c.body && Date.parse(i.created_at) >= c.at - 60_000));
+  const count = (items ? items.length : initialCount) + shownSending.length;
 
   const getClient = useCallback(() => {
     if (client.current) return client.current;
@@ -49,11 +53,15 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
     return client.current;
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (clearSending?: string) => {
     const sb = getClient();
     if (!sb) return;
-    const { data } = await sb.from("comments").select(SELECT).eq("item_id", itemId).order("created_at", { ascending: true }).limit(100);
+    const { data, error: err } = await sb.from("comments").select(SELECT).eq("item_id", itemId).order("created_at", { ascending: true }).limit(100);
+    if (err) { setLoadFailed(true); return; }
+    setLoadFailed(false);
     setItems(((data ?? []) as unknown as Row[]).map(toComment));
+    // Same tick as the list, so the "sending" copy never shows next to the real one.
+    if (clearSending) setSending((s) => s.filter((x) => x.id !== clearSending));
   }, [getClient, itemId]);
 
   useEffect(() => {
@@ -70,26 +78,44 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
     };
   }, [open, itemId, getClient, load]);
 
+  // Auto-grow the box up to about five lines.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [text, open]);
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const body = text.trim();
-    if (!body || pending) return;
+    if (!body) return;
     setError(null);
+    // Show it at once. If it is refused, take it back out and put the words back in the box.
+    const temp = { id: `sending-${Date.now()}-${Math.random()}`, body, at: Date.now() };
+    setSending((s) => [...s, temp]);
+    setText("");
     start(async () => {
-      const res = await addComment(itemId, body);
-      if (res.error) setError(res.error);
-      else {
-        setText("");
-        await load();
+      let res: { error?: string };
+      try { res = await addComment(itemId, body); } catch { res = { error: "No connection. Your comment is still in the box." }; }
+      if (res.error) {
+        setError(res.error);
+        setText((cur) => (cur.trim() ? cur : body));
+        setSending((s) => s.filter((x) => x.id !== temp.id));
+        return;
       }
+      await load(temp.id);
+      setSending((s) => s.filter((x) => x.id !== temp.id));
     });
   }
 
   function remove(id: string) {
+    const before = items;
     setItems((cur) => cur?.filter((c) => c.id !== id) ?? cur);
     start(async () => {
-      const res = await deleteComment(id);
-      if (res.error) setError(res.error);
+      let res: { error?: string };
+      try { res = await deleteComment(id); } catch { res = { error: "No connection. That comment wasn't deleted." }; }
+      if (res.error) { setError(res.error); setItems(before); }
       await load();
     });
   }
@@ -118,7 +144,14 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
       )}
       {open && (
         <div className="mt-2 space-y-3 border-t border-[var(--border)] pt-3">
-          {items === null && <p className="text-sm text-[var(--muted)]">Loading…</p>}
+          {items === null && !loadFailed && <p className="text-sm text-[var(--muted)]">Loading…</p>}
+          {loadFailed && (
+            <p role="alert" className="text-sm text-[var(--brand-text)]">
+              Couldn&apos;t load comments.{" "}
+              <button type="button" onClick={() => void load()} className="font-semibold underline">Try again</button>
+            </p>
+          )}
+          {items?.length === 0 && shownSending.length === 0 && <p className="text-sm text-[var(--muted)]">No comments yet. Say something nice.</p>}
           {items?.map((c) => (
             <div key={c.id} className="flex gap-2.5">
               <Link href={`/u/${c.handle}`} aria-label={c.displayName}>
@@ -136,7 +169,7 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
                 <button
                   type="button"
                   onClick={() => remove(c.id)}
-                  aria-label="Delete comment"
+                  aria-label={`Delete comment by ${c.displayName}`}
                   className="h-7 shrink-0 rounded-full px-2 text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--fg)]"
                 >
                   Delete
@@ -144,20 +177,33 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
               )}
             </div>
           ))}
+          {shownSending.map((c) => (
+            <div key={c.id} className="flex gap-2.5 opacity-60">
+              <Avatar name="You" src={null} size={28} />
+              <div className="min-w-0 flex-1 text-sm leading-snug [overflow-wrap:anywhere]">
+                <p><span className="font-semibold">You</span> <span className="text-xs text-[var(--muted)]">Sending…</span></p>
+                <p className="mt-0.5 whitespace-pre-wrap break-words">{c.body}</p>
+              </div>
+            </div>
+          ))}
           <form onSubmit={submit} className="flex items-end gap-2">
             <textarea
               value={text}
-              onChange={(e) => setText(e.target.value.slice(0, COMMENT_MAX))}
+              ref={box}
+              onChange={(e) => { setText(e.target.value.slice(0, COMMENT_MAX)); if (error) setError(null); }}
+              // On phones the keyboard rises over the box: bring it back into view once it has.
+              onFocus={(e) => { const el = e.currentTarget; setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 320); }}
+              enterKeyHint="send"
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }}
               rows={1}
               maxLength={COMMENT_MAX}
               aria-label="Add a comment"
               placeholder="Add a comment…"
-              className="min-h-10 flex-1 resize-none rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm outline-none focus:border-[var(--brand)]"
+              className="min-h-10 flex-1 resize-none rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-base outline-none focus:border-[var(--brand)]"
             />
             <button
               type="submit"
-              disabled={pending || !text.trim()}
+              disabled={!text.trim()}
               className="h-10 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-40"
             >
               Post
