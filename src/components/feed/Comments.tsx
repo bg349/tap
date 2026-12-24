@@ -111,9 +111,9 @@ export function Comments({ itemId, ownerId, viewerId, initialCount, latest, star
           type="button"
           onClick={() => setOpen(true)}
           className="mt-1 block w-full truncate rounded-xl bg-[var(--surface-2)] px-3 py-2 text-left text-sm"
-          aria-label={`Latest comment from ${latest.name}. Open the thread to reply`}
         >
           <span className="font-semibold">{latest.name.split(" ")[0]}</span> <span className="text-[var(--muted)]">{latest.body}</span>
+          <span className="sr-only"> (latest comment, open the thread to reply)</span>
         </button>
       )}
       {open && (

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sign up · Tap" };
 
 export default function SignUpPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-8 sm:py-14">
       <Logo />
       <Suspense fallback={null}>
         <InviteBanner />

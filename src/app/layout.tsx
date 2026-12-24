@@ -68,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Applies a saved light/dark choice before first paint so there is no flash of the wrong theme. */}
         <script dangerouslySetInnerHTML={{ __html: 'try{var t=localStorage.getItem("tap_theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);var c=t==="dark"?"#110a1b":"#f7f2f6";document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(m){m.content=c})}}catch(e){}' }} />
       </head>
-      <body className="flex min-h-full flex-col font-sans"><SplashScreen /><SplashHide /><PlayerProvider>{children}
+      <body className="flex min-h-full flex-col font-sans"><a href="#main" className="skip-link">Skip to content</a><SplashScreen /><SplashHide /><PlayerProvider>{children}
         <SiteFooter />
         <RegisterSW />
         <HoverTip />

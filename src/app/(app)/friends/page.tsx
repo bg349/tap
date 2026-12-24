@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Friends · Tap" };
 
 export default function FriendsPage(props: PageProps<"/friends">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
       </header>
@@ -33,8 +33,8 @@ export default function FriendsPage(props: PageProps<"/friends">) {
 
 function PersonRow({ person, children }: { person: Person; children?: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3 py-3 [&>:not(a)]:shrink-0">
-      <Link href={`/u/${person.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 [&>:not(a)]:shrink-0">
+      <Link href={`/u/${person.handle}`} className="flex min-w-[9rem] flex-1 items-center gap-3">
         <Avatar name={person.displayName} src={person.avatarUrl} />
         <span className="min-w-0 leading-tight">
           <span className="block truncate font-semibold">{person.displayName}</span>

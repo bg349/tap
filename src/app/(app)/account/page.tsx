@@ -36,7 +36,7 @@ export const metadata: Metadata = { title: "Account · Tap" };
 
 export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
         <SignOutForm />

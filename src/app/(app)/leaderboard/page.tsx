@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Leaderboard · Tap" };
 
 export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
       </header>
@@ -66,7 +66,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
           </Link>
         ))}
       </FadeScroll>
-      <div className="mt-3 flex items-center gap-1 self-start rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs font-medium shadow-[var(--shadow)]">
+      <div className="mt-3 flex max-w-full flex-wrap items-center gap-1 self-start rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs font-medium shadow-[var(--shadow)]">
         {LB_RANGES.map((r) => (
           <Link
             key={r.id}

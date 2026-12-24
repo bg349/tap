@@ -5,7 +5,7 @@ export const metadata = { title: "Not found · Tap" };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
       <Logo />
       <div className="text-6xl font-semibold tracking-tight text-[var(--brand-text)]">404</div>
       <h1 className="text-xl font-semibold">We couldn&apos;t find that</h1>

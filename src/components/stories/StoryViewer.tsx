@@ -10,6 +10,7 @@ import { cardDataFromStory, saveTapcapCard } from "@/lib/tapcap/card";
 // Your own TapCap can be saved/shared as a daily PNG card (story-sized 9:16). Friends' TapCaps never get the button.
 const TAPCAP_SHARE_ENABLED = true;
 import { toggleReaction } from "@/lib/social/actions";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { addComment } from "@/lib/social/comments";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
@@ -205,6 +206,9 @@ export function StoryViewer({
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
+  const [kbd, setKbd] = useState(false); // a keyboard user is on a control inside: hold the timer so nothing moves under them
+  const root = useRef<HTMLDivElement>(null);
+  useDialogFocus(root, true, () => root.current);
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [dragY, setDragY] = useState(0);
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem("tap_story_muted") === "1"; } catch { return false; } });
@@ -247,7 +251,7 @@ export function StoryViewer({
 
   // Auto-advance (skipped for reduced motion: viewers move on themselves).
   useEffect(() => {
-    if (paused || hover || reduced) return;
+    if (paused || hover || kbd || reduced) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -259,12 +263,15 @@ export function StoryViewer({
     raf = requestAnimationFrame((n) => { last = n; raf = requestAnimationFrame(tick); });
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, hover, reduced, si, pi, next]);
+  }, [paused, hover, kbd, reduced, si, pi, next]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
+      if (e.key === "Escape") { onClose(); return; }
+      // Space, Enter and the arrows belong to a button or text box that has focus (typing a reply, pressing Next).
+      const t = e.target as HTMLElement | null;
+      if (t && t !== root.current && t.closest("input,textarea,select,button,a")) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
       else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); prev(); }
     };
     window.addEventListener("keydown", onKey);
@@ -281,7 +288,10 @@ export function StoryViewer({
       role="dialog"
       aria-modal="true"
       aria-label={`${story.name}'s day reel`}
-      className="story-overlay fixed inset-0 z-[100] flex select-none items-center justify-center bg-black/90 backdrop-blur-sm"
+      ref={root}
+      onFocus={(e) => setKbd(e.target !== e.currentTarget && e.target.matches(":focus-visible"))}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKbd(false); }}
+      className="story-overlay outline-none fixed inset-0 z-[100] flex select-none items-center justify-center bg-black/90 backdrop-blur-sm"
       style={{ opacity: dragY ? Math.max(0.4, 1 - dragY / 400) : undefined }}
     >
       <div
@@ -346,7 +356,7 @@ export function StoryViewer({
           <button type="button" aria-label="Close" onPointerDown={stop} onPointerUp={stop} onClick={onClose} className={`${anthem || (TAPCAP_SHARE_ENABLED && !story.live && story.userId === "__me__" && me?.handle) ? "" : "ml-auto "}flex size-9 items-center justify-center rounded-full text-xl text-white/80 hover:bg-white/10`}>×</button>
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 right-3 left-3 z-10 hidden items-center justify-between opacity-0 transition-opacity group-hover/card:opacity-100 sm:flex">
+        <div className="pointer-events-none absolute inset-y-0 right-3 left-3 z-10 hidden items-center justify-between opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-within/card:opacity-100 sm:flex">
           <button type="button" aria-label="Previous" onPointerDown={stop} onPointerUp={stop} onClick={prev} className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/50 text-xl text-white backdrop-blur hover:bg-black/70">‹</button>
           <button type="button" aria-label="Next" onPointerDown={stop} onPointerUp={stop} onClick={next} className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/50 text-xl text-white backdrop-blur hover:bg-black/70">›</button>
         </div>

@@ -63,10 +63,9 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`font-display inline-grid aspect-square shrink-0 place-items-center rounded-full leading-none font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] select-none ${className}`}
+      data-initials={initials(name)}
+      className={`font-display inline-grid after:content-[attr(data-initials)] aspect-square shrink-0 place-items-center rounded-full leading-none font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] select-none ${className}`}
       style={{ ...box, fontSize: Math.max(10, Math.round(size * 0.4)), background: `linear-gradient(140deg, ${tone(name)[0]}, ${tone(name)[1]})` }}
-    >
-      {initials(name)}
-    </span>
+    />
   );
 }

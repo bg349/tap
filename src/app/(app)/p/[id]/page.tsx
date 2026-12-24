@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Post · Tap", robots: { index: false
 /** One post with its thread open, so a reply from a notification lands exactly where the conversation is. */
 export default function PostPage(props: PageProps<"/p/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:py-12">
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:py-12">
       <Link href="/notifications" className="hit mb-4 inline-block text-sm font-medium text-[var(--muted)] underline-offset-4 hover:underline">← Back</Link>
       <Suspense fallback={<div className={`${card} h-64 animate-pulse`} />}>
         <Content params={props.params} />

@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Circle · Tap" };
 
 export default function GroupPage(props: PageProps<"/groups/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
         <Link href="/groups" className="hit text-sm font-medium underline-offset-4 hover:underline">All circles</Link>

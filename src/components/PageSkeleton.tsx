@@ -7,7 +7,7 @@ import { card } from "@/components/ui";
 export function PageSkeleton({ width = "max-w-xl", cards, avatar = false }: { width?: string; cards: number[]; avatar?: boolean }) {
   const bar = "animate-pulse bg-[var(--border)]";
   return (
-    <main className={`mx-auto flex w-full ${width} flex-1 flex-col px-4 py-8 sm:py-14`} aria-busy="true" aria-label="Loading">
+    <main id="main" className={`mx-auto flex w-full ${width} flex-1 flex-col px-4 py-8 sm:py-14`} aria-busy="true" aria-label="Loading">
       <div className="flex h-9 justify-end"><div className={`${bar} mt-2 h-4 w-20 rounded-full`} /></div>
       <div className="mt-6 flex items-center gap-3.5">
         <div className={`${bar} ${avatar ? "size-16 rounded-full" : "size-[2.9rem] rounded-2xl"} shrink-0`} />

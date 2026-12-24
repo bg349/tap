@@ -5,7 +5,7 @@ import { Logo } from "@/components/Logo";
 
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
       <Logo />
       <h1 className="text-xl font-semibold">Something went wrong</h1>
       <p className="text-[var(--muted)]">That one&apos;s on us. Give it another go.</p>

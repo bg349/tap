@@ -53,7 +53,7 @@ export function WelcomeFlow({ steps, next = "/" }: { steps: WelcomeStep[]; next?
 
       <div className="mt-6" key={s.id}>{s.body}</div>
 
-      <div className={`${card} mt-8 flex items-center gap-3 !p-3`}>
+      <div className={`${card} mt-8 flex flex-wrap items-center gap-3 !p-3`}>
         {i > 0 ? (
           <button type="button" onClick={() => setI(i - 1)} className="h-11 rounded-full border border-[var(--border)] px-5 text-sm font-medium">
             Back

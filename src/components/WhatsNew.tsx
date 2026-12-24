@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LATEST, OPEN_EVENT, RELEASES, VERSION_KEY } from "@/lib/changelog";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 
 function readSeen(): string | null {
   try { return localStorage.getItem(VERSION_KEY); } catch { return null; }
@@ -15,6 +16,8 @@ export function WhatsNew() {
   const [open, setOpen] = useState(false);
   const [all, setAll] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  useDialogFocus(card, open, () => btn.current);
 
   useEffect(() => {
     const seen = readSeen();
@@ -35,7 +38,6 @@ export function WhatsNew() {
 
   useEffect(() => {
     if (!open) return;
-    btn.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -50,6 +52,7 @@ export function WhatsNew() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="whatsnew-title"
+        ref={card}
         onClick={(e) => e.stopPropagation()}
         className="whatsnew-card relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--fg)] shadow-[var(--shadow)]"
       >
@@ -96,7 +99,6 @@ export function VersionLabel() {
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       className="hit ml-auto underline-offset-4 hover:underline"
-      aria-label={`Tap version ${LATEST.version}, see what's new`}
     >
       v{LATEST.version} · What&apos;s new
     </button>

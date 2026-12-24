@@ -9,6 +9,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 import { startMock, sessionCookie, ME, NEWBIE } from "./mock-supabase.mjs";
 
 const args = process.argv.slice(2);
@@ -130,6 +131,23 @@ async function journeys(browser, label, opts) {
     const over = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     if (over.sw > over.iw + 1) fail(`${label}/${name}`, `scrolls sideways (${over.sw}px wide in a ${over.iw}px window)`);
     for (const e of page.__errors.splice(0)) fail(`${label}/${name}`, e);
+    await accessibility(page, `${label}/${name}`);
+  };
+  // Automated accessibility rules (names, labels, contrast, landmarks, duplicate ids...) on the page as it is now.
+  const accessibility = async (page, where) => {
+    if (process.env.A11Y === "0") return;
+    for (const scheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme: scheme }); // every page is checked in both themes
+    await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" }); // colours must be settled, not mid-fade
+    await page.waitForTimeout(60);
+    const found = await page.evaluate(async ([src, verbose]) => {
+      if (!window.axe) (0, eval)(src);
+      const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }, rules: { region: { enabled: false }, "landmark-one-main": { enabled: false } } });
+      return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, v.nodes.length > 0 && verbose ? 30 : 3).map((n) => (verbose ? n.html.slice(0, 160) + " :: " : n.target.join(" ") + " :: ") + (n.any[0]?.message ?? n.failureSummary ?? "").slice(0, 110)), count: v.nodes.length }));
+    }, [AXE_SOURCE, !!process.env.A11Y_VERBOSE]);
+    for (const v of found) fail(where, `[a11y ${scheme}] ${v.id} (${v.impact}, ${v.count}x): ${v.help} -> ${v.nodes.join(" || ")}`);
+    }
+    await page.emulateMedia({ colorScheme: null });
   };
   // Opens a page; for signed-in people also closes the one-off "What's new" popup like a person would.
   const go = async (page, path) => {

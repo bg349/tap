@@ -27,7 +27,7 @@ export function LiveNow({ posts, now, myId }: { posts: FeedPost[]; now: number; 
     <section aria-label="Live now" className="rounded-3xl bg-[var(--fg)] p-4 text-[var(--bg)] shadow-[0_0_0_2px_var(--brand),0_8px_30px_-12px_var(--brand)]">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight"><Equalizer />Live now</h2>
-        <LivePill label={live.length ? `${live.length} active` : "quiet"} />
+        <LivePill inverse label={live.length ? `${live.length} active` : "quiet"} />
       </div>
       {live.length === 0 ? (
         <p className="mt-2 text-sm opacity-70">No one&apos;s live this minute. When a friend starts playing or listening, they light up here.</p>

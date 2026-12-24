@@ -43,7 +43,7 @@ export function ThemeToggle() {
         <h3 className="font-semibold">Appearance</h3>
         <p className="mt-1 text-sm text-[var(--muted)]">Auto follows your device&apos;s light or dark setting. Only changes this device.</p>
       </div>
-      <div role="radiogroup" aria-label="Appearance" className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-sm font-medium">
+      <div role="radiogroup" aria-label="Appearance" className="flex max-w-full flex-wrap items-center gap-1 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-0.5 text-sm font-medium">
         {opts.map((o) => (
           <button
             key={o.id}

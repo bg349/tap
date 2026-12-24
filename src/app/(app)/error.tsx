@@ -6,7 +6,7 @@ import { card } from "@/components/ui";
 /** A page failed to load: keep the nav in place and offer a retry, instead of a blank app. */
 export default function AppError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-14">
+    <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-14">
       <div className={`${card} flex flex-col items-center gap-3 p-8 text-center`} role="alert">
         <div className="text-4xl" aria-hidden>🔌</div>
         <h1 className="text-lg font-semibold">That page tripped</h1>

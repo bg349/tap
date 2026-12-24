@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { reportUser } from "@/lib/social/reports";
 
 const REASONS: [string, string][] = [
@@ -18,6 +19,14 @@ export function ReportButton({ userId, commentId, label = "Report" }: { userId: 
   const [details, setDetails] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(box, open);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open]);
 
   function send() {
     start(async () => {
@@ -37,7 +46,7 @@ export function ReportButton({ userId, commentId, label = "Report" }: { userId: 
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Report" onClick={(e) => e.stopPropagation()}
+          <div ref={box} role="dialog" aria-modal="true" aria-label="Report" onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--fg)] shadow-xl">
             <h2 className="text-lg font-semibold">Report {commentId ? "comment" : "profile"}</h2>
             {msg?.ok ? (

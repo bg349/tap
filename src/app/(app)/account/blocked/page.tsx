@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Blocked & muted · Tap" };
 
 export default function BlockedPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
         <Link href="/account" className="hit text-sm font-medium underline-offset-4 hover:underline">Your account</Link>

@@ -39,7 +39,7 @@ export function AppShell({ children, wide }: { children: React.ReactNode; wide?:
       </aside>
 
       <div className="shell-main flex min-w-0 flex-1 flex-col lg:pr-16">
-        <header className="sticky top-0 z-20 flex h-14 items-center border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center gap-x-2 border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 backdrop-blur md:hidden">
           <Logo />
           <Suspense fallback={null}>
             <PrivateSession variant="top" />
@@ -53,7 +53,7 @@ export function AppShell({ children, wide }: { children: React.ReactNode; wide?:
           // Pages inside render their own <main>; just drop the duplicate logo header.
           <div className="shell-page flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</div>
         ) : (
-          <main className="mx-auto w-full max-w-[470px] flex-1 px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pt-8 md:pb-12">{children}</main>
+          <main id="main" className="mx-auto w-full max-w-[470px] flex-1 px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pt-8 md:pb-12">{children}</main>
         )}
       </div>
 

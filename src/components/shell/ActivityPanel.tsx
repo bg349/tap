@@ -300,6 +300,7 @@ function Row({ e, open, now, self }: { e: Entry; open: boolean; now: number; sel
     <li className="relative" onMouseEnter={(ev) => show(ev.currentTarget)} onMouseLeave={() => setTip(null)}>
       <Link
         href={`/u/${e.friend.handle}`}
+        aria-label={open ? undefined : e.friend.displayName}
         className={`flex items-center gap-3 px-[14px] py-2 transition-colors hover:bg-[var(--surface-2)] ${e.live || self ? "" : "opacity-60"} ${open && e.live && !self && first ? "pr-[84px]" : ""}`}
       >
         <span className="relative shrink-0">

@@ -89,7 +89,7 @@ export function FriendsRow({
               </>
             );
             return story ? (
-              <button type="button" onClick={() => setOpen(idx!)} aria-label="View your story" className="flex w-16 flex-col items-center gap-1.5">
+              <button type="button" onClick={() => setOpen(idx!)} aria-label="You, view your TapCap" className="flex w-16 flex-col items-center gap-1.5">
                 {inner}
               </button>
             ) : (

@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Create your Tap profile · Tap" };
 
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-8 sm:py-14">
       <Logo />
       <Suspense fallback={<div className={`${card} mt-14 h-72 animate-pulse`} />}>
         <Onboarding />

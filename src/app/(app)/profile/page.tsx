@@ -14,7 +14,7 @@ import type { LinkedIdentity, Provider, ProviderResult } from "@/lib/providers/t
 
 export default function ProfilePage(props: PageProps<"/profile">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6 sm:py-10">
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6 sm:py-10">
       <header className="flex items-center justify-between">
         <Logo />
         <ShareButton />

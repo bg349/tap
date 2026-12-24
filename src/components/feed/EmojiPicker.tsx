@@ -49,7 +49,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
       const t = e.target as Node;
       if (!ref.current?.contains(t) && !pop.current?.contains(t)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
@@ -58,6 +58,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
   function pick(e: string) {
     try { localStorage.setItem(KEY, JSON.stringify([e, ...loadRecent().filter((x) => x !== e)].slice(0, 8))); } catch {}
     setOpen(false); setQ("");
+    btn.current?.focus();
     onPick(e);
   }
 

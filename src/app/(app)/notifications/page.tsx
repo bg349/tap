@@ -53,7 +53,7 @@ export const metadata: Metadata = { title: "Notifications · Tap" };
 
 export default function NotificationsPage() {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:py-12">
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:py-12">
       <Suspense fallback={<div className={`${card} h-48 animate-pulse`} />}>
         <Notifications />
       </Suspense>

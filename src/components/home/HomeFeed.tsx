@@ -32,6 +32,7 @@ export async function HomeFeed({ notice, limit = 40 }: { notice?: string; limit?
   const friendships = createClient().then((sb) => loadFriendships(sb, user.id));
   return (
     <AppShell>
+      <h1 className="sr-only">Home</h1>
       {notice && <p role="status" className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm font-medium">{notice}</p>}
       <Suspense fallback={<div className="h-24" />}>
         <Friends userId={user.id} name={name} friendships={friendships} />
