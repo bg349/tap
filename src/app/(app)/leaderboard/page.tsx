@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FadeScroll } from "@/components/FadeScroll";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageHead, Logo } from "@/components/Logo";
@@ -49,7 +50,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
 
   return (
     <>
-      <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1">
+      <FadeScroll className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1">
         {LB_CATEGORIES.map((c) => (
           <Link
             key={c.id}
@@ -65,7 +66,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/leaderboard
             {c.source ? <ProviderIcon source={c.source} className="size-4" /> : <span aria-hidden>{c.emoji}</span>} {c.label}
           </Link>
         ))}
-      </div>
+      </FadeScroll>
       <div className="mt-3 flex items-center gap-1 self-start rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs font-medium shadow-[var(--shadow)]">
         {LB_RANGES.map((r) => (
           <Link

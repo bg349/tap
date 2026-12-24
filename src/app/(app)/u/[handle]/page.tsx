@@ -95,7 +95,7 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
       <section className="mt-10 flex items-center gap-4">
         <Avatar name={p.display_name} src={p.avatar_url} size={72} />
         <div className="min-w-0 flex-1 leading-tight">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{p.display_name}</h1>
+          <h1 className="line-clamp-3 text-xl font-semibold tracking-tight sm:text-2xl [overflow-wrap:anywhere]">{p.display_name}</h1>
           <div className="truncate text-[var(--muted)]">@{p.handle}</div>
         </div>
         {relation.state === "self" ? (
