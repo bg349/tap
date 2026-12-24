@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
+import { fetchPlayer } from "@/lib/providers/steam/api";
 import { healLegacyXbox } from "@/lib/verification/xbox-link";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -101,6 +102,9 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   // Separate read so Account keeps working if the column is ever missing.
   const { data: fc } = await supabase.from("connections").select("source, fail_count").eq("user_id", user.id).gte("fail_count", 3);
   const failing = new Set(((fc ?? []) as { source: string }[]).map((r) => r.source));
+  // Steam shows nothing for a private profile; tell the owner why instead of leaving them guessing.
+  const steamRow = (data ?? []).find((r) => r.source === "steam" && r.verified_at && r.external_username);
+  const steamPrivate = steamRow ? await fetchPlayer(steamRow.external_username as string).then((p) => Boolean(p) && p!.communityvisibilitystate !== 3).catch(() => false) : false;
   const by = new Map((data ?? []).map((r) => [r.source, r]));
   const view = (s: string) => toView(by.get(s), failing.has(s));
   // An old link with no code and no verification still needs proving: show it as "needs verification".
@@ -134,7 +138,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     ...(hevyEnabled() ? [{ id: "hevy", name: "Hevy", category: "Fitness", node: <HevyCard masterPaused={masterPaused} view={view("hevy")} icon={<ProviderIcon source="hevy" className="size-7" />} /> }] : []),
     ...(wordleEnabled() ? [{ id: "wordle", name: "Wordle", category: "Games", node: <WordleCard masterPaused={masterPaused} view={view("wordle")} flash={wordleKind && wordleMsg ? { kind: wordleKind, m: wordleMsg.slice(0, 120) } : undefined} icon={<ProviderIcon source="wordle" className="size-7" />} /> }] : []),
     { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
-    { id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> },
+    { id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} privateProfile={steamPrivate} /> },
     ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", <ProviderIcon source="twitch" className="size-7" />, "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),
     ...(xboxEnabled() ? [{
       id: "xbox", name: "Xbox", category: "Gaming",

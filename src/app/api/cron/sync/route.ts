@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error("sync failed", d.source, msg);
         stats.failed++;
-        if (/rate limit|429/i.test(msg)) {
+        if (/rate limit|limit exceeded|429/i.test(msg)) {
           // Tell every server instance to back off this service for two minutes, and don't count it against the user.
           blockedCache.set(d.source, true);
           await db.rpc("provider_block", { p_secret: secret, p_source: d.source, p_seconds: 120 });

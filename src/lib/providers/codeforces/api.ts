@@ -28,7 +28,7 @@ async function call<T>(path: string): Promise<T | null> {
   const res = await fetch(`${BASE}/${path}`, { headers: { Accept: "application/json", "User-Agent": "Tap/0.1 (https://github.com/bg349/tap)" }, cache: "no-store", signal: AbortSignal.timeout(8000) });
   const body = (await res.json().catch(() => null)) as { status?: string; comment?: string; result?: T } | null;
   if (body?.status === "FAILED" && /not found|handles?:/i.test(body.comment ?? "")) return null; // unknown handle
-  if (!res.ok || body?.status !== "OK") throw new Error(`Codeforces returned ${res.status}`);
+  if (!res.ok || body?.status !== "OK") throw new Error(`Codeforces returned ${res.status}${body?.comment ? `: ${body.comment}` : ""}`);
   return body.result ?? null;
 }
 

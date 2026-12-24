@@ -24,7 +24,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 /** Steam proves ownership by signing in with Steam itself (OpenID), so no code is needed. */
-export function SteamCard({ view, result }: { view: LinkView; result?: string }) {
+export function SteamCard({ view, result, privateProfile = false }: { view: LinkView; result?: string; privateProfile?: boolean }) {
   const verified = view.status === "verified";
   return (
     <section className={`${card} h-full !p-5`}>
@@ -34,7 +34,15 @@ export function SteamCard({ view, result }: { view: LinkView; result?: string })
         <StatusBadge status={view.status === "none" ? "none" : verified ? "verified" : "unverified"} />
       </div>
       {verified ? (
-        <p className="mt-4 text-sm">Signed in with Steam. Ownership confirmed.</p>
+        <>
+          <p className="mt-4 text-sm">Signed in with Steam. Ownership confirmed.</p>
+          {privateProfile && (
+            <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm">
+              <p className="font-medium">Your Steam profile is private, so nothing shows</p>
+              <p className="mt-1 text-[var(--muted)]">In Steam, open Edit Profile, then Privacy Settings, and set both “My profile” and “Game details” to Public. Tap picks it up within a few minutes.</p>
+            </div>
+          )}
+        </>
       ) : (
         <>
           <p className="mt-3 text-sm text-[var(--muted)]">
