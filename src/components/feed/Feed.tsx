@@ -66,9 +66,11 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
   const unsure = friendsFailed || setupFailed;
   // Without a friend list we cannot tell a new account from a busy one: no setup nudges or offers then.
   const offer = unsure ? null : await pickOffer(supabase, userId, setup);
-  // Someone who already has an app linked and left another half-done gets one calm reminder (the Get started card covers a first link).
+  // Someone who already has an app linked and left another half-done gets one calm reminder (the Get gettingStarted card covers a first link).
   const finishSeen = unsure ? new Set<string>() : await dismissedOffers(userId);
   const finish = !unsure && setup.verified.length > 0 ? (setup.unfinished ?? []).find((u) => !finishSeen.has(`finish-${u.source}`)) : undefined;
+  // Home shows one prompt at a time: the Get gettingStarted card comes first and holds back every other nudge.
+  const gettingStarted = !unsure && !(setup.verified.length > 0 && setup.friends > 0);
   const mine = mySets(myRows);
   const now = currentTime();
   const liveIds = new Set(livePosts(posts, now, userId).map((p) => p.id));
@@ -88,11 +90,11 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
       <div className="flex flex-col gap-4">
         <LiveFeed knownIds={[]} />
         <GetStarted s={setup} />
-        {finish && <FinishLink {...finish} />}
-        {offer && !finish && <NextOffer kind={offer} />}
+        {!gettingStarted && finish && <FinishLink {...finish} />}
+        {!gettingStarted && !finish && offer && <NextOffer kind={offer} />}
         <div className={`${card} relative overflow-hidden text-center`}>
           <EmptyArt glyph={none ? "👋" : "🌙"} />
-          <p className="mt-3 font-display text-2xl font-extrabold tracking-tight">{linked ? "Nothing to show yet" : none ? "It's quiet in here" : "Nothing live yet"}</p>
+          <p className="card-title mt-3">{linked ? "Nothing to show yet" : none ? "It's quiet in here" : "Nothing live yet"}</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">
             {linked
               ? `${setup.verified[0]} is linked. Recent activity shows up here within a few minutes and new activity appears as it happens. Your account is only shared with friends if its audience is set to Friends on the Account page.`
@@ -117,8 +119,8 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
   return (
     <div className="flex flex-col gap-4">
       {!unsure && <GetStarted s={setup} />}
-      {finish && <FinishLink {...finish} />}
-      {offer && !finish && <NextOffer kind={offer} />}
+      {!gettingStarted && finish && <FinishLink {...finish} />}
+      {!gettingStarted && !finish && offer && <NextOffer kind={offer} />}
       <LiveFeed knownIds={posts.map((p) => p.id)} />
       <LiveNow posts={posts} now={now} myId={userId} />
       {liveIds.size > 0 && <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-[var(--muted)] uppercase">Earlier</h2>}
@@ -145,7 +147,7 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
     supabase.from("push_subscriptions").select("endpoint", { count: "exact", head: true }).eq("user_id", userId),
   ]);
   const rows = (conns ?? []) as { source: string; verified_at: string | null; verify_code: string | null; verify_expires_at: string | null }[];
-  // Links that were started and never finished (not Steam/Spotify, which have no code; not apps that are switched off).
+  // Links that were gettingStarted and never finished (not Steam/Spotify, which have no code; not apps that are switched off).
   const unfinished = rows
     .filter((r) => !r.verified_at && isCodeSource(r.source) && r.source !== "xbox" && !isShelved(r.source))
     .map((r) => ({ source: r.source, name: nameOf(r.source), expired: !r.verify_code || (r.verify_expires_at ? Date.parse(r.verify_expires_at) < Date.now() : false) }));
@@ -155,13 +157,13 @@ async function loadSetup(supabase: Awaited<ReturnType<typeof createClient>>, use
     pending: unfinished[0]?.name ?? null,
     pendingExpired: unfinished[0]?.expired ?? false,
     pushOn: (count ?? 0) > 0,
-    /** The connections read failed: "nothing linked" would be a guess, so the Get started card stays away. */
+    /** The connections read failed: "nothing linked" would be a guess, so the Get gettingStarted card stays away. */
     failed: Boolean(connsError),
   };
 }
 
 /**
- * At most one suggestion, and never while the "Get started" card is showing. After a first friend
+ * At most one suggestion, and never while the "Get gettingStarted" card is showing. After a first friend
  * exists: turn on notifications, then (once that is settled) start a circle. Each is shown once.
  */
 async function pickOffer(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, s: SetupState): Promise<OfferKind | null> {

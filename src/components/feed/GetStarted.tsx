@@ -38,7 +38,7 @@ export function GetStarted({ s }: { s: SetupState }) {
   const left = steps.filter((x) => !x.done).length;
   return (
     <section className={`${card} !p-5`} aria-label="Get started">
-      <h2 className="font-display text-xl font-extrabold tracking-tight">Get started</h2>
+      <h2 className="card-title">Get started</h2>
       <p className="mt-0.5 text-xs text-[var(--muted)]">{left} step{left === 1 ? "" : "s"} to go</p>
       <ol className="mt-3 flex flex-col gap-2">
         {steps.map((x) => (

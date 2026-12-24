@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Logo } from "@/components/Logo";
+import { Logo, PageHead } from "@/components/Logo";
 import { FirstMonthView } from "@/components/firstmonth/FirstMonthView";
 import { card } from "@/components/ui";
 import { buildFirstMonth, firstMonthWindow } from "@/lib/firstmonth/build";
@@ -58,10 +58,13 @@ async function Content() {
 
 function Note({ title, body }: { title: string; body: string }) {
   return (
-    <section className={`${card} rise mt-10 text-center`}>
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">{body}</p>
-      <Link href="/account" className="mt-5 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Go to Account</Link>
-    </section>
+    <>
+      <PageHead icon="tapcap" title="My first month" />
+      <section className={`${card} rise mt-6 text-center`}>
+        <h2 className="card-title">{title}</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">{body}</p>
+        <Link href="/account" className="mt-5 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Go to Account</Link>
+      </section>
+    </>
   );
 }

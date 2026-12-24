@@ -48,7 +48,7 @@ export function ReportButton({ userId, commentId, label = "Report" }: { userId: 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>
           <div ref={box} role="dialog" aria-modal="true" aria-label="Report" onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--fg)] shadow-xl">
-            <h2 className="text-lg font-semibold">Report {commentId ? "comment" : "profile"}</h2>
+            <h2 className="card-title">Report {commentId ? "comment" : "profile"}</h2>
             {msg?.ok ? (
               <p className="mt-3 text-sm">{msg.text}</p>
             ) : (

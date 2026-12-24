@@ -172,7 +172,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         </p>
       )}
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">Your apps</h2>
+      <h2 className="eyebrow mt-10">Your apps</h2>
       <AppGrid items={apps} initialQuery={typeof find === "string" ? find.slice(0, 40) : ""} />
       <TapcapHistory days={tapcapDays} />
 
@@ -181,7 +181,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         <span aria-hidden>→</span>
       </Link>
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">Privacy</h2>
+      <h2 className="eyebrow mt-10">Privacy</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">Nothing is public. Friends are never told when you change these.</p>
       <div id="pause" className="mt-4 grid scroll-mt-6 gap-4 md:grid-cols-2 [&>*]:!mt-0">
         <MasterPause paused={masterPaused} />
@@ -191,7 +191,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <CalmToggle />
       <LeaderboardOptOut hidden={hideLb} />
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">Theme and data</h2>
+      <h2 className="eyebrow mt-10">Theme and data</h2>
       <ThemeToggle />
       <DataPrivacy
         masterPaused={masterPaused}

@@ -165,9 +165,9 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
         ) : friends.length === 0 ? (
           <div className={`${card} mt-3 text-center`}>
             <EmptyArt glyph="👋" />
-            <p className="mt-2 font-display text-lg font-bold">No friends yet</p>
+            <p className="card-title mt-2">No friends yet</p>
             <p className="mt-1 text-sm text-[var(--muted)]">Search for a friend&apos;s username above to send a request. Once they accept, you&apos;ll see each other&apos;s activity.</p>
-            <Link href="/invite" className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]">
+            <Link href="/invite" className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">
               Invite friends
             </Link>
           </div>

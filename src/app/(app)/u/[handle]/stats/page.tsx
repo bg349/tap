@@ -4,7 +4,7 @@ import { SHELVED_IN } from "@/lib/providers/shelved";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Logo } from "@/components/Logo";
+import { Logo, PageHead } from "@/components/Logo";
 import { Bars, Line } from "@/components/recap/Spark";
 import { card } from "@/components/ui";
 import { buildSourceStats, dailySeries, dayStreak, STATS_DAYS } from "@/lib/feed/stats";
@@ -60,12 +60,10 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
 
   return (
     <>
-      <div className="mt-6 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <Link href={`/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← @{p.handle}</Link>
-          <h1 className="truncate text-3xl font-semibold tracking-tight">{p.display_name}&apos;s stats</h1>
-        </div>
+      <div className="mt-6">
+        <Link href={`/u/${p.handle}`} className="text-sm text-[var(--muted)] underline-offset-4 hover:underline">← @{p.handle}</Link>
       </div>
+      <PageHead icon="profile" title={`${p.display_name}'s stats`} />
 
       <section className="rise mt-6 grid grid-cols-3 gap-3 text-center">
         {[
@@ -87,15 +85,14 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
 
       {per.length === 0 && (
         <div className={`${card} mt-4 text-center`}>
-          <div className="text-3xl" aria-hidden>📊</div>
-          <p className="mt-2 font-display text-lg font-bold">Stats appear as taps come in</p>
+          <p className="card-title">Stats appear as taps come in</p>
           <p className="mt-1 text-sm text-[var(--muted)]">
             {relation.state === "self"
               ? `Nothing in the last ${STATS_DAYS} days yet. Link an app and do something you enjoy, and your stats fill in on their own.`
               : `Nothing shared in the last ${STATS_DAYS} days.`}
           </p>
           {relation.state === "self" && (
-            <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
+            <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
           )}
         </div>
       )}
@@ -106,7 +103,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
           <section key={s.source} className={`${card} rise relative mt-4 overflow-hidden`} style={{ animationDelay: `${180 + idx * 70}ms` }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} />
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold"><ProviderIcon source={s.source} className="size-5" /> {name}</h2>
+              <h2 className="card-title flex items-center gap-2"><ProviderIcon source={s.source} className="size-5" /> {name}</h2>
               <span className="text-xs text-[var(--muted)]">{s.total} {s.unit ?? "items"}{s.streak > 1 ? ` · ${s.streak}-day streak 🔥` : ""}</span>
             </div>
             {s.facts.length > 0 && (

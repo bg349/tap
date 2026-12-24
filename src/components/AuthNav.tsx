@@ -21,7 +21,7 @@ export function GuestNav() {
       </Link>
       <Link
         href="/signup"
-        className="rounded-full bg-[var(--fg)] px-3.5 py-1.5 font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+        className="rounded-full bg-[var(--brand)] px-3.5 py-1.5 font-semibold text-[var(--brand-ink)] transition-opacity hover:opacity-90"
       >
         Sign up
       </Link>

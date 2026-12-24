@@ -19,11 +19,11 @@ export function Board({ rows, unit, emoji, source, friendCount, counts, windowLa
     return (
       <div className={`${card} rise mt-6 text-center`}>
         <EmptyArt glyph={source ? <ProviderIcon source={source} className="size-12" /> : emoji} dots={["🥇", "🔥", "⭐"]} />
-        <p className="mt-2 font-display text-lg font-bold">Nobody on the board yet</p>
+        <p className="card-title mt-2">Nobody on the board yet</p>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {friendCount ? "Nothing shared in this window. Try a longer range." : "It gets fun with friends. Invite one and the first scores will land here."}
         </p>
-        <Link href={friendCount ? "/account" : "/invite"} className="mt-4 inline-block rounded-full bg-[var(--brand)] px-5 py-2 text-sm font-semibold text-[var(--brand-ink)]">
+        <Link href={friendCount ? "/account" : "/invite"} className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">
           {friendCount ? "Link more apps" : "Invite a friend"}
         </Link>
       </div>

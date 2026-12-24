@@ -9,7 +9,7 @@ import { PostGroup } from "@/components/feed/PostGroup";
 import { CircleInviteCard } from "@/components/home/CircleInviteCard";
 import { GroupTabs } from "@/components/home/GroupTabs";
 import { Board } from "@/components/leaderboard/Board";
-import { Logo } from "@/components/Logo";
+import { Logo, PageHead } from "@/components/Logo";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { card, input } from "@/components/ui";
 import { groupPosts } from "@/lib/feed/group";
@@ -55,15 +55,11 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
   const head = (
     <div className="mt-6">
       <div className="mb-4"><GroupTabs active={id} /></div>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display truncate text-3xl font-extrabold tracking-tight">{group.name}</h1>
-          <p className="text-sm text-[var(--muted)]">{memberIds.length} {memberIds.length === 1 ? "friend" : "friends"} · only you can see this circle</p>
-        </div>
-        <Link href={editing ? base : `${base}?edit=1`} className="shrink-0 rounded-full border border-[var(--border)] px-4 py-1.5 text-sm font-medium">
+      <PageHead icon="groups" title={group.name} sub={`${memberIds.length} ${memberIds.length === 1 ? "friend" : "friends"} · only you can see this circle`}>
+        <Link href={editing ? base : `${base}?edit=1`} className="rounded-full border border-[var(--border)] px-4 py-1.5 text-sm font-medium">
           {editing ? "Done" : "Edit"}
         </Link>
-      </div>
+      </PageHead>
     </div>
   );
 
@@ -72,7 +68,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
       <>
         {head}
         <form action={saveMembers.bind(null, id)} className={`${card} mt-5`}>
-          <h2 className="font-display text-lg font-bold">Who&apos;s in</h2>
+          <h2 className="card-title">Who&apos;s in</h2>
           {group.friends.length === 0 ? (
             <p className="mt-2 text-sm text-[var(--muted)]">Add some friends first, then you can add them to a circle.</p>
           ) : (
@@ -129,7 +125,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/groups/[i
         <div className={`${card} mt-5 text-center`}>
           <p className="font-display text-lg font-bold">An empty circle</p>
           <p className="mt-1 text-sm text-[var(--muted)]">Pick which friends belong in {group.name}.</p>
-          <Link href={`${base}?edit=1`} className="mt-4 inline-block rounded-full bg-[var(--brand)] px-5 py-2 text-sm font-semibold text-[var(--brand-ink)]">Add friends</Link>
+          <Link href={`${base}?edit=1`} className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Add friends</Link>
         </div>
       </>
     );

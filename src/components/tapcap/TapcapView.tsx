@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { card } from "@/components/ui";
+import { PageHead } from "@/components/Logo";
 
 import type { Story } from "@/lib/feed/stories";
 import { cardDataFromStory, drawTapcapCard, saveTapcapCard } from "@/lib/tapcap/card";
@@ -121,7 +122,7 @@ export function TapcapView({ days, today, initial, me, lockedUntil = null, quiet
         <div className="text-4xl">🎬</div>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">No TapCap yet</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">Each evening Tap wraps up your day in a little recap. Link an app, go enjoy it, and your first one will be waiting.</p>
-        <Link href="/account" className="mt-4 inline-block rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
+        <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
       </section>
     );
   }
@@ -129,17 +130,13 @@ export function TapcapView({ days, today, initial, me, lockedUntil = null, quiet
   const s = cur.story;
   return (
     <>
-      <div className="mt-6">
-        <h1 className="text-3xl font-semibold tracking-tight">Your TapCap</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+      <div>
+        <PageHead icon="tapcap" title="Your TapCap" sub={<>
           {s.tapcapNo ? `No. ${s.tapcapNo} · ` : ""}{pretty(cur.day, today)} · {cur.count} {cur.count === 1 ? "tap" : "taps"}{s.note ? ` · ${s.note.text}` : ""}
           {s.milestone ? ` · ${s.milestone.emoji} ${s.milestone.label}` : ""}
-        </p>
+        </>} />
         {quietToday && cur.day === days[0]?.day && (
-          <p className="mt-1 text-xs text-[var(--muted)]">Nothing synced from today yet, so this is your latest. Anything you do before midnight still makes today&apos;s TapCap.</p>
-        )}
-        {cur.day === today && (
-          <p className="mt-1 text-xs text-[var(--muted)]">Anything you do after the 8 PM drop still joins this TapCap until midnight, so reopen it before bed.</p>
+          <p className="mt-2 text-xs text-[var(--muted)]">Nothing synced from today yet, so this is your latest. Anything you do before midnight still makes today&apos;s TapCap.</p>
         )}
       </div>
 

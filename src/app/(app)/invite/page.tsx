@@ -21,7 +21,7 @@ export default function InvitePage() {
         <Logo />
         <Link href="/friends" className="hit text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <PageHead icon="friends" title="Invite friends" />
+      <PageHead icon="invite" title="Invite friends" />
       <Suspense fallback={<div className={`${card} mt-6 h-80 animate-pulse`} />}>
         <Invite />
       </Suspense>

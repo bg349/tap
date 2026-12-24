@@ -27,7 +27,7 @@ export async function CircleInviteCard({ circleId }: { circleId: string }) {
 
   return (
     <section className={`${card} mt-4`}>
-      <h2 className="font-display text-lg font-bold">Invite by link</h2>
+      <h2 className="card-title">Invite by link</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">
         Anyone with the link can ask to join. They&apos;ll send you a friend request, and join this circle when you accept it.
         Unlike the rest of the circle, <b>people who join this way know the circle exists</b> and who invited them.

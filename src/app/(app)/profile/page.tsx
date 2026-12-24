@@ -204,7 +204,7 @@ function Empty() {
       <div className="text-4xl" aria-hidden>✨</div>
       <p className="mt-2 text-lg font-semibold">Your profile starts with one app</p>
       <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">Link a game, a playlist or a watchlist and it shows up here, shared only with the friends you choose.</p>
-      <Link href="/account" className="mt-4 inline-block rounded-full bg-[var(--brand)] px-5 py-2 text-sm font-semibold text-[var(--brand-ink)]">
+      <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">
         Link an app
       </Link>
     </div>

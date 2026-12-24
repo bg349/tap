@@ -17,7 +17,7 @@ export default function GroupsPage() {
         <Logo />
         <Link href="/friends" className="hit text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <PageHead icon="friends" title="Circles" sub="Small groups of friends with their own feed and leaderboard. Only you can see them." />
+      <PageHead icon="groups" title="Circles" sub="Small groups of friends with their own feed and leaderboard. Only you can see them." />
       <Suspense fallback={<div className={`${card} mt-6 h-40 animate-pulse`} />}>
         <Content />
       </Suspense>

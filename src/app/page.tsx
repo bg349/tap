@@ -143,7 +143,7 @@ function Landing() {
                 placeholder={primary.accountPlaceholder}
                 className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 text-base outline-none focus:border-[var(--fg)]"
               />
-              <button type="submit" className="h-12 rounded-xl bg-[var(--fg)] px-5 font-medium text-[var(--bg)] transition-opacity hover:opacity-90">
+              <button type="submit" className="h-12 rounded-xl bg-[var(--brand)] px-5 font-semibold text-[var(--brand-ink)] transition-opacity hover:opacity-90">
                 Build my card
               </button>
             </div>

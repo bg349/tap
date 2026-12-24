@@ -10,7 +10,7 @@ export function Retry() {
     return () => window.removeEventListener("online", go);
   }, []);
   return (
-    <button type="button" onClick={() => location.replace("/")} className="h-12 rounded-full bg-[var(--brand)] px-7 text-base font-semibold text-white">
+    <button type="button" onClick={() => location.replace("/")} className="h-12 rounded-full bg-[var(--brand)] px-7 text-base font-semibold text-[var(--brand-ink)]">
       Try again
     </button>
   );

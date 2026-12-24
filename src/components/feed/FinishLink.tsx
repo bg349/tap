@@ -11,14 +11,14 @@ export function FinishLink({ source, name, expired }: { source: string; name: st
   if (gone) return null;
   return (
     <section className={`${card} !p-5`} aria-label={`Finish linking ${name}`} data-testid="finish-link">
-      <h2 className="font-display text-lg font-extrabold tracking-tight">Finish linking {name}?</h2>
+      <h2 className="card-title">Finish linking {name}?</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">
         {expired
           ? `Your ${name} code timed out, so your friends can't see it yet. Get a fresh one; it takes about a minute.`
           : `One more step and your friends can see your ${name}. Paste your code into your ${name} profile and Tap does the rest.`}
       </p>
       <div className="mt-3 flex items-center gap-3">
-        <Link href={`/account?find=${encodeURIComponent(name)}`} className="inline-flex h-10 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]">Finish</Link>
+        <Link href={`/account?find=${encodeURIComponent(name)}`} className="inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Finish</Link>
         <button type="button" onClick={() => { void dismissOffer(`finish-${source}`); setGone(true); }} className="hit text-sm font-medium text-[var(--muted)] underline-offset-4 hover:underline">Not now</button>
       </div>
     </section>

@@ -36,7 +36,7 @@ export function RegisterSW() {
   return (
     <div role="status" className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 pl-4 text-sm shadow-[var(--shadow)]">
       <span className="flex-1">Tap just got an update.</span>
-      <button type="button" onClick={() => location.reload()} className="h-11 rounded-full bg-[var(--brand)] px-5 font-semibold text-white">Refresh</button>
+      <button type="button" onClick={() => location.reload()} className="h-11 rounded-full bg-[var(--brand)] px-6 font-semibold text-[var(--brand-ink)]">Refresh</button>
     </div>
   );
 }

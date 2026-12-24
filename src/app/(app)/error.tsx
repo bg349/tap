@@ -12,7 +12,7 @@ export default function AppError({ reset }: { error: Error & { digest?: string }
         <h1 className="text-lg font-semibold">That page tripped</h1>
         <p className="max-w-xs text-sm text-[var(--muted)]">Probably a hiccup on our side. Your data is safe. Give it another go.</p>
         <div className="mt-2 flex gap-3">
-          <button onClick={reset} className="h-11 rounded-full bg-[var(--brand)] px-6 font-medium text-[var(--brand-ink)]">Try again</button>
+          <button onClick={reset} className="h-11 rounded-full bg-[var(--brand)] px-6 font-semibold text-[var(--brand-ink)]">Try again</button>
           <Link href="/" className="inline-flex h-11 items-center rounded-full border border-[var(--border)] px-6 font-medium">Home</Link>
         </div>
       </div>

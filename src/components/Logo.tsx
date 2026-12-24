@@ -2,7 +2,7 @@ import { useId } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/shell/Icon";
 
-export function PageHead({ icon, title, sub, children }: { icon: string; title: string; sub?: string; children?: React.ReactNode }) {
+export function PageHead({ icon, title, sub, children }: { icon: string; title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="mt-6">
       <div className="page-head">
@@ -10,7 +10,7 @@ export function PageHead({ icon, title, sub, children }: { icon: string; title: 
         <h1>{title}</h1>
         {children && <div className="ml-auto">{children}</div>}
       </div>
-      {sub && <p className="page-sub">{sub}</p>}
+      {sub && <div className="page-sub">{sub}</div>}
     </div>
   );
 }

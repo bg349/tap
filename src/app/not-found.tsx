@@ -10,7 +10,7 @@ export default function NotFound() {
       <div className="text-6xl font-semibold tracking-tight text-[var(--brand-text)]">404</div>
       <h1 className="text-xl font-semibold">We couldn&apos;t find that</h1>
       <p className="text-[var(--muted)]">That page or profile may have moved, or the link has a typo. Let&apos;s get you back.</p>
-      <Link href="/" className="mt-2 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 font-medium text-[var(--brand-ink)]">Back to Tap</Link>
+      <Link href="/" className="mt-2 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 font-semibold text-[var(--brand-ink)]">Back to Tap</Link>
     </main>
   );
 }

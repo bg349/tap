@@ -109,7 +109,7 @@ async function Notifications() {
       {list.length === 0 ? (
         <div className={`${card} mt-8 text-center`}>
           <EmptyArt glyph="🔔" dots={["❤️", "👋", "🔥"]} />
-          <p className="mt-2 font-display text-lg font-bold">You&apos;re all caught up</p>
+          <p className="card-title mt-2">You&apos;re all caught up</p>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Friend requests and reactions to your activity will show up here.
           </p>

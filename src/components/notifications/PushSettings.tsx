@@ -130,7 +130,7 @@ export function PushSettings({ initial, vapidKey, quiet }: { initial: PushPrefs;
   const on = state === "on";
   return (
     <section className={`${card} mt-6`}>
-      <h2 className="font-semibold">Notifications on this device</h2>
+      <h2 className="card-title">Notifications on this device</h2>
       <p className="mt-2 text-sm text-[var(--muted)]">
         Get a push when someone sends a friend request, accepts yours, reacts to or comments on your activity.
       </p>

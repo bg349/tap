@@ -22,7 +22,7 @@ export function ShareButton() {
     <button
       type="button"
       onClick={share}
-      className="h-9 rounded-full bg-[var(--fg)] px-4 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+      className="h-9 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)] transition-opacity hover:opacity-90"
     >
       {copied ? "Link copied" : "Share profile"}
     </button>

@@ -32,7 +32,7 @@ export default function WelcomePage(props: PageProps<"/welcome">) {
 }
 
 const QUICK: [string, string][] = [["chesscom", "Chess.com"], ["lichess", "Lichess"], ["letterboxd", "Letterboxd"], ["duolingo", "Duolingo"], ["roblox", "Roblox"], ["listenbrainz", "ListenBrainz"]].filter(([id]) => id !== "listenbrainz" || !isShelved("listenbrainz")) as [string, string][];
-const cta = "inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand-ink)]";
+const cta = "inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]";
 const ghost = "inline-flex h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm font-medium";
 
 async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }) {

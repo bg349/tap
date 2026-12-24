@@ -328,6 +328,9 @@ body {
   background: radial-gradient(circle, var(--brand) 0 28%, transparent 30% 48%, color-mix(in srgb, var(--brand) 55%, transparent) 50% 62%, transparent 64%);
 }
 
+/* Titles inside cards: one size and weight everywhere. */
+.card-title { font-family: var(--font-display), var(--font-geist-sans), sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+
 /* Cards: layered surface with a warm top-light, softer lift on hover. */
 .bg-\[var\(--surface\)\] {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, transparent), transparent 42%);
