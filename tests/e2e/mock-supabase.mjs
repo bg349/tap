@@ -26,11 +26,11 @@ function seed(now = Date.now()) {
   const items = [
     item(1, 2, "listenbrainz", "track", "Midnight City", "M83", 12, { artist: "M83", album: "Hurry Up, We're Dreaming" }),
     item(2, 2, "listenbrainz", "track", "Reunion", "M83", 20, { artist: "M83" }),
-    item(3, 3, "chesscom", "game", "Won vs rival99", "Rapid · 10 min", 45, { result: "win", timeClass: "rapid" }),
-    item(4, 3, "chesscom", "game", "Lost vs kasp", "Blitz · 3 min", 70, { result: "loss", timeClass: "blitz" }),
+    item(3, 3, "chesscom", "game", "Won vs rival99", "Rapid · 10 min", 45, { outcome: "win", result: "resigned", timeClass: "rapid", rating: 1204, delta: 9, opponent: "rival99", opponentRating: 1352, color: "white", opening: "Sicilian Defense", board: "r4rk1/pp3ppp/2n1b3/q1pp4/3P4/2P1PN2/PP1NBPPP/R2Q1RK1" }),
+    item(4, 3, "chesscom", "game", "Lost vs kasp", "Blitz · 3 min", 70, { outcome: "loss", result: "timeout", timeClass: "blitz", rating: 1180, delta: -7, opponent: "kasp", opponentRating: 1420, color: "black", opening: "Italian Game", board: "8/5pk1/6p1/3P4/4K3/8/6P1/8" }),
     item(5, 4, "steam", "played", "Hades II", "1h 20m this week", 95, { game: "Hades II" }),
     item(6, 1, "listenbrainz", "track", "Teardrop", "Massive Attack", 130, { artist: "Massive Attack" }),
-    item(7, 1, "lichess", "game", "Won vs nova", "Bullet", 600, { result: "win" }),
+    item(7, 1, "lichess", "game", "Won vs nova", "Bullet", 600, { outcome: "win", result: "checkmated", timeClass: "bullet", rating: 1511, delta: 6, opponent: "nova", opponentRating: 1498, color: "white" }),
     item(8, 3, "letterboxd", "film", "Past Lives", "Watched · ★★★★½", 800, {}),
     item(9, 4, "duolingo", "milestone", "7 day streak", "Spanish", 1500, {}),
   ];

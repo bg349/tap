@@ -1,4 +1,5 @@
 import "server-only";
+import { boardOf, openingFromName } from "../chesscom/extras";
 
 /** Lichess public API: no key needed. LICHESS_API_BASE can point at a mock for local testing. */
 const BASE = process.env.LICHESS_API_BASE ?? "https://lichess.org/api";
@@ -30,6 +31,8 @@ export interface LichessGame {
   opponentRating: number | null;
   rating: number | null;
   diff: number | null;
+  opening: string | null;
+  board: string | null;
 }
 
 async function get(path: string, accept = "application/json") {
@@ -81,7 +84,7 @@ export async function fetchPlaying(username: string): Promise<boolean> {
 
 /** Recent finished games, newest first. */
 export async function fetchRecentGames(username: string, sinceMs: number, max = 30): Promise<LichessGame[]> {
-  const qs = new URLSearchParams({ max: String(max), since: String(sinceMs), moves: "false", tags: "false", opening: "false", sort: "dateDesc" });
+  const qs = new URLSearchParams({ max: String(max), since: String(sinceMs), moves: "false", tags: "false", opening: "true", lastFen: "true", sort: "dateDesc" });
   const res = await get(`/games/user/${encodeURIComponent(username)}?${qs}`, "application/x-ndjson");
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(`Lichess returned ${res.status}`);
@@ -91,7 +94,7 @@ export async function fetchRecentGames(username: string, sinceMs: number, max = 
     if (!line.trim()) continue;
     let g: {
       id: string; rated?: boolean; speed?: string; status?: string; winner?: "white" | "black";
-      createdAt?: number; lastMoveAt?: number;
+      createdAt?: number; lastMoveAt?: number; lastFen?: string; opening?: { name?: string };
       players?: Record<"white" | "black", { user?: { name?: string; id?: string }; rating?: number; ratingDiff?: number; aiLevel?: number }>;
     };
     try { g = JSON.parse(line); } catch { continue; }
@@ -111,6 +114,8 @@ export async function fetchRecentGames(username: string, sinceMs: number, max = 
       opponentRating: op.rating ?? null,
       rating: mp.rating ?? null,
       diff: mp.ratingDiff ?? null,
+      opening: openingFromName(g.opening?.name),
+      board: boardOf(g.lastFen),
     });
   }
   return games;

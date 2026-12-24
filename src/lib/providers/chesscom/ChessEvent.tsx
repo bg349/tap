@@ -1,6 +1,7 @@
 import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedItem } from "../types";
 import { modeName, resultWord } from "./events";
+import { boardCells, boardOf, isUpset, toughOpponent } from "./extras";
 
 const TONE = { win: "var(--win)", loss: "var(--loss)", draw: "var(--draw-text)" } as const;
 
@@ -17,6 +18,17 @@ export function ModeBadge({ mode }: { mode: unknown }) {
   );
 }
 
+/** "⚡ Upset" pill for beating someone rated 100+ higher. */
+export function UpsetBadge({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,#f5b301_18%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[#f5b301] ring-1 ring-[color-mix(in_srgb,#f5b301_40%,transparent)]">
+      <span aria-hidden>⚡</span>
+      Upset
+    </span>
+  );
+}
+
 /** "🔥 4-win streak" pill, shown only for 2+ wins in a row. */
 export function StreakBadge({ streak }: { streak: unknown }) {
   if (typeof streak !== "number" || streak < 2) return null;
@@ -24,6 +36,36 @@ export function StreakBadge({ streak }: { streak: unknown }) {
     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--win)_16%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--win)] ring-1 ring-[color-mix(in_srgb,var(--win)_35%,transparent)]">
       <span aria-hidden>🔥</span>
       {streak}-win streak
+    </span>
+  );
+}
+
+const GLYPH: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+
+/** The final position as a small picture, drawn from the FEN's piece placement. Seen from the player's side. */
+export function MiniBoard({ board, color, tone, mark }: { board: string; color: "white" | "black"; tone: string; mark: string }) {
+  const cells = boardCells(board);
+  const flip = color === "black";
+  const rows = flip ? [...cells].reverse().map((r) => [...r].reverse()) : cells;
+  return (
+    <span className="relative size-[60px] shrink-0 rounded-xl p-[2px] shadow-lg" style={{ background: tone }}>
+      <svg viewBox="0 0 80 80" role="img" aria-label="Final position" className="block size-full rounded-[10px]">
+        {rows.map((row, y) =>
+          row.map((p, x) => (
+            <g key={`${x}-${y}`}>
+              <rect x={x * 10} y={y * 10} width="10" height="10" fill={(x + y) % 2 ? "#b58863" : "#f0d9b5"} />
+              {p && (
+                <text x={x * 10 + 5} y={y * 10 + 8.6} fontSize="10.5" textAnchor="middle" fill={p === p.toUpperCase() ? "#fff" : "#111"} stroke={p === p.toUpperCase() ? "#111" : "#fff"} strokeWidth="0.7" paintOrder="stroke">
+                  {GLYPH[p.toLowerCase()]}
+                </text>
+              )}
+            </g>
+          )),
+        )}
+      </svg>
+      <span className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full text-[11px] font-extrabold text-white ring-2 ring-[var(--surface-2)]" style={{ background: tone }}>
+        {mark}
+      </span>
     </span>
   );
 }
@@ -48,19 +90,37 @@ export function ChessEvent({ item }: { item: FeedItem }) {
   const outcome = (p.outcome as keyof typeof TONE) ?? "draw";
   const delta = typeof p.delta === "number" ? p.delta : null;
   const word = outcome === "win" ? "Won" : outcome === "loss" ? "Lost" : "Draw";
+  const board = boardOf(p.board);
+  const opening = typeof p.opening === "string" && p.opening ? p.opening : null;
+  const upset = isUpset(outcome, p.rating, p.opponentRating);
+  const tough = toughOpponent(outcome, p.rating, p.opponentRating);
+  const mark = outcome === "win" ? "W" : outcome === "loss" ? "L" : "½";
   return (
     <EventBlock
       accent={TONE[outcome]}
       tile={
+        board ? (
+          <MiniBoard board={board} color={p.color === "black" ? "black" : "white"} tone={TONE[outcome]} mark={mark} />
+        ) : (
         <span
           className="grid size-[60px] shrink-0 place-items-center rounded-xl text-2xl font-extrabold text-white shadow-lg ring-1 ring-white/10"
           style={{ background: `linear-gradient(145deg, color-mix(in srgb, ${TONE[outcome]} 90%, #fff), color-mix(in srgb, ${TONE[outcome]} 60%, #000))` }}
         >
-          {outcome === "win" ? "W" : outcome === "loss" ? "L" : "½"}
+          {mark}
         </span>
+        )
       }
-      title={<span className="inline-flex flex-wrap items-center gap-2">{item.title}<ModeBadge mode={p.timeClass} /><StreakBadge streak={p.streak} /></span>}
+      title={<span className="inline-flex flex-wrap items-center gap-2">{item.title}<ModeBadge mode={p.timeClass} /><UpsetBadge show={upset} /><StreakBadge streak={p.streak} /></span>}
       sub={`${word} by ${resultWord(String(p.result ?? ""))}${p.opponentRating != null ? ` · vs ${p.opponentRating}` : ""}`}
+      extra={
+        opening || tough ? (
+          <p className="mt-0.5 truncate text-[12px] text-[var(--muted)]">
+            {tough ? "Tough opponent" : ""}
+            {tough && opening ? " · " : ""}
+            {opening ? `♟ ${opening}` : ""}
+          </p>
+        ) : undefined
+      }
       trailing={
         <div className="text-right leading-tight">
           <div className="text-lg font-extrabold tabular-nums">{p.rating}</div>

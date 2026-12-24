@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import type { ProviderResult } from "../types";
+import { boardOf, openingFromChesscom } from "./extras";
 
 /**
  * chess.com Published-Data API (public, no auth).
@@ -64,6 +65,10 @@ export interface RawGame {
   rules: string;
   white: RawGameSide;
   black: RawGameSide;
+  /** Present in the same monthly archive: the PGN (with the opening) and the final position. */
+  pgn?: string;
+  fen?: string;
+  eco?: string;
 }
 
 // ---------- Normalized shapes ----------
@@ -91,6 +96,10 @@ export interface ChessGame {
   myRating: number;
   opponent: string;
   opponentRating: number;
+  /** Short opening name, e.g. "Sicilian Defense", when the game carries one. */
+  opening?: string;
+  /** Piece placement of the final position (first FEN field), when valid. */
+  board?: string;
 }
 
 export interface ChessData {
@@ -149,6 +158,8 @@ export function toGame(raw: RawGame, username: string): ChessGame {
     myRating: me.rating,
     opponent: them.username,
     opponentRating: them.rating,
+    opening: openingFromChesscom(raw) ?? undefined,
+    board: boardOf(raw.fen) ?? undefined,
   };
 }
 

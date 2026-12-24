@@ -68,6 +68,8 @@ export function eventsFromGames(games: ChessGame[], now = Date.now() / 1000): Fe
         color: g.color,
         result: g.result,
         streak: streak >= 2 ? streak : null,
+        ...(g.opening ? { opening: g.opening } : {}),
+        ...(g.board ? { board: g.board } : {}),
       },
       occurredAt,
     });

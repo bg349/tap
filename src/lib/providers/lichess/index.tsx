@@ -86,6 +86,8 @@ export const lichess: Provider<LichessData> = {
           color: g.me,
           result: RESULT[g.status] ?? g.status,
           streak: streak >= 2 ? streak : null,
+          ...(g.opening ? { opening: g.opening } : {}),
+          ...(g.board ? { board: g.board } : {}),
         },
         occurredAt: new Date(g.endedAt).toISOString(),
       });

@@ -260,3 +260,48 @@ test("TapCap story has a music slide for ListenBrainz and Spotify users", () => 
   assert.equal(slides[0].big, "1 tap");
   assert.ok(slides.some((s) => s.id === "music"));
 });
+
+// ---- Chess extras: shapes follow chess.com's published monthly archive and Lichess's games export ----
+import { openingFromChesscom, openingFromName, boardOf, isUpset, toughOpponent } from "../src/lib/providers/chesscom/extras.ts";
+import { eventsFromGames } from "../src/lib/providers/chesscom/events.ts";
+
+test("chess openings: chess.com PGN tag, older eco url, Lichess name", () => {
+  const pgn = '[Event "Live Chess"]\n[ECO "B90"]\n[ECOUrl "https://www.chess.com/openings/Sicilian-Defense-Open-Najdorf-Variation-6.Be3-e5"]\n\n1. e4 c5';
+  assert.equal(openingFromChesscom({ pgn }), "Sicilian Defense");
+  assert.equal(openingFromChesscom({ eco: "https://www.chess.com/openings/Italian-Game-Two-Knights-Defense-4.d3" }), "Italian Game");
+  assert.equal(openingFromChesscom({ eco: "https://www.chess.com/openings/Zukertort-Opening-1...d5" }), "Zukertort Opening");
+  assert.equal(openingFromChesscom({ pgn: "1. e4 e5" }), null);
+  assert.equal(openingFromChesscom({}), null);
+  assert.equal(openingFromName("Sicilian Defense: Najdorf Variation"), "Sicilian Defense");
+  assert.equal(openingFromName("Van't Kruijs Opening"), "Van't Kruijs Opening");
+  assert.equal(openingFromName(undefined), null);
+});
+
+test("chess final position: only a valid 8x8 piece placement is kept", () => {
+  assert.equal(boardOf("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"), "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R");
+  assert.equal(boardOf("8/8/8/8/8/8/8/8"), "8/8/8/8/8/8/8/8");
+  assert.equal(boardOf("<script>"), null);
+  assert.equal(boardOf("8/8/8/8/8/8/8"), null);
+  assert.equal(boardOf("9/8/8/8/8/8/8/8"), null);
+  assert.equal(boardOf("ppppppppp/8/8/8/8/8/8/8"), null);
+  assert.equal(boardOf(undefined), null);
+});
+
+test("chess upset and tough-opponent wording", () => {
+  assert.equal(isUpset("win", 1200, 1300), true);
+  assert.equal(isUpset("win", 1200, 1299), false);
+  assert.equal(isUpset("loss", 1200, 1500), false);
+  assert.equal(isUpset("win", undefined, 1500), false);
+  assert.equal(toughOpponent("loss", 1200, 1350), true);
+  assert.equal(toughOpponent("loss", 1200, 1250), false);
+});
+
+test("chess events carry the opening and board when present and still work without", () => {
+  const base = { url: "u1", endTime: 1_800_000_000, timeClass: "rapid", timeControl: "600", rated: true, color: "white" as const, outcome: "win" as const, result: "resigned", myRating: 1210, opponent: "x", opponentRating: 1400 };
+  const [a] = eventsFromGames([{ ...base, opening: "Italian Game", board: "8/8/8/8/8/8/8/8" }], 1_800_000_100);
+  assert.equal(a.payload.opening, "Italian Game");
+  assert.equal(a.payload.board, "8/8/8/8/8/8/8/8");
+  const [b] = eventsFromGames([base], 1_800_000_100);
+  assert.equal("opening" in b.payload, false);
+  assert.equal("board" in b.payload, false);
+});
