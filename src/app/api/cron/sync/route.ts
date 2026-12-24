@@ -16,6 +16,10 @@ const DEADLINE_MS = 42_000;
 const SLOW_SOURCES = new Set(["duolingo", "letterboxd", "hackernews", "codeforces", "anilist", "github", "reddit", "youtube", "bluesky", "mastodon", "hevy"]);
 const SLOW_MS = 10 * 60_000;
 const lastRan = new Map<string, number>();
+/** Set once the database says the shared cool-down functions don't exist yet (pending SQL), so we stop asking every minute. Re-checked every 30 minutes. */
+let coolDownMissingUntil = 0;
+const COOL_DOWN_RECHECK_MS = 30 * 60_000;
+const localBlock = new Map<string, number>();
 
 interface Due {
   user_id: string;
@@ -51,8 +55,13 @@ export async function GET(req: NextRequest) {
   const blockedCache = new Map<string, boolean>();
   async function isBlocked(source: string) {
     if (!blockedCache.has(source)) {
-      const { data: b } = await db.rpc("provider_blocked", { p_secret: secret, p_source: source });
-      blockedCache.set(source, b === true);
+      if (Date.now() < coolDownMissingUntil) {
+        blockedCache.set(source, (localBlock.get(source) ?? 0) > Date.now());
+      } else {
+        const { data: b, error: be } = await db.rpc("provider_blocked", { p_secret: secret, p_source: source });
+        if (be && /Could not find the function|PGRST202/i.test(`${be.code ?? ""} ${be.message ?? ""}`)) coolDownMissingUntil = Date.now() + COOL_DOWN_RECHECK_MS;
+        blockedCache.set(source, b === true || (localBlock.get(source) ?? 0) > Date.now());
+      }
     }
     return blockedCache.get(source) === true;
   }
@@ -114,7 +123,8 @@ export async function GET(req: NextRequest) {
         if (/rate limit|limit exceeded|429/i.test(msg)) {
           // Tell every server instance to back off this service for two minutes, and don't count it against the user.
           blockedCache.set(d.source, true);
-          await db.rpc("provider_block", { p_secret: secret, p_source: d.source, p_seconds: 120 });
+          localBlock.set(d.source, Date.now() + 120_000);
+          if (Date.now() >= coolDownMissingUntil) await db.rpc("provider_block", { p_secret: secret, p_source: d.source, p_seconds: 120 });
           continue;
         }
         // Live music must keep retrying every minute, not back off for hours.
