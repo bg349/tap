@@ -8,6 +8,8 @@ import { Icon } from "@/components/shell/Icon";
 import { EmptyArt } from "@/components/EmptyArt";
 import { card } from "@/components/ui";
 import { currentTime, timeAgo } from "@/lib/feed/time";
+import { startOfDay } from "@/lib/feed/day";
+import { viewerTz } from "@/lib/feed/streaks-query";
 import { loadNotifications } from "@/lib/notifications/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { MarkAll } from "./MarkAll";
@@ -16,11 +18,14 @@ import { ensureVapid } from "@/lib/push/vapid";
 
 async function Settings({ userId }: { userId: string }) {
   const supabase = await createClient();
-  const { data: pp } = await supabase
-    .from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", userId).maybeSingle();
-  const { data: pj } = await supabase.from("push_prefs").select("join_in").eq("user_id", userId).maybeSingle();
-  const { data: pt } = await supabase.from("push_prefs").select("tapcap,tapcap_hour").eq("user_id", userId).maybeSingle();
-  const { data: pq } = await supabase.from("push_prefs").select("quiet_start,quiet_end").eq("user_id", userId).maybeSingle();
+  // One read for all switches. If a newer column isn't installed yet, fall back to the original four so the page still works.
+  type Prefs = { friend_request?: boolean; friend_accepted?: boolean; reaction?: boolean; comment?: boolean; join_in?: boolean; tapcap?: boolean; tapcap_hour?: number | null; quiet_start?: number | null; quiet_end?: number | null };
+  const full = await supabase
+    .from("push_prefs").select("friend_request,friend_accepted,reaction,comment,join_in,tapcap,tapcap_hour,quiet_start,quiet_end").eq("user_id", userId).maybeSingle();
+  const row: Prefs | null = full.error
+    ? ((await supabase.from("push_prefs").select("friend_request,friend_accepted,reaction,comment").eq("user_id", userId).maybeSingle()).data as Prefs | null)
+    : (full.data as Prefs | null);
+  const pp = row, pj = row, pt = row, pq = row;
   const quiet = pq && typeof pq.quiet_start === "number" && typeof pq.quiet_end === "number" ? { start: pq.quiet_start, end: pq.quiet_end } : null;
   let vapidKey = "";
   try {
@@ -56,11 +61,10 @@ export default function NotificationsPage() {
   );
 }
 
-const bucketOf = (iso: string, now: number) => {
-  const startOfToday = new Date(now);
-  startOfToday.setHours(0, 0, 0, 0);
+/** "Today" starts at the viewer's own midnight (the server runs in UTC, so setHours would be wrong for everyone else). */
+const bucketOf = (iso: string, now: number, tz: string) => {
   const t = new Date(iso).getTime();
-  if (t >= startOfToday.getTime()) return "Today";
+  if (t >= startOfDay(now, tz)) return "Today";
   if (t >= now - 7 * 864e5) return "This week";
   return "Earlier";
 };
@@ -72,11 +76,12 @@ async function Notifications() {
   // Answered friend requests no longer need to linger.
   const list = (await loadNotifications(supabase)).filter((n) => n.type !== "friend_request" || n.pendingFriendshipId);
   const now = currentTime();
+  const tz = await viewerTz();
   const unread = list.filter((n) => !n.read).length;
 
   const groups = new Map<string, RowData[]>();
   for (const n of list) {
-    const b = bucketOf(n.createdAt, now);
+    const b = bucketOf(n.createdAt, now, tz);
     const row: RowData = {
       id: n.id, type: n.type, read: n.read, ago: timeAgo(n.createdAt, now), name: n.actor.displayName, avatarUrl: n.actor.avatarUrl,
       handle: n.actor.handle, emoji: n.emoji, detail: n.detail, itemTitle: n.itemTitle, pendingFriendshipId: n.pendingFriendshipId,

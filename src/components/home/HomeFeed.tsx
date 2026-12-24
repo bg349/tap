@@ -5,7 +5,6 @@ import { SHELVED_IN } from "@/lib/providers/shelved";
 import { Feed, FeedSkeleton } from "@/components/feed/Feed";
 import { AppShell } from "@/components/shell/AppShell";
 import { currentTime } from "@/lib/feed/time";
-import { loadPosts } from "@/lib/feed/queries";
 import { buildSlides, storySig, type Story } from "@/lib/feed/stories";
 import { milestoneFor, tapcapLabel, tapcapNumbers } from "@/lib/tapcap/number";
 import { loadStreaks, viewerTz } from "@/lib/feed/streaks-query";
@@ -18,7 +17,7 @@ import { FriendsRow, type Friend } from "./FriendsRow";
 import { isTapcapOpen } from "@/lib/tapcap/schedule";
 
 /** Logged-in homepage. Returns null when signed out so the caller can show the landing page. */
-export async function HomeFeed({ notice }: { notice?: string } = {}) {
+export async function HomeFeed({ notice, limit = 40 }: { notice?: string; limit?: number } = {}) {
   const user = await getUser();
   if (!user) return null;
   const circle = await pendingCircleToken();
@@ -39,7 +38,7 @@ export async function HomeFeed({ notice }: { notice?: string } = {}) {
       </Suspense>
       <div className="mt-5">
         <Suspense fallback={<FeedSkeleton />}>
-          <Feed userId={user.id} />
+          <Feed userId={user.id} limit={limit} />
         </Suspense>
       </div>
     </AppShell>
@@ -48,22 +47,11 @@ export async function HomeFeed({ notice }: { notice?: string } = {}) {
 
 async function Friends({ userId, name }: { userId: string; name: string }) {
   const supabase = await createClient();
-  const [{ friends }, posts, { data: me }] = await Promise.all([
+  const [{ friends }, { data: me }] = await Promise.all([
     loadFriendships(supabase, userId),
-    loadPosts(supabase, userId),
     supabase.from("profiles").select("display_name,avatar_url,handle").eq("id", userId).maybeSingle(),
   ]);
   const now = currentTime();
-  const latest = new Map<string, number>();
-  for (const p of posts) {
-    const t = new Date(p.occurredAt).getTime();
-    if (t > (latest.get(p.author.id) ?? 0)) latest.set(p.author.id, t);
-  }
-  const row: Friend[] = friends.map(({ person: f }) => {
-    const t = latest.get(f.id) ?? 0;
-    return { id: f.id, handle: f.handle, name: f.displayName, avatarUrl: f.avatarUrl, active: now - t < 15 * 60_000, hasNew: now - t < 24 * 3600_000 };
-  });
-
   // Daily recap stories: only rows the viewer may already see (RLS hides paused apps / audience limits).
   const tz = await viewerTz();
   const ids = [userId, ...friends.map(({ person }) => person.id)];
@@ -81,6 +69,13 @@ async function Friends({ userId, name }: { userId: string; name: string }) {
     list.push({ id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail, payload: r.payload ?? {}, occurredAt: r.occurred_at } as FeedItem);
     byUser.set(r.user_id, list);
   }
+  // "Active" and "new" rings come from the same rows as the stories, so a quiet friend is never hidden behind a chatty one's newer posts.
+  const latest = new Map<string, number>();
+  for (const [uid, list] of byUser) latest.set(uid, Math.max(...list.map((i) => new Date(i.occurredAt).getTime())));
+  const row: Friend[] = friends.map(({ person: f }) => {
+    const t = latest.get(f.id) ?? 0;
+    return { id: f.id, handle: f.handle, name: f.displayName, avatarUrl: f.avatarUrl, active: now - t < 15 * 60_000, hasNew: now - t < 24 * 3600_000 };
+  });
   const streaks = await loadStreaks(supabase, ids, tz);
   const myNumbers = await tapcapNumbers(supabase, userId, tz);
   const myNo = myNumbers.get(dayKey(now, tz));

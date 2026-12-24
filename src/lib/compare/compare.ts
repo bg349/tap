@@ -3,6 +3,7 @@
  * (the database's row-level security hides anything a friend hasn't shared with them), so
  * nothing here can reveal more than the feed already does.
  */
+import { isMusic } from "@/lib/feed/music";
 
 export interface CompareRow {
   source: string;
@@ -16,7 +17,7 @@ export interface CompareRow {
 }
 
 export const COMPARE_DAYS = 14;
-export const COMPARE_SOURCES = ["lastfm", "letterboxd", "roblox", "steam", "chesscom", "lichess"] as const;
+export const COMPARE_SOURCES = ["lastfm", "spotify", "listenbrainz", "letterboxd", "roblox", "steam", "chesscom", "lichess"] as const;
 export const COMPARE_KINDS = ["track", "played", "playing", "watched", "review", "game"] as const;
 /** Select list for the compare query (payload fields are extracted so we never pull whole payloads). */
 export const COMPARE_SELECT = "source,kind,title,detail,occurred_at,rating:payload->rating,tc:payload->>timeClass";
@@ -66,7 +67,7 @@ function overlap(a: Map<string, Seen>, b: Map<string, Seen>, now: number): Share
 function artistCounts(rows: CompareRow[]): Map<string, number> {
   const m = new Map<string, number>();
   for (const r of rows) {
-    if (r.source !== "lastfm" || r.kind !== "track" || !r.detail) continue;
+    if (!isMusic(r.source) || r.kind !== "track" || !r.detail) continue;
     const k = norm(r.detail);
     m.set(k, (m.get(k) ?? 0) + 1);
   }
@@ -107,8 +108,8 @@ export function compare(mine: CompareRow[], theirs: CompareRow[], now = Date.now
   const a = recent(mine), b = recent(theirs);
 
   const game = (r: CompareRow) => ((r.source === "roblox" || r.source === "steam") && (r.kind === "played" || r.kind === "playing") ? r.title : null);
-  const track = (r: CompareRow) => (r.source === "lastfm" && r.kind === "track" && r.detail ? `${r.title} by ${r.detail}` : null);
-  const artist = (r: CompareRow) => (r.source === "lastfm" && r.kind === "track" ? r.detail : null);
+  const track = (r: CompareRow) => (isMusic(r.source) && r.kind === "track" && r.detail ? `${r.title} by ${r.detail}` : null);
+  const artist = (r: CompareRow) => (isMusic(r.source) && r.kind === "track" ? r.detail : null);
   const film = (r: CompareRow) => (r.source === "letterboxd" && (r.kind === "watched" || r.kind === "review") ? filmTitle(r.title) : null);
 
   const ra = latestRating(a), rb = latestRating(b);
@@ -140,7 +141,7 @@ export function mySets(rows: CompareRow[]): MySets {
   const s: MySets = { games: new Set(), artists: new Set(), films: new Set(), tracks: new Set() };
   for (const r of rows) {
     if ((r.source === "roblox" || r.source === "steam") && (r.kind === "played" || r.kind === "playing")) s.games.add(norm(r.title));
-    else if (r.source === "lastfm" && (r.kind === "track" || r.kind === "listening") && r.detail) {
+    else if (isMusic(r.source) && (r.kind === "track" || r.kind === "listening") && r.detail) {
       s.artists.add(norm(r.detail));
       s.tracks.add(norm(`${r.title}|${r.detail}`));
     } else if (r.source === "letterboxd") s.films.add(norm(filmTitle(r.title)));
@@ -150,7 +151,7 @@ export function mySets(rows: CompareRow[]): MySets {
 
 export function commonLine(p: { source: string; kind: string; title: string; detail: string | null }, mine: MySets): string | null {
   if ((p.source === "roblox" || p.source === "steam") && mine.games.has(norm(p.title))) return `You play ${p.title} too`;
-  if (p.source === "lastfm" && p.detail) {
+  if (isMusic(p.source) && p.detail) {
     if (mine.tracks.has(norm(`${p.title}|${p.detail}`))) return "You've played this too";
     if (mine.artists.has(norm(p.detail))) return `You listen to ${p.detail} too`;
   }

@@ -52,8 +52,9 @@ export function CalmToggle() {
 export function LeaderboardOptOut({ hidden }: { hidden: boolean }) {
   const [, start] = useTransition();
   const [on, setOn] = useOptimistic(hidden);
+  const [failed, setFailed] = useState(false);
   return (
-    <section className="mt-4 flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
+    <section className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
       <div className="min-w-0 flex-1">
         <div className="font-semibold">Hide me from leaderboards</div>
         <p className="mt-1 text-sm text-[var(--muted)]">
@@ -65,11 +66,12 @@ export function LeaderboardOptOut({ hidden }: { hidden: boolean }) {
         role="switch"
         aria-checked={on}
         aria-label="Hide me from leaderboards"
-        onClick={() => start(async () => { setOn(!on); await setHideFromLeaderboards(!on); })}
+        onClick={() => start(async () => { setFailed(false); setOn(!on); const r = await setHideFromLeaderboards(!on); if (!r.ok) setFailed(true); })}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-[var(--brand)]" : "bg-[var(--border)]"}`}
       >
         <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
       </button>
+      {failed && <p role="alert" className="basis-full text-sm text-[var(--brand-text)]">That didn&apos;t save, so you&apos;re still on the leaderboards. This setting isn&apos;t switched on for the app yet; please try again later.</p>}
     </section>
   );
 }

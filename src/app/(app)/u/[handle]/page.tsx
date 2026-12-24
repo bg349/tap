@@ -79,13 +79,15 @@ async function Profile({ params, searchParams }: { params: PageProps<"/u/[handle
   ]);
   const common = relation.state === "friends" ? compare(myRows, theirRows) : null;
   const linkedApps = ((linked.data ?? []) as LinkedApp[]).filter((a) => !isShelved(a.source));
+  const tz = await viewerTz();
   const recap = buildRecap(
     (recapRows.data ?? []).map((r) => ({
       id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
       payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
     })),
+    tz,
   );
-  const streaks = (await loadStreaks(supabase, [p.id], await viewerTz())).get(p.id)!;
+  const streaks = (await loadStreaks(supabase, [p.id], tz)).get(p.id)!;
   const now = currentTime();
 
   return (

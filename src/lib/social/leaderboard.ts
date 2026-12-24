@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildRecap, modeBreakdown, mostPlayedLine, type Recap } from "@/lib/feed/recap";
 import { currentTime } from "@/lib/feed/time";
 import { startOfDay } from "@/lib/feed/day";
+import { readAllPages } from "@/lib/feed/pages";
 import { loadFriendships, type Person } from "./queries";
 
 export type LbRange = "today" | "week" | "month" | "all";
@@ -75,19 +76,24 @@ export async function loadLeaderboard(
   const people = [me, ...friends.map((f) => f.person).filter((p) => !hidden.has(p.id) && (!only || only.has(p.id)))];
   const days = LB_RANGES.find((r) => r.id === range)?.days ?? null;
 
-  let q = supabase
-    .from("items")
-    .select("user_id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
-    .in("user_id", people.map((p) => p.id))
-    .order("occurred_at", { ascending: false })
-    .limit(6000);
-  if (range === "today") q = q.gte("occurred_at", new Date(startOfDay(currentTime(), tz)).toISOString());
-  else if (days) q = q.gte("occurred_at", new Date(currentTime() - days * 86_400_000).toISOString());
-  const { data } = await q;
+  const since =
+    range === "today" ? new Date(startOfDay(currentTime(), tz)).toISOString()
+    : days ? new Date(currentTime() - days * 86_400_000).toISOString()
+    : null;
+  // Read in pages so a heavy listener can't crowd friends out once the board passes 1000 rows.
+  const data = await readAllPages<{ user_id: string; source: string; kind: string; title: string; detail: string | null; payload: unknown; occurred_at: string }>((from, to) => {
+    let q = supabase
+      .from("items")
+      .select("user_id,source,kind,title,detail,payload,occurred_at").not("source", "in", SHELVED_IN)
+      .in("user_id", people.map((p) => p.id))
+      .order("occurred_at", { ascending: false });
+    if (since) q = q.gte("occurred_at", since);
+    return q.range(from, to);
+  }, 8000);
 
   const byUser = new Map<string, Recap>();
-  const grouped = new Map<string, NonNullable<typeof data>>();
-  for (const r of data ?? []) {
+  const grouped = new Map<string, typeof data>();
+  for (const r of data) {
     const list = grouped.get(r.user_id) ?? [];
     list.push(r);
     grouped.set(r.user_id, list);
@@ -100,6 +106,7 @@ export async function loadLeaderboard(
           id: "", source: r.source, kind: r.kind, title: r.title, detail: r.detail,
           payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
         })),
+        tz,
       ),
     );
   }

@@ -1,5 +1,8 @@
 import type { FeedItem } from "@/lib/providers/types";
 import { buildRecap, cap, type Ranked } from "./recap";
+import { dayKey as tzDay, isValidTz } from "./streaks";
+import { startOfDay } from "./day";
+import { isMusic } from "./music";
 
 export const STATS_DAYS = 30;
 
@@ -19,23 +22,28 @@ export interface SourceStats {
   facts: { label: string; value: string }[];
 }
 
-const dayKey = (iso: string) => iso.slice(0, 10);
+const zoneOf = (tz: string) => (isValidTz(tz) ? tz : "UTC");
 
-/** Reusable by streaks/leaderboards: consecutive-day run ending today or yesterday (UTC days). */
-export function dayStreak(days: Iterable<string>, now = Date.now()): number {
+/** Consecutive-day run ending today or yesterday, in the viewer's time zone (same day boundary as streaks and TapCap). */
+export function dayStreak(days: Iterable<string>, now = Date.now(), tz = "UTC"): number {
   const set = new Set(days);
+  const zone = zoneOf(tz);
   let t = now;
-  if (!set.has(dayKey(new Date(t).toISOString()))) t -= 86_400_000;
+  if (!set.has(tzDay(t, zone))) t -= 86_400_000;
   let n = 0;
-  while (set.has(dayKey(new Date(t).toISOString()))) { n++; t -= 86_400_000; }
+  while (set.has(tzDay(t, zone))) { n++; t -= 86_400_000; }
   return n;
 }
 
-export function dailySeries(items: FeedItem[], now = Date.now(), days = STATS_DAYS): DayBucket[] {
+/** One bucket per local day, oldest first. Walks calendar days from today's local midnight so DST never skips or doubles a day. */
+export function dailySeries(items: FeedItem[], now = Date.now(), days = STATS_DAYS, tz = "UTC"): DayBucket[] {
+  const zone = zoneOf(tz);
   const counts = new Map<string, number>();
-  for (const it of items) counts.set(dayKey(it.occurredAt), (counts.get(dayKey(it.occurredAt)) ?? 0) + 1);
+  for (const it of items) counts.set(tzDay(it.occurredAt, zone), (counts.get(tzDay(it.occurredAt, zone)) ?? 0) + 1);
+  const midnight = startOfDay(now, zone);
   return Array.from({ length: days }, (_, i) => {
-    const day = dayKey(new Date(now - (days - 1 - i) * 86_400_000).toISOString());
+    // Noon of the target day sits far from any DST jump, so it names the right calendar day.
+    const day = tzDay(midnight - (days - 1 - i) * 86_400_000 + 12 * 3_600_000, zone);
     return { day, count: counts.get(day) ?? 0 };
   });
 }
@@ -48,19 +56,20 @@ function bump(map: Map<string, Ranked>, key: string, name: string, sub?: string)
   if (c) c.count++; else map.set(key, { name, sub, count: 1 });
 }
 
-export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceStats[] {
+export function buildSourceStats(items: FeedItem[], now = Date.now(), tz = "UTC"): SourceStats[] {
+  const zone = zoneOf(tz);
   const by = new Map<string, FeedItem[]>();
   for (const it of items) by.set(it.source, [...(by.get(it.source) ?? []), it]);
   const out: SourceStats[] = [];
   for (const [source, list] of by) {
-    const days = new Set(list.map((i) => dayKey(i.occurredAt)));
+    const days = new Set(list.map((i) => tzDay(i.occurredAt, zone)));
     const s: SourceStats = {
       source, total: list.length, lastDay: [...days].sort().at(-1) ?? null,
-      streak: dayStreak(days, now), facts: [],
+      streak: dayStreak(days, now, zone), facts: [],
     };
     const asc = [...list].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
-    if (source === "lastfm") {
-      const r = buildRecap(list);
+    if (isMusic(source)) {
+      const r = buildRecap(list, zone);
       s.topA = r.topArtists.length ? top(new Map(r.topArtists.map((a) => [a.name, a]))) : [];
       s.topB = r.topTracks;
       s.total = r.songs;
@@ -80,12 +89,12 @@ export function buildSourceStats(items: FeedItem[], now = Date.now()): SourceSta
       s.record = rec; s.ratingTrend = trend.slice(-30); s.topA = top(modes, 4);
       const n = rec.wins + rec.losses + rec.draws;
       if (n) s.facts.push({ label: "Win rate", value: `${Math.round((rec.wins / n) * 100)}%` });
-      for (const m of buildRecap(list).chess?.modes ?? []) {
+      for (const m of buildRecap(list, zone).chess?.modes ?? []) {
         if (m.bestRating) s.facts.push({ label: `${cap(m.mode)} peak`, value: String(m.bestRating) });
       }
       if (trend.length > 1) { const d = trend.at(-1)! - trend[0]; s.facts.push({ label: "Rating change", value: `${d > 0 ? "+" : ""}${d}` }); }
     } else if (source === "letterboxd") {
-      const r = buildRecap(list);
+      const r = buildRecap(list, zone);
       s.facts.push({ label: "Films", value: String(r.films.count) });
       if (r.films.avgRating) s.facts.push({ label: "Avg rating", value: `${r.films.avgRating}★` });
       s.topA = list.slice(0, 5).map((i) => ({ name: i.title, count: 1 }));

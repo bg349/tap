@@ -8,6 +8,8 @@ import { Bars, Line } from "@/components/recap/Spark";
 import { card } from "@/components/ui";
 import { buildSourceStats, dailySeries, dayStreak, STATS_DAYS } from "@/lib/feed/stats";
 import { currentTime } from "@/lib/feed/time";
+import { viewerTz } from "@/lib/feed/streaks-query";
+import { dayKey } from "@/lib/feed/streaks";
 import { getProvider } from "@/lib/providers/registry";
 import { relationTo } from "@/lib/social/queries";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -40,6 +42,7 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
   if (relation.state !== "self" && relation.state !== "friends") redirect(`/u/${p.handle}`);
 
   const now = currentTime();
+  const tz = await viewerTz();
   const since = new Date(now - STATS_DAYS * 86_400_000).toISOString();
   // RLS hides anything this viewer isn't allowed to see (paused apps, master pause, audience).
   const { data } = await supabase
@@ -49,9 +52,9 @@ async function Stats({ params }: { params: PageProps<"/u/[handle]/stats">["param
     id: r.id, source: r.source, kind: r.kind, title: r.title, detail: r.detail,
     payload: (r.payload ?? {}) as Record<string, unknown>, occurredAt: r.occurred_at,
   }));
-  const series = dailySeries(items, now);
-  const per = buildSourceStats(items, now);
-  const streak = dayStreak(items.map((i) => i.occurredAt.slice(0, 10)), now);
+  const series = dailySeries(items, now, STATS_DAYS, tz);
+  const per = buildSourceStats(items, now, tz);
+  const streak = dayStreak(items.map((i) => dayKey(i.occurredAt, tz)), now, tz);
   const best = series.reduce((a, b) => (b.count > a.count ? b : a), series[0]);
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { setTapcapDays } from "@/lib/social/actions";
 
 const OPTIONS: { value: number | null; label: string }[] = [
@@ -15,6 +15,7 @@ const OPTIONS: { value: number | null; label: string }[] = [
 export function TapcapHistory({ days }: { days: number | null }) {
   const [, start] = useTransition();
   const [value, setValue] = useOptimistic(days);
+  const [failed, setFailed] = useState(false);
   return (
     <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5">
       <div className="font-semibold">TapCap history</div>
@@ -28,13 +29,14 @@ export function TapcapHistory({ days }: { days: number | null }) {
             type="button"
             role="radio"
             aria-checked={value === o.value}
-            onClick={() => start(async () => { setValue(o.value); await setTapcapDays(o.value); })}
+            onClick={() => start(async () => { setFailed(false); setValue(o.value); const r = await setTapcapDays(o.value); if (!r.ok) setFailed(true); })}
             className={`h-10 rounded-xl border px-4 text-sm font-medium transition-colors ${value === o.value ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-ink)]" : "border-[var(--border)]"}`}
           >
             {o.label}
           </button>
         ))}
       </div>
+      {failed && <p role="alert" className="mt-3 text-sm text-[var(--brand-text)]">That didn&apos;t save, so friends can still replay all of your TapCaps. This setting isn&apos;t switched on for the app yet; please try again later.</p>}
     </section>
   );
 }

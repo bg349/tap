@@ -1,5 +1,6 @@
 import type { FeedPost } from "@/lib/feed/queries";
 import { tidy } from "@/lib/feed/group";
+import { MUSIC_SOURCES } from "@/lib/feed/music";
 import { robloxArt } from "@/lib/providers/roblox/art";
 import { timeAgo } from "@/lib/feed/time";
 import { CoverStrip } from "./CoverStrip";
@@ -18,7 +19,7 @@ const reviewOf = (p: FeedPost) => {
 };
 const POSTER = new Set(["letterboxd"]);
 const MAX_COVERS = 16;
-const MUSIC = new Set(["lastfm", "spotify"]);
+const MUSIC = new Set(MUSIC_SOURCES);
 const NOUN: Record<string, string> = { letterboxd: "films", roblox: "games", steam: "games", xbox: "games", reddit: "posts", github: "actions", strava: "activities" };
 export const artistOf = (p: FeedPost) => String((p.payload as Record<string, unknown> | null)?.artist ?? p.detail ?? "").split(" · ")[0].trim();
 const AVG_TRACK_MIN = 3.5;

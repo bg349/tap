@@ -2,6 +2,7 @@ import { playMinutes } from "./duration";
 import type { FeedItem } from "@/lib/providers/types";
 import { buildRecap, cap, mostPlayedLine } from "./recap";
 import { dayKey, isValidTz } from "./streaks";
+import { isMusic, isNowPlaying } from "./music";
 
 export interface Slide {
   id: string;
@@ -45,6 +46,8 @@ export interface Story {
 
 const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
   lastfm: { key: "music", emoji: "🎧", label: "Music" },
+  spotify: { key: "music", emoji: "🎧", label: "Music" },
+  listenbrainz: { key: "music", emoji: "🎧", label: "Music" },
   chesscom: { key: "chess", emoji: "♟️", label: "Chess" },
   lichess: { key: "chess", emoji: "♟️", label: "Chess" },
   letterboxd: { key: "film", emoji: "🎬", label: "Films" },
@@ -81,7 +84,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   if (!todays.length) return [];
   const r = buildRecap(todays);
   // Live "now playing" rows aren't plays; count only real scrobbles so the totals match the Music page.
-  const counted = todays.filter((i) => !(i.source === "lastfm" && i.kind !== "track"));
+  const counted = todays.filter((i) => !isNowPlaying(i.source, i.kind));
   const idOf = (pred: (i: FeedItem) => boolean) =>
     todays.filter(pred).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0]?.id;
   const count = (pred: (i: FeedItem) => boolean) => todays.filter(pred).length;
@@ -91,7 +94,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
   if (r.songs) {
     const seen = new Set<string>();
     const tracks = todays
-      .filter((i) => i.source === "lastfm" && i.kind === "track")
+      .filter((i) => isMusic(i.source) && i.kind === "track")
       .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
       .flatMap((i) => {
         const p = i.payload as Record<string, string | null>;
@@ -104,7 +107,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     // Anthem = the most-played track today; ties go to the most recently played (never alphabetical).
     const plays = new Map<string, { title: string; artist: string; n: number; last: string; art: string | null }>();
     for (const i of todays) {
-      if (i.source !== "lastfm" || i.kind !== "track") continue;
+      if (!isMusic(i.source) || i.kind !== "track") continue;
       const p = i.payload as Record<string, string | null>;
       const artist = String(p.artist ?? i.detail ?? "").trim();
       const title = String(p.track ?? i.title ?? "").trim();
@@ -117,7 +120,7 @@ export function buildSlides(items: FeedItem[], tz: string, streak: number, now =
     const top = [...plays.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last))[0];
     slides.push({
       anthem: top ? { title: top.title, artist: top.artist, art: top.art } : undefined,
-      tracks, itemId: idOf((i) => i.source === "lastfm"),
+      tracks, itemId: idOf((i) => isMusic(i.source)),
       id: "music", emoji: "🎧", label: "Listening", big: plural(r.songs, "song"),
       sub: mostPlayedLine(r, tracks[0] ? `Latest: ${tracks[0].title}` : undefined),
       lines: r.topTracks.slice(0, 3).map((t) => (t.sub ? `${t.name} · ${t.sub}` : t.name)),

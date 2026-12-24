@@ -1,4 +1,6 @@
 import type { FeedItem } from "@/lib/providers/types";
+import { dayKey, isValidTz } from "./streaks";
+import { isMusic, isNowPlaying } from "./music";
 
 export type RecapRange = "week" | "month";
 export const RANGE_DAYS: Record<RecapRange, number> = { week: 7, month: 30 };
@@ -33,9 +35,10 @@ function bump(map: Map<string, Ranked>, key: string, name: string, sub?: string)
 }
 
 /** Pure: stored feed items (already filtered by privacy/RLS) -> headline stats for a window. */
-export function buildRecap(items: FeedItem[]): Recap {
+export function buildRecap(items: FeedItem[], tz = "UTC"): Recap {
   const artists = new Map<string, Ranked>();
   const tracks = new Map<string, Ranked>();
+  const zone = isValidTz(tz) ? tz : "UTC";
   const days = new Set<string>();
   const sources = new Set<string>();
   const game: GameStats = { games: 0, wins: 0, losses: 0, draws: 0, bestRating: null, netRating: 0, modes: [] };
@@ -47,10 +50,10 @@ export function buildRecap(items: FeedItem[]): Recap {
   let songs = 0;
 
   for (const it of items) {
-    days.add(it.occurredAt.slice(0, 10));
+    days.add(dayKey(it.occurredAt, zone));
     sources.add(it.source);
     const p = it.payload as Record<string, unknown>;
-    if (it.source === "lastfm" && it.kind === "track") {
+    if (isMusic(it.source) && it.kind === "track") {
       songs++;
       const artist = String(p.artist ?? it.detail ?? "").trim();
       const track = String(p.track ?? it.title).trim();
@@ -82,7 +85,8 @@ export function buildRecap(items: FeedItem[]): Recap {
   }
 
   return {
-    total: items.length,
+    // Live "now playing" rows are not plays or taps, so every page counts the same number.
+    total: items.filter((i) => !isNowPlaying(i.source, i.kind)).length,
     activeDays: days.size,
     songs,
     topArtists: rank(artists),

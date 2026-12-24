@@ -128,16 +128,19 @@ export async function unmuteUser(userId: string) {
 }
 
 /** Hide me from friends' leaderboards (and circle boards). Friends are never told. */
-export async function setHideFromLeaderboards(hide: boolean) {
+export async function setHideFromLeaderboards(hide: boolean): Promise<{ ok: boolean }> {
   const { user, supabase } = await me();
-  await supabase.from("profiles").update({ hide_from_leaderboards: Boolean(hide) }).eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ hide_from_leaderboards: Boolean(hide) }).eq("id", user.id);
   revalidatePath("/", "layout");
+  // Never pretend a privacy switch worked: if the database can't store it, say so.
+  return { ok: !error };
 }
 
 /** How far back friends can browse my TapCap archive: 1, 7, 30 or 90 days, or null for all time. */
-export async function setTapcapDays(days: number | null) {
+export async function setTapcapDays(days: number | null): Promise<{ ok: boolean }> {
   const { user, supabase } = await me();
   const v = days === null ? null : [1, 7, 30, 90].includes(days) ? days : null;
-  await supabase.from("profiles").update({ tapcap_days: v }).eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ tapcap_days: v }).eq("id", user.id);
   revalidatePath("/", "layout");
+  return { ok: !error };
 }

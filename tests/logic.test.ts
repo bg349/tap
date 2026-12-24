@@ -228,3 +228,35 @@ test("Hevy workout summary skips warmups and totals volume", () => {
   assert.deepEqual(w.top, ["Bench Press", "Dips"]);
   assert.equal(describeWorkout(w), "1h 5m · 2 exercises · 3 sets · 1,000 kg lifted");
 });
+
+// --- Social audit: time zones and music counts ---
+import { dailySeries, dayStreak } from "../src/lib/feed/stats";
+import { buildRecap as recapOf } from "../src/lib/feed/recap";
+import { buildSlides as slidesOf } from "../src/lib/feed/stories";
+
+const mk = (source: string, kind: string, occurredAt: string, extra: Record<string, unknown> = {}) =>
+  ({ id: occurredAt + source + kind, source, kind, title: "Song", detail: "Artist", payload: { artist: "Artist", track: "Song", ...extra }, occurredAt }) as never;
+
+test("stats streak and daily buckets use the viewer's day, not UTC", () => {
+  // 03:30 UTC on the 2nd is still the evening of the 1st in New York.
+  const now = Date.parse("2026-12-02T03:30:00Z");
+  const items = [mk("chesscom", "game", "2026-12-02T01:00:00Z"), mk("chesscom", "game", "2026-12-01T15:00:00Z")];
+  const series = dailySeries(items, now, 3, "America/New_York");
+  assert.deepEqual(series.map((d) => d.day), ["2026-11-29", "2026-11-30", "2026-12-01"]);
+  assert.equal(series[2].count, 2);
+  assert.equal(dayStreak(["2026-12-01", "2026-11-30"], now, "America/New_York"), 2);
+});
+
+test("recap counts music from any music app and ignores now-playing rows", () => {
+  const items = [mk("listenbrainz", "track", "2026-12-01T10:00:00Z"), mk("spotify", "track", "2026-12-01T11:00:00Z"), mk("listenbrainz", "listening", "2026-12-01T12:00:00Z")];
+  const r = recapOf(items, "America/New_York");
+  assert.equal(r.songs, 2);
+  assert.equal(r.total, 2);
+});
+
+test("TapCap story has a music slide for ListenBrainz and Spotify users", () => {
+  const now = Date.parse("2026-12-01T20:00:00Z");
+  const slides = slidesOf([mk("listenbrainz", "track", "2026-12-01T18:00:00Z"), mk("listenbrainz", "listening", "2026-12-01T19:00:00Z")], "UTC", 0, now);
+  assert.equal(slides[0].big, "1 tap");
+  assert.ok(slides.some((s) => s.id === "music"));
+});

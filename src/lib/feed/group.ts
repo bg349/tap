@@ -1,5 +1,6 @@
 import { playMinutes } from "./duration";
 import type { FeedPost } from "./queries";
+import { MUSIC_SOURCES as MUSIC_LIST } from "./music";
 
 /** Same person + same service within this gap (between neighbouring items) belong together. */
 export const GROUP_GAP_MS = 3 * 3600_000;
@@ -10,7 +11,7 @@ export type FeedEntry =
   | { type: "post"; post: FeedPost }
   | { type: "group"; key: string; posts: FeedPost[] }; // posts newest-first
 
-const MUSIC_SOURCES = new Set(["lastfm", "spotify", "listenbrainz"]);
+const MUSIC_SOURCES = new Set(MUSIC_LIST);
 const SAME_PLAY_MS = 20 * 60_000;
 const normKey = (p: FeedPost) => {
   const pl = (p.payload ?? {}) as Record<string, unknown>;

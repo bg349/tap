@@ -20,7 +20,8 @@ export interface Streak {
 }
 
 export const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
-export const STREAK_WINDOW_DAYS = 120;
+/** Long enough to reach the 365-day milestone (a shorter window would cap every streak). */
+export const STREAK_WINDOW_DAYS = 400;
 
 export function isValidTz(tz: string | undefined | null): tz is string {
   if (!tz) return false;

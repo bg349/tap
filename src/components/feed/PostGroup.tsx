@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { timeAgo } from "@/lib/feed/time";
 import { summarize } from "@/lib/feed/group";
+import { isMusic } from "@/lib/feed/music";
 import type { FeedPost } from "@/lib/feed/queries";
 import { getProvider } from "@/lib/providers/registry";
 import { StreakChip } from "@/components/streaks/Flame";
@@ -23,7 +24,7 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewe
   const accent = provider?.accent ?? "var(--draw)";
   const live = isLive(newest.source, newest.kind, newest.occurredAt, now);
   const { headline, detail } = summarize(posts);
-  const music = newest.source === "lastfm" || newest.source === "spotify";
+  const music = isMusic(newest.source);
   return (
     <article
       data-live={live || undefined}

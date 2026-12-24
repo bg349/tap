@@ -10,6 +10,7 @@ export function joinInPhrase(source: string | null | undefined): string {
     case "chesscom":
     case "lichess": return "wants to join your chess game";
     case "lastfm":
+    case "listenbrainz":
     case "spotify": return "wants to listen along";
     case "twitch": return "wants to watch your stream";
     case "steam":

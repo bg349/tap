@@ -31,19 +31,31 @@ export async function loadPosts(
   viewerId: string,
   opts: { userId?: string; userIds?: string[]; limit?: number } = {},
 ): Promise<FeedPost[]> {
+  return (await loadPostsPage(supabase, viewerId, opts)).posts;
+}
+
+/** Same as loadPosts, and says whether older activity exists beyond the limit (so the feed can offer "Show older"). */
+export async function loadPostsPage(
+  supabase: SupabaseClient,
+  viewerId: string,
+  opts: { userId?: string; userIds?: string[]; limit?: number } = {},
+): Promise<{ posts: FeedPost[]; more: boolean }> {
+  const limit = opts.limit ?? 40;
   let q = supabase
     .from("items")
     .select("id,user_id,source,kind,title,detail,payload,occurred_at,profiles!items_user_id_fkey(handle,display_name,avatar_url)").not("source", "in", SHELVED_IN)
     .order("occurred_at", { ascending: false })
-    .limit(opts.limit ?? 40);
+    .limit(limit + 1);
   if (opts.userId) q = q.eq("user_id", opts.userId);
   if (opts.userIds) {
-    if (!opts.userIds.length) return [];
+    if (!opts.userIds.length) return { posts: [], more: false };
     q = q.in("user_id", opts.userIds);
   }
   const { data } = await q.returns<Row[]>();
-  const rows = data ?? [];
-  if (!rows.length) return [];
+  const all = data ?? [];
+  const more = all.length > limit;
+  const rows = all.slice(0, limit);
+  if (!rows.length) return { posts: [], more: false };
 
   const { data: rx } = await supabase
     .from("reactions")
@@ -92,5 +104,5 @@ export async function loadPosts(
         .sort((a, b) => b.count - a.count),
     };
   });
-  return dedupeMusic(posts);
+  return { posts: dedupeMusic(posts), more };
 }

@@ -2,7 +2,7 @@ import { currentTime } from "@/lib/feed/time";
 import Link from "next/link";
 import { EmptyArt } from "@/components/EmptyArt";
 import { card } from "@/components/ui";
-import { loadPosts } from "@/lib/feed/queries";
+import { loadPostsPage } from "@/lib/feed/queries";
 import { syncFeed } from "@/lib/feed/sync";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -42,10 +42,10 @@ export function FeedSkeleton() {
  * activity from you and your friends (privacy is enforced by the database).
  * Render inside <Suspense>. Pass `userId` of the signed-in user.
  */
-export async function Feed({ userId }: { userId: string }) {
+export async function Feed({ userId, limit = 40 }: { userId: string; limit?: number }) {
   const supabase = await createClient();
   await Promise.race([syncFeed(supabase), new Promise((r) => setTimeout(r, 7000))]).catch(() => {});
-  const [posts, { friends }, myRows] = await Promise.all([loadPosts(supabase, userId), loadFriendships(supabase, userId), loadCompareRows(supabase, userId)]);
+  const [{ posts, more }, { friends }, myRows] = await Promise.all([loadPostsPage(supabase, userId, { limit }), loadFriendships(supabase, userId), loadCompareRows(supabase, userId)]);
   const setup = await loadSetup(supabase, userId, friends.length);
   const mine = mySets(myRows);
   const now = currentTime();
@@ -103,6 +103,16 @@ export async function Feed({ userId }: { userId: string }) {
           <PostCard key={e.post.id} post={e.post} now={now} index={i} isMe={e.post.author.id === userId} viewerId={userId} common={commonLine(e.post, mine)} />
         ),
       )}
+      {more && (limit >= 200
+        ? <p className="text-center text-xs text-[var(--muted)]">That&apos;s the latest 200. Visit a friend&apos;s profile for their full history.</p>
+        : <Link href={`/?n=${limit + 40}`} scroll={false} className="mx-auto inline-flex h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm font-semibold hover:bg-[var(--surface-2)]">Show older activity</Link>)}
+      {friends.length === 0 && (
+        <div className={`${card} flex items-center justify-between gap-3`}>
+          <p className="text-sm text-[var(--muted)]">Your feed is just you. Bring a friend along.</p>
+          <InviteButton className="h-10 shrink-0 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)]" />
+        </div>
+      )}
+  const setup = await loadSetup(supabase, userId, friends.length);
     </div>
   );
 }

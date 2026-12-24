@@ -27,8 +27,11 @@ export default function Home(props: PageProps<"/">) {
 }
 
 async function Gate({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const { reset } = await searchParams;
-  return (await HomeFeed({ notice: reset === "1" ? "Your password is updated." : undefined })) ?? <Landing />;
+  const sp = await searchParams;
+  // ?n=80 style paging for "Show older activity": multiples of 40 up to 200.
+  const n = Number(sp.n);
+  const limit = Number.isFinite(n) ? Math.min(200, Math.max(40, Math.round(n / 40) * 40)) : 40;
+  return (await HomeFeed({ limit, notice: sp.reset === "1" ? "Your password is updated." : undefined })) ?? <Landing />;
 }
 
 function Landing() {

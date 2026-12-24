@@ -1,3 +1,4 @@
+import { SHELVED_IN } from "@/lib/providers/shelved";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -62,9 +63,12 @@ async function Friends({ searchParams }: { searchParams: PageProps<"/friends">["
   // Recently active first: newest visible item per friend (database rules decide what is visible), then the rest A to Z.
   const friendIds = friends.map((f) => f.person.id);
   const [{ data: latest }, { data: myMutes }] = await Promise.all([
-    friendIds.length
-      ? supabase.from("items").select("user_id,occurred_at").in("user_id", friendIds).order("occurred_at", { ascending: false }).limit(300)
-      : Promise.resolve({ data: [] as { user_id: string; occurred_at: string }[] }),
+    // One newest-item lookup per friend (up to 60), so a very chatty friend can't push everyone else out of a shared row limit.
+    Promise.all(
+      friendIds.slice(0, 60).map(async (id) =>
+        (await supabase.from("items").select("user_id,occurred_at").not("source", "in", SHELVED_IN).eq("user_id", id).order("occurred_at", { ascending: false }).limit(1)).data ?? [],
+      ),
+    ).then((lists) => ({ data: lists.flat() as { user_id: string; occurred_at: string }[] })),
     supabase.from("mutes").select("muted").eq("muter", user.id),
   ]);
   const lastSeen = new Map<string, string>();

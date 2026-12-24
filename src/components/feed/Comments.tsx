@@ -138,7 +138,7 @@ export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: 
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, COMMENT_MAX))}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) submit(e); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }}
               rows={1}
               maxLength={COMMENT_MAX}
               aria-label="Add a comment"
