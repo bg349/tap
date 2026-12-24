@@ -32,7 +32,7 @@ import { AppGrid, type AppItem } from "./AppGrid";
 import { ProviderIcon } from "@/components/ProviderIcon";
 import { anilistEnabled } from "@/lib/providers/anilist";
 
-export const metadata: Metadata = { title: "Link accounts · Tap" };
+export const metadata: Metadata = { title: "Account · Tap" };
 
 export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
   return (
@@ -166,9 +166,9 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
           ← Back to the tour
         </Link>
       )}
-      <PageHead icon="link" title="Link accounts" />
+      <PageHead icon="link" title="Account" />
       <p className="page-sub">
-        {instantLinkEnabled() ? "Type your username and it links in seconds. Friends see it marked Unverified until you prove it's yours, and you choose who sees it." : "Prove each account is really yours, then choose who sees it."} Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
+        {instantLinkEnabled() ? "Type a username to link an app. You choose who sees it." : "Prove an app is yours, then choose who sees it."} Signed in as {user.email}.
       </p>
       {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["youtube", "bluesky", "hackernews", "codeforces", "listenbrainz", "mastodon"]), ...(twitchEnabled() ? ["twitch"] : []), "steam", ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (
         <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
@@ -176,23 +176,17 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         </p>
       )}
 
-      <h2 className="mt-12 text-xl font-semibold tracking-tight">Linked apps</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">{instantLinkEnabled() ? "Link in seconds, prove it later, and choose who sees it." : "Prove each account is yours, then choose who sees it."}</p>
+      <h2 className="mt-10 text-xl font-semibold tracking-tight">Your apps</h2>
       <AppGrid items={apps} initialQuery={typeof find === "string" ? find.slice(0, 40) : ""} />
       <TapcapHistory days={tapcapDays} />
 
-      <Link href="/first-month" className="mt-12 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
-        <span><span className="font-semibold">My first month</span><span className="block text-[var(--muted)]">A picture of your first month on Tap to save or post.</span></span>
+      <Link href="/first-month" className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
+        <span><span className="font-semibold">My first month</span><span className="block text-[var(--muted)]">A picture of your first month, to save or post.</span></span>
         <span aria-hidden>→</span>
       </Link>
 
-      <Link href="/notifications#settings" className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
-        <span><span className="font-semibold">Notification settings</span><span className="block text-[var(--muted)]">Push, quiet hours and TapCap reminders now live on the Notifications page.</span></span>
-        <span aria-hidden>→</span>
-      </Link>
-
-      <h2 className="mt-12 text-xl font-semibold tracking-tight">Privacy</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">Pause sharing, go quiet, or step back from leaderboards. Nothing is public.</p>
+      <h2 className="mt-10 text-xl font-semibold tracking-tight">Privacy</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">Nothing is public. Friends are never told when you change these.</p>
       <div id="pause" className="mt-4 grid scroll-mt-6 gap-4 md:grid-cols-2 [&>*]:!mt-0">
         <MasterPause paused={masterPaused} />
         <PrivateSession variant="card" />
@@ -200,15 +194,9 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
 
       <CalmToggle />
       <LeaderboardOptOut hidden={hideLb} />
-      <p className="mt-3 px-1 text-sm text-[var(--muted)]">
-        Sharing here is always optional. Nobody sees who looked at your stories, there are no public like counts, and muting a friend is silent. Pause whenever you like and nobody is told.
-      </p>
 
-      <h2 className="mt-12 text-xl font-semibold tracking-tight">Look and feel</h2>
+      <h2 className="mt-10 text-xl font-semibold tracking-tight">Theme and data</h2>
       <ThemeToggle />
-
-      <h2 className="mt-12 text-xl font-semibold tracking-tight">Your data and account</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">Download everything, or delete your account for good.</p>
       <DataPrivacy
         masterPaused={masterPaused}
         rows={apps.flatMap((a) => {
@@ -218,11 +206,6 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
         })}
       />
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/friends" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Friends</Link>
-        <Link href="/profile?edit=1" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Profile</Link>
-        <Link href="/account/blocked" className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--border)] px-5 font-medium">Blocked &amp; muted</Link>
-      </div>
     </>
   );
 }

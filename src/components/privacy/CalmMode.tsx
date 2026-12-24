@@ -31,7 +31,7 @@ export function CalmToggle() {
       <div className="min-w-0 flex-1">
         <div className="font-semibold">Calm mode</div>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Hides streak flames, streak slides and the leaderboard on this device, so nothing nudges you to keep score. Friends are never told, and sharing stays your choice.
+          Hides streaks and the leaderboard on this device, so nothing nudges you to keep score.
         </p>
       </div>
       <button
@@ -58,7 +58,7 @@ export function LeaderboardOptOut({ hidden }: { hidden: boolean }) {
       <div className="min-w-0 flex-1">
         <div className="font-semibold">Hide me from leaderboards</div>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          You won&apos;t appear on your friends&apos; or circles&apos; leaderboards. You can still see your own rank, and friends are never told.
+          You won&apos;t appear on friends&apos; or circles&apos; boards.
         </p>
       </div>
       <button

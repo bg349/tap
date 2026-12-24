@@ -11,11 +11,8 @@ export function DataPrivacy({ rows = [], masterPaused = false }: { rows?: Privac
   const [state, action, pending] = useActionState<DeleteState, FormData>(deleteAccount, undefined);
   return (
     <section className={`${card} mt-6`}>
-      <h2 className="font-semibold">Your data and privacy</h2>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        You decide what is shared, and with whom. Nothing is public, and you can change any of this at any time.
-      </p>
-      <ul className="mt-4 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)]">
+      <h2 className="font-semibold">Who sees what</h2>
+      <ul className="mt-3 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)]">
         {rows.length === 0 ? (
           <li className="p-4 text-sm text-[var(--muted)]">No apps linked yet, so nothing is shared.</li>
         ) : rows.map((r) => {

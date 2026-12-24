@@ -17,7 +17,10 @@ export function WhatsNew() {
   const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (readSeen() === LATEST.version) return;
+    const seen = readSeen();
+    if (seen === LATEST.version) return;
+    // A brand-new visitor has seen nothing before, so nothing is "new" to them: note the version and stay quiet.
+    if (seen === null) { writeSeen(LATEST.version); return; }
     const t = setTimeout(() => setOpen(true), 900);
     return () => clearTimeout(t);
   }, []);

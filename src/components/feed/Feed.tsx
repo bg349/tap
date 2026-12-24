@@ -7,7 +7,6 @@ import { loadPostsPage } from "@/lib/feed/queries";
 import { syncFeed } from "@/lib/feed/sync";
 import { loadFriendships } from "@/lib/social/queries";
 import { createClient, createDetachedClient } from "@/lib/supabase/server";
-import { upcoming } from "@/lib/providers/registry";
 import { InviteButton } from "./InviteButton";
 import { GetStarted, type SetupState } from "./GetStarted";
 import { ExampleCard } from "./ExampleCard";
@@ -83,6 +82,7 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
               ? "Tap is better with friends. Invite someone and you'll see what they're up to the moment they do it."
               : "When you or a friend finish a game, it lands here instantly. Make sure your accounts are shared with friends."}
           </p>
+          {setup.verified.length > 0 && setup.friends > 0 && (
           <div className="mt-5 flex flex-col items-center gap-3">
             <InviteButton className="h-11 rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]" />
             <p className="text-xs text-[var(--muted)]">
@@ -90,19 +90,9 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
               {" · "}<Link href="/account" className="font-medium text-[var(--fg)] underline underline-offset-4">link another app</Link>
             </p>
           </div>
+          )}
         </div>
         {none && <ExampleCard />}
-        <div className={card}>
-          <p className="text-sm font-semibold">More services coming</p>
-          <p className="mt-0.5 text-xs text-[var(--muted)]">Each one adds a new kind of live activity to your feed.</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {upcoming.map((p) => (
-              <li key={p.id} className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)]">
-                <span className="size-2 rounded-full" style={{ background: p.accent }} />{p.name}
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     );
   }
@@ -123,12 +113,6 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
       {more && (limit >= 200
         ? <p className="text-center text-xs text-[var(--muted)]">That&apos;s the latest 200. Visit a friend&apos;s profile for their full history.</p>
         : <Link href={`/?n=${limit + 40}`} scroll={false} className="mx-auto inline-flex h-11 items-center rounded-full border border-[var(--border)] px-5 text-sm font-semibold hover:bg-[var(--surface-2)]">Show older activity</Link>)}
-      {friends.length === 0 && (
-        <div className={`${card} flex items-center justify-between gap-3`}>
-          <p className="text-sm text-[var(--muted)]">Your feed is just you. Bring a friend along.</p>
-          <InviteButton className="h-10 shrink-0 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)]" />
-        </div>
-      )}
     </div>
   );
 }

@@ -255,7 +255,7 @@ async function OwnProfile({ edit }: { edit: boolean }) {
         />
       </section>
       <p className="mt-6 text-sm text-[var(--muted)]">
-        Games and media are managed under <Link href="/account" className="underline underline-offset-4">Link accounts</Link>.
+        Your apps and privacy settings are under <Link href="/account" className="underline underline-offset-4">Account</Link>.
       </p>
     </>
   );

@@ -18,9 +18,8 @@ export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/friends" className="hit text-sm font-medium underline-offset-4 hover:underline">Friends</Link>
       </header>
-      <PageHead icon="leaderboard" title="Leaderboard" sub="Today's standings among you and your friends, resetting at your midnight. Only what each person shares with you counts. Each circle has its own board too." />
+      <PageHead icon="leaderboard" title="Leaderboard" sub="Today's standings among you and your friends, resetting at your midnight. Each circle has its own board too." />
       <Suspense fallback={<div className={`${card} mt-6 h-64 animate-pulse`} />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
