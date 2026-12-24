@@ -19,6 +19,8 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
   const [fresh, setFresh] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
   const [updating, setUpdating] = useState(false);
+  // Items that have since shown up in the feed are no longer "new".
+  const shown = fresh.filter((id) => !knownIds.includes(id));
   const known = useRef(new Set(knownIds));
   const lastSync = useRef(0);
   // Pull my own accounts right now (at most once per 30s) so my activity shows up almost instantly.
@@ -41,11 +43,12 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
     [router],
   );
   useEffect(() => {
-    void syncNow();
+    // Start after the first render, not inside it, so the "updating" state change doesn't cascade.
+    const t = setTimeout(() => void syncNow(), 0);
+    return () => clearTimeout(t);
   }, [syncNow]);
   useEffect(() => {
     known.current = new Set(knownIds);
-    setFresh((f) => f.filter((id) => !known.current.has(id)));
   }, [knownIds]);
 
   useEffect(() => {
@@ -101,7 +104,7 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
           <span aria-hidden className={updating ? "inline-block animate-spin" : ""}>↻</span>
         </button>
       </p>
-      {fresh.length > 0 && (
+      {shown.length > 0 && (
         <button
           type="button"
           disabled={pending}
@@ -113,7 +116,7 @@ export function LiveFeed({ knownIds }: { knownIds: string[] }) {
           }
           className="rise rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand-ink)] shadow-[var(--shadow)]"
         >
-          {pending ? "Loading…" : `↑ ${fresh.length} new ${fresh.length === 1 ? "activity" : "activities"}`}
+          {pending ? "Loading…" : `↑ ${shown.length} new ${shown.length === 1 ? "activity" : "activities"}`}
         </button>
       )}
     </div>

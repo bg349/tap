@@ -24,7 +24,7 @@ export function SpotifyCard({ view, icon, result, masterPaused = false }: { view
         <div className="min-w-0 truncate font-semibold">Spotify</div>
         <StatusBadge status={view.status} />
       </div>
-      <p className="mt-3 text-sm text-[var(--muted)]">Shows what you're playing on Spotify right now, and what you played lately. Tap can only read your listening and never changes anything.</p>
+      <p className="mt-3 text-sm text-[var(--muted)]">Shows what you&apos;re playing on Spotify right now, and what you played lately. Tap can only read your listening and never changes anything.</p>
       {verified ? (
         <p className="mt-4 text-sm">Linked to <span className="font-medium">{view.account}</span>. Ownership confirmed.</p>
       ) : (

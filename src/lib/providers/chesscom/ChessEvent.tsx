@@ -40,6 +40,11 @@ export function StreakBadge({ streak }: { streak: unknown }) {
   );
 }
 
+const DARK_SQUARES = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8) }))
+  .filter(({ x, y }) => (x + y) % 2)
+  .map(({ x, y }) => `M${x * 10} ${y * 10}h10v10h-10z`)
+  .join("");
+
 const GLYPH: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 
 /** The final position as a small picture, drawn from the FEN's piece placement. Seen from the player's side. */
@@ -50,17 +55,17 @@ export function MiniBoard({ board, color, tone, mark }: { board: string; color: 
   return (
     <span className="relative size-[60px] shrink-0 rounded-xl p-[2px] shadow-lg" style={{ background: tone }}>
       <svg viewBox="0 0 80 80" role="img" aria-label="Final position of the game" className="block size-full rounded-[10px]">
+        {/* Squares are two shapes (light board, one path for all 32 dark squares), not 64 rectangles: same picture, a fraction of the page weight. */}
+        <rect width="80" height="80" fill="#f0d9b5" />
+        <path d={DARK_SQUARES} fill="#b58863" />
         {rows.map((row, y) =>
-          row.map((p, x) => (
-            <g key={`${x}-${y}`}>
-              <rect x={x * 10} y={y * 10} width="10" height="10" fill={(x + y) % 2 ? "#b58863" : "#f0d9b5"} />
-              {p && (
-                <text x={x * 10 + 5} y={y * 10 + 8.6} fontSize="10.5" textAnchor="middle" fill={p === p.toUpperCase() ? "#fff" : "#111"} stroke={p === p.toUpperCase() ? "#111" : "#fff"} strokeWidth="0.7" paintOrder="stroke">
-                  {GLYPH[p.toLowerCase()]}
-                </text>
-              )}
-            </g>
-          )),
+          row.map((p, x) =>
+            p ? (
+              <text key={`${x}-${y}`} x={x * 10 + 5} y={y * 10 + 8.6} fontSize="10.5" textAnchor="middle" fill={p === p.toUpperCase() ? "#fff" : "#111"} stroke={p === p.toUpperCase() ? "#111" : "#fff"} strokeWidth="0.7" paintOrder="stroke">
+                {GLYPH[p.toLowerCase()]}
+              </text>
+            ) : null,
+          ),
         )}
       </svg>
       <span aria-hidden className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full text-[11px] font-extrabold text-white ring-2 ring-[var(--surface-2)]" style={{ background: tone }}>
