@@ -97,14 +97,16 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
             <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm">
               <p className="font-medium">{svc.name} isn&apos;t updating right now</p>
               <p className="mt-1 text-[var(--muted)]">
-                The service may be having a moment, your profile may be private, or your username may have changed. Tap keeps trying on its own. If you changed your username, reconnect below.
+                The service may be having a moment, your profile may be private, or your username may have changed. Tap keeps trying on its own. If you changed your username, unlink this app below and link it again with the new name.
               </p>
               <form action={startAction} className="mt-3">
                 <input type="hidden" name="source" value={source} />
                 <input type="hidden" name="account" value={view.account ?? ""} />
+                <input type="hidden" name="retry" value="1" />
                 <button type="submit" disabled={starting} className="h-11 rounded-full border border-[var(--border)] px-5 text-sm font-medium">
-                  {starting ? "Working…" : "Reconnect"}
+                  {starting ? "Working…" : "Try again now"}
                 </button>
+                <Msg state={startState} />
               </form>
             </div>
           )}

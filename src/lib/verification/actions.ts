@@ -49,6 +49,17 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
   const { data: code, error } = await supabase.rpc("start_verification", { p_source: source, p_account: account });
   if (error) return { error: "Couldn't start verification. Try again.", values: { account: raw } };
   revalidatePath("/account");
+  if (!code && form.get("retry")) {
+    // Already verified and the owner pressed "Retry now": clear the failure count so the next background run tries again straight away.
+    const secret = process.env.CRON_SECRET;
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (secret && url && key) {
+      const db = createPlainClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+      await db.rpc("cron_ingest", { p_secret: secret, target: user.id, p_source: source, rows: [] });
+    }
+    return { notice: "Okay, Tap will try again within a minute.", values: { account } };
+  }
   if (source === "xbox" && code) {
     // Xbox verification is switched off: typing a gamertag links it straight away (first Tap account to claim it keeps it).
     const secret = process.env.CRON_SECRET;
