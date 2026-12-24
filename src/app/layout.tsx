@@ -12,7 +12,7 @@ import { HoverTip } from "@/components/HoverTip";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["700", "800"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false }); // barely used: no need to fetch it up front
 
 const title = "Tap — see what your friends are up to";
 const description = "One calm feed of what your friends are playing, listening to and watching. Private by default.";

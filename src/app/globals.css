@@ -94,10 +94,6 @@ body {
   .live-dot::after, .rise { animation: none; }
 }
 
-/* Inside the signed-in app shell the sidebar/top bar already shows the logo. */
-.shell-page > main > header > a:first-child { display: none; }
-.shell-page > main > header { justify-content: flex-end; }
-.shell-page > main { padding-top: 1.5rem; }
 
 /* Mobile polish */
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -451,4 +447,11 @@ html[data-calm] .streak-ui { display: none !important; }
     inset-block: clamp(-9px, calc((100% - 44px) / 2), 0px);
     inset-inline: clamp(-6px, calc((100% - 44px) / 2), 0px);
   }
+}
+
+/* On desktop the sidebar already shows the logo, so the logo each page repeats in its own header
+   row is hidden there; the page's link (Friends, Your account…) stays on the right. */
+@media (min-width: 768px) {
+  .shell-page header:has(> a[aria-label="Tap home"]) { justify-content: flex-end; }
+  .shell-page header > a[aria-label="Tap home"] { display: none; }
 }
