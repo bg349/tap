@@ -49,6 +49,12 @@ const WORDLE: Release[] = process.env.WORDLE_ENABLED === "1" ? [
 ] : [];
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.70.0",
+    date: "2026-12-24",
+    title: "Your first month on Tap",
+    notes: ["A picture of your first month: your best streak, your busiest day and a square for every day. Save it or post it as a story. Find it under Account, My first month.", "It only uses what you share with friends. Anything you hide, pause or keep to Only me stays off it."],
+  },
   ...WORDLE,
   ...HEVY,
   ...NEW_APPS,

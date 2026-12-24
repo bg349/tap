@@ -44,7 +44,7 @@ export interface Story {
   slides: Slide[];
 }
 
-const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
+export const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
   lastfm: { key: "music", emoji: "🎧", label: "Music" },
   spotify: { key: "music", emoji: "🎧", label: "Music" },
   listenbrainz: { key: "music", emoji: "🎧", label: "Music" },

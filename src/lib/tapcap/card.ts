@@ -17,7 +17,7 @@ export interface TapcapCardData {
 }
 
 import { SITE_HOST as SITE } from "@/lib/site";
-const COLORS: Record<string, string> = {
+export const COLORS: Record<string, string> = {
   music: "#e8344e", chess: "#7fa650", film: "#00c46a", reddit: "#ff4500", duo: "#58cc02",
   github: "#8b7bf0", roblox: "#e2231a", steam: "#66c0f4", xbox: "#4cb64c", twitch: "#9146ff", anilist: "#02a9ff", bluesky: "#1185fe",
   mastodon: "#8c8dff", youtube: "#ff3d3d", hackernews: "#ff6600", codeforces: "#3b9ad9", hevy: "#ff8a1f", wordle: "#6aaa64",

@@ -181,7 +181,12 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
       <AppGrid items={apps} initialQuery={typeof find === "string" ? find.slice(0, 40) : ""} />
       <TapcapHistory days={tapcapDays} />
 
-      <Link href="/notifications#settings" className="mt-12 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
+      <Link href="/first-month" className="mt-12 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
+        <span><span className="font-semibold">My first month</span><span className="block text-[var(--muted)]">A picture of your first month on Tap to save or post.</span></span>
+        <span aria-hidden>→</span>
+      </Link>
+
+      <Link href="/notifications#settings" className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-sm">
         <span><span className="font-semibold">Notification settings</span><span className="block text-[var(--muted)]">Push, quiet hours and TapCap reminders now live on the Notifications page.</span></span>
         <span aria-hidden>→</span>
       </Link>

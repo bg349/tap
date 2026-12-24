@@ -12,12 +12,12 @@ const W = 1080, H = 1920, PAD = 80;
 interface Env { x: Ctx; d: TapcapCardData; pal: Pal; season: Season; r: () => number; n: number }
 
 // ---- helpers ------------------------------------------------------------------
-function hash(s: string): number {
+export function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -26,13 +26,13 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function fit(x: Ctx, text: string, maxW: number): string {
+export function fit(x: Ctx, text: string, maxW: number): string {
   if (x.measureText(text).width <= maxW) return text;
   let t = text;
   while (t.length > 1 && x.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
   return `${t.trimEnd()}…`;
 }
-function wrap(x: Ctx, text: string, maxW: number, maxLines: number): string[] {
+export function wrap(x: Ctx, text: string, maxW: number, maxLines: number): string[] {
   const words = text.split(/\s+/); const lines: string[] = []; let cur = "";
   for (const w of words) {
     const t = cur ? `${cur} ${w}` : w;
@@ -43,7 +43,7 @@ function wrap(x: Ctx, text: string, maxW: number, maxLines: number): string[] {
   // One very long word (a title with no spaces, a hyphenated name) must not run out of its box.
   return lines.map((l) => fit(x, l, maxW));
 }
-function rr(x: Ctx, px: number, py: number, w: number, h: number, r: number) {
+export function rr(x: Ctx, px: number, py: number, w: number, h: number, r: number) {
   x.beginPath();
   x.moveTo(px + r, py);
   x.arcTo(px + w, py, px + w, py + h, r);
