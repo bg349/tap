@@ -27,6 +27,7 @@ import { hevy } from "@/lib/providers/hevy";
 import { fetchHevyUser, HevyAuthError } from "@/lib/providers/hevy/api";
 import { CODE_SERVICES, isCodeSource, type CodeSource } from "./config";
 import { findCode } from "./check";
+import { finishXboxLink } from "./xbox-link";
 
 const providers = { chesscom, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon } as const;
 
@@ -62,16 +63,9 @@ export async function startVerification(_prev: FormState, form: FormData): Promi
   }
   if (source === "xbox" && code) {
     // Xbox verification is switched off: typing a gamertag links it straight away (first Tap account to claim it keeps it).
-    const secret = process.env.CRON_SECRET;
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!secret || !url || !key) return { error: "Linking isn't switched on yet. Check back soon.", values: { account } };
-    const db = createPlainClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: result, error: finErr } = await db.rpc("finish_verification", { p_secret: secret, p_user: user.id, p_source: "xbox", p_account: account, p_code: code });
-    if (finErr) return { error: "Couldn't link that gamertag. Try again.", values: { account } };
-    if (result === "taken") return { error: `Another Tap account has already linked “${account}”.`, values: { account } };
-    if (result !== "ok") return { error: "Couldn't link that gamertag. Try again.", values: { account } };
-    await supabase.from("connections").update({ audience: "friends" }).eq("user_id", user.id).eq("source", "xbox").eq("audience", "only-me");
+    const done = await finishXboxLink(supabase, user.id, account, code);
+    if (done === "taken") return { error: `Another Tap account has already linked “${account}”.`, values: { account } };
+    if (done !== "ok") return { error: "Couldn't link that gamertag. Try again.", values: { account } };
     revalidatePath("/account");
     return { notice: "Xbox linked.", values: { account } };
   }

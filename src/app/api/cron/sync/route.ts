@@ -42,6 +42,15 @@ export async function GET(req: NextRequest) {
   const due = (data ?? []) as Due[];
 
   const started = Date.now();
+  // Shared "cool down" per service (needs pending-sql/linked_apps_sync.sql; without it every call below quietly answers "not blocked").
+  const blockedCache = new Map<string, boolean>();
+  async function isBlocked(source: string) {
+    if (!blockedCache.has(source)) {
+      const { data: b } = await db.rpc("provider_blocked", { p_secret: secret, p_source: source });
+      blockedCache.set(source, b === true);
+    }
+    return blockedCache.get(source) === true;
+  }
   const stats = { due: due.length, ok: 0, failed: 0, skipped: 0, newItems: 0 };
   const queue = [...due];
   async function worker() {
@@ -55,6 +64,7 @@ export async function GET(req: NextRequest) {
           stats.skipped++;
           continue;
         }
+        if (await isBlocked(d.source)) { stats.skipped++; continue; } // service said "slow down": leave the account due, no failure recorded
         let recent: PriorItem[] = [];
         if (provider.wantsContext) {
           const { data: ctx } = await db.rpc("play_context", { p_secret: secret, target: d.user_id, p_source: d.source });
@@ -87,8 +97,15 @@ export async function GET(req: NextRequest) {
         stats.ok++;
         stats.newItems += typeof n === "number" ? n : 0;
       } catch (err) {
-        console.error("sync failed", d.source, err instanceof Error ? err.message : String(err));
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error("sync failed", d.source, msg);
         stats.failed++;
+        if (/rate limit|429/i.test(msg)) {
+          // Tell every server instance to back off this service for two minutes, and don't count it against the user.
+          blockedCache.set(d.source, true);
+          await db.rpc("provider_block", { p_secret: secret, p_source: d.source, p_seconds: 120 });
+          continue;
+        }
         // Live music must keep retrying every minute, not back off for hours.
         if (d.source !== "lastfm") await db.rpc("cron_mark_failed", { p_secret: secret, target: d.user_id, p_source: d.source });
       }

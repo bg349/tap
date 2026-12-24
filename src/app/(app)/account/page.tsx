@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { card } from "@/components/ui";
+import { healLegacyXbox } from "@/lib/verification/xbox-link";
 import { ensureProfile } from "@/lib/supabase/profile";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { LinkView } from "@/lib/verification/config";
@@ -84,6 +85,13 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     .select("source, external_username, audience, paused, verified_at, verify_code, verify_expires_at")
     .eq("user_id", user.id)
     .returns<Row[]>();
+  // A gamertag typed before Xbox verification was switched off is linked now, so nobody is left stuck on "needs verification".
+  const xrow = (data ?? []).find((r) => r.source === "xbox");
+  if (xboxEnabled() && xrow && !xrow.verified_at && xrow.external_username && !(xrow.verify_expires_at && new Date(xrow.verify_expires_at) > new Date()) && (await healLegacyXbox(supabase, user.id, xrow.external_username))) {
+    xrow.verified_at = new Date().toISOString();
+    xrow.verify_code = null;
+    xrow.audience = "friends";
+  }
   const { data: prof } = await supabase.from("profiles").select("sharing_paused").eq("id", user.id).maybeSingle();
   const masterPaused = Boolean(prof?.sharing_paused);
   const { data: lo } = await supabase.from("profiles").select("hide_from_leaderboards").eq("id", user.id).maybeSingle();
