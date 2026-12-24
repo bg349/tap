@@ -1,8 +1,7 @@
 -- Promises that only hold AFTER Ben runs run_this_once.sql and run_second.sql. The functions are cut straight out of those files.
 alter table public.profiles add column if not exists tapcap_days smallint check (tapcap_days is null or tapcap_days in (1, 7, 30, 90));
-\i :pending_fns
 insert into auth.users select t.id(1) on conflict do nothing;
-insert into public.profiles (id, handle) select t.id(1), 'o' on conflict do nothing;
+insert into public.profiles (id, handle, display_name) select t.id(1), 'owner', 'User owner' on conflict do nothing;
 
 do $$
 declare O text := '00000000-0000-0000-0000-000000000001'; F text := '00000000-0000-0000-0000-000000000002';
