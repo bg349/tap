@@ -29,12 +29,14 @@ export function Tile({ src, label, tip, w, h, accent, className = "" }: { src: s
   return (
     <span
       data-tip={tip ?? label}
+      role="img"
+      aria-label={tip ?? label}
       className={`relative inline-block shrink-0 overflow-hidden rounded-lg bg-[var(--surface-3,var(--surface))] ${className}`}
       style={{ width: w, height: h, background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 55%, #000), color-mix(in srgb, ${accent} 20%, #000))` }}
     >
       <span aria-hidden className="absolute inset-0 grid place-items-center text-sm font-bold text-white/70">{(label ?? "").trim().charAt(0).toUpperCase()}</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt={tip ?? label} width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
+      {src && <img src={src} alt="" width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
     </span>
   );
 }

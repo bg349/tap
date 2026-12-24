@@ -112,7 +112,6 @@ export async function Feed({ userId, limit = 40 }: { userId: string; limit?: num
           <InviteButton className="h-10 shrink-0 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)]" />
         </div>
       )}
-  const setup = await loadSetup(supabase, userId, friends.length);
     </div>
   );
 }

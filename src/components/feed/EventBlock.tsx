@@ -44,7 +44,7 @@ export function ArtTile({ src, icon, accent, w, h, className = "", label }: { sr
       style={{ width: w, height: h, background: `linear-gradient(145deg, color-mix(in srgb, ${accent} 85%, #fff), color-mix(in srgb, ${accent} 55%, #000))` } as CSSProperties}
     >
       <span aria-hidden className="font-bold drop-shadow">{icon}</span>
-      {src && <img src={src} alt={label ?? ""} width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
+      {src && <img src={src} alt="" width={w} height={h} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
     </span>
   );
 }

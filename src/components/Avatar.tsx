@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const TONES = [
   ["#ff9a3c", "#ff4a2b"], ["#ff5a8a", "#c42bd0"], ["#7c5cff", "#3b82ff"],
@@ -13,10 +13,11 @@ function tone(name: string) {
 }
 
 function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
-  const first = [...parts[0]][0] ?? "?";
-  const last = parts.length > 1 ? ([...parts[parts.length - 1]][0] ?? "") : "";
+  // Letters and digits only, so "Léo 🎧" gives "L" and not "L🎧".
+  const words = name.trim().split(/\s+/).map((w) => [...w].filter((c) => /[\p{L}\p{N}]/u.test(c))).filter((w) => w.length);
+  if (!words.length) return "?";
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : "";
   return (first + last).toUpperCase();
 }
 
@@ -37,10 +38,17 @@ export function Avatar({
   className?: string;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
+  const img = useRef<HTMLImageElement>(null);
+  // A photo that failed before this component hydrated never fires onError here, so check once on mount.
+  useEffect(() => {
+    const el = img.current;
+    if (src && el && el.complete && el.naturalWidth === 0) setFailed(src);
+  }, [src]);
   const box = { width: size, height: size, minWidth: size } as const;
   if (src && failed !== src) {
     return (
       <img
+        ref={img}
         src={src}
         alt=""
         loading="lazy"
