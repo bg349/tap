@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/feed/Avatar";
 import { getProvider } from "@/lib/providers/registry";
+import { livelyColor } from "@/lib/profile/cover";
 import type { Recap } from "@/lib/feed/recap";
 import type { Streak } from "@/lib/feed/streaks";
 
@@ -23,22 +24,22 @@ export function ProfileHero({
   name: string; handle: string; avatarUrl: string | null; bio: string | null;
   sources: string[]; streak?: Streak; recap: Recap | null; rangeLabel: string; actions: ReactNode;
 }) {
-  const accents = sources.map((s) => getProvider(s)?.accent).filter((a): a is string => Boolean(a)).slice(0, 3);
-  const [a, b = a] = accents;
-  const cover = a
-    ? `radial-gradient(120% 160% at 0% 0%, ${a} 0%, transparent 60%), radial-gradient(120% 160% at 100% 0%, ${b} 0%, transparent 60%), var(--surface-2)`
-    : "radial-gradient(120% 160% at 0% 0%, var(--brand) 0%, transparent 60%), radial-gradient(120% 160% at 100% 0%, var(--brand-3) 0%, transparent 60%), var(--surface-2)";
+  const good = sources.map((s) => getProvider(s)?.accent).filter((c): c is string => Boolean(c) && livelyColor(c!));
+  // Always brand-tinted; a lively app colour replaces one side so the cover hints at what they use (never gray or near-black).
+  const left = good[0] ?? "var(--brand)";
+  const right = good.find((c) => c !== left) ?? (good[0] ? "var(--brand-3)" : "var(--brand-2)");
+  const cover = `linear-gradient(to bottom, transparent 45%, var(--surface) 100%), radial-gradient(110% 170% at 0% 0%, ${left} 0%, transparent 62%), radial-gradient(110% 170% at 100% 0%, ${right} 0%, transparent 62%), var(--surface-2)`;
   const stats: Stat[] = [];
   if (streak && streak.current > 0) stats.push({ value: String(streak.current), label: "day streak" });
   if (streak && streak.longest > Math.max(1, streak.current)) stats.push({ value: String(streak.longest), label: "best streak" });
-  if (recap && recap.total > 0) stats.push({ value: String(recap.total), label: `taps ${rangeLabel}` });
+  if (recap && recap.total > 0) stats.push({ value: String(recap.total), label: `${recap.total === 1 ? "tap" : "taps"} ${rangeLabel}` });
   if (recap && recap.activeDays > 1) stats.push({ value: String(recap.activeDays), label: "active days" });
   const into = recap ? intoLine(recap) : [];
   return (
     <section className="mt-8 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)]">
-      <div className="h-24 opacity-90 sm:h-28" style={{ background: cover }} aria-hidden />
+      <div className="h-28 sm:h-32" style={{ background: cover }} aria-hidden />
       <div className="px-5 pb-5 sm:px-6">
-        <div className="-mt-10 flex items-end justify-between gap-3">
+        <div className="-mt-11 flex items-end justify-between gap-3">
           <div className="rounded-full border-4 border-[var(--surface)]"><Avatar name={name} src={avatarUrl} size={80} /></div>
           <div className="mb-1 flex items-center gap-2">{actions}</div>
         </div>

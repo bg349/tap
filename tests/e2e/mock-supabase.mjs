@@ -42,6 +42,9 @@ function seed(now = Date.now()) {
       { id: "c1", user_id: id(1), source: "listenbrainz", external_username: "ada", audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 5 * DAY), last_synced_at: iso(now - 600_000), fail_count: 0 },
       { id: "c2", user_id: id(1), source: "lichess", external_username: "ada_l", audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 5 * DAY), last_synced_at: iso(now - 600_000), fail_count: 0 },
       { id: "c3", user_id: id(2), source: "listenbrainz", external_username: "bob", audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 9 * DAY), fail_count: 0 },
+      // Friends' apps that the seeded activity comes from (items are visible only through a shared connection, like the real rules).
+      ...[[3, "chesscom", "cam_chess"], [3, "letterboxd", "cam_lb"], [4, "steam", "dee_steam"], [4, "duolingo", "dee_duo"]].map(([n, source, name], i) => (
+        { id: `cx${i}`, user_id: id(n), source, external_username: name, audience: "friends", paused: false, verified_at: iso(now - DAY), created_at: iso(now - 9 * DAY), fail_count: 0 })),
     ],
     friendships: [
       { id: "f1", requester: id(1), addressee: id(2), status: "accepted", created_at: iso(now - 9 * DAY) },
@@ -162,7 +165,14 @@ const rpcs = {
   stale_syncs: () => [],
   people_you_may_know: () => [],
   search_people: () => [],
-  profile_linked_apps: (b) => state.db.connections.filter((c) => c.user_id === b.p_user || c.user_id === b.p_profile).map((c) => ({ source: c.source, external_username: c.external_username, verified: !!c.verified_at })),
+  // Same rule as the real function: own apps, or a friend's verified, unpaused apps shared with friends.
+  profile_linked_apps: (b) => {
+    const uid = state.who;
+    const friends = state.db.friendships.some((f) => f.status === "accepted" && ((f.requester === uid && f.addressee === b.p_user) || (f.addressee === uid && f.requester === b.p_user)));
+    return state.db.connections
+      .filter((c) => c.user_id === b.p_user && c.verified_at && !c.paused && (b.p_user === uid || (friends && c.audience === "friends")))
+      .map((c) => ({ source: c.source, external_username: c.external_username }));
+  },
   provider_blocked: () => false,
   admin_stats: () => ({}),
   admin_stats_more: () => ({}),
@@ -214,7 +224,8 @@ async function rest(req, res, url, bodyText) {
     friendships: (r) => r.requester === uid || r.addressee === uid,
     notifications: (r) => r.user_id === uid, push_prefs: (r) => r.user_id === uid, push_subscriptions: (r) => r.user_id === uid,
     friend_groups: (r) => r.owner_id === uid, mutes: (r) => r.user_id === uid || r.muter === uid, blocks: (r) => r.blocker === uid || r.user_id === uid,
-    items: (r) => r.user_id === uid || friendIds.has(r.user_id),
+    // Friends see an item only if that app is verified, unpaused and shared with friends (like can_view_item).
+    items: (r) => r.user_id === uid || (friendIds.has(r.user_id) && state.db.connections.some((c) => c.user_id === r.user_id && c.source === r.source && c.verified_at && !c.paused && c.audience === "friends")),
   }[table];
   const all = visible ? state.db[table].filter(visible) : state.db[table];
   const base = state.db[table];
@@ -268,6 +279,8 @@ export function startMock(port = 54321) {
       if (url.pathname === "/__reset") { resetDb(Number(url.searchParams.get("now")) || undefined, url.searchParams.get("legacy") === "1"); return send(res, 200, { ok: true }); }
       // /__fail?table=friendships or ?rpc=unverified_sources makes reads of that thing return a server error.
       if (url.pathname === "/__fail") { for (const k of ["table", "rpc"]) { const v = url.searchParams.get(k); if (v) state.fail.add(`${k}:${v}`); } return send(res, 200, { ok: true }); }
+      // /__seed (POST {table: [rows]}) appends rows, for screenshot scripts.
+      if (url.pathname === "/__seed") { const add = JSON.parse(bodyText || "{}"); for (const [t, rows] of Object.entries(add)) state.db[t] = [...(state.db[t] ?? []), ...rows]; return send(res, 200, { ok: true }); }
       if (url.pathname === "/__state") return send(res, 200, { db: state.db, unknown: [...state.unknown], log: state.log.slice(-200) });
       const p = url.pathname;
       state.log.push(`${req.method} ${p}${url.search.slice(0, 120)}`);
@@ -278,6 +291,7 @@ export function startMock(port = 54321) {
       if (p === "/auth/v1/logout" || p === "/auth/v1/recover" || p === "/auth/v1/resend") return send(res, 200, {});
       if (p.startsWith("/rest/v1/rpc/")) {
         const name = p.slice("/rest/v1/rpc/".length);
+        state.who = whoIs(req).id;
         let args = {}; try { args = bodyText ? JSON.parse(bodyText) : {}; } catch { /* ignore */ }
         if (state.fail.has(`rpc:${name}`)) return send(res, 500, { code: "XX000", message: "mock failure" });
         if (state.legacy && MISSING_RPCS.includes(name)) return send(res, 404, { code: "PGRST202", message: `Could not find the function public.${name} in the schema cache`, details: null, hint: null });

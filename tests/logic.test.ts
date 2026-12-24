@@ -360,3 +360,12 @@ test("missing database features are told apart from real failures", () => {
   assert.equal(isMissingFeature({ code: "57014", message: "canceling statement due to statement timeout" }), false);
   assert.equal(isMissingFeature(null), false);
 });
+
+test("profile cover only tints with lively colours", async () => {
+  const { livelyColor } = await import("../src/lib/profile/cover.ts");
+  assert.equal(livelyColor("#1db954"), true);
+  assert.equal(livelyColor("#a0a0a0"), false); // gray
+  assert.equal(livelyColor("#111111"), false); // near black
+  assert.equal(livelyColor("#ffffff"), false);
+  assert.equal(livelyColor("var(--brand)"), false);
+});
