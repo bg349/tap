@@ -378,6 +378,14 @@ async function journeys(browser, label, opts) {
   });
   await step(me, "notifications", async () => { await go(me, "/notifications"); await me.getByText(/Eve|friend request|reacted|🔥/i).first().waitFor({ timeout: 8000 }); });
   await step(me, "friend profile", async () => { await go(me, "/u/bob"); await me.getByText(/Bob Stone/).first().waitFor(); await go(me, "/u/bob/stats"); });
+  await step(me, "friend TapCap archive shows no TapCap numbers", async () => {
+    await go(me, "/u/bob/tapcaps");
+    await me.getByRole("heading", { name: /Bob Stone.s TapCaps/ }).waitFor({ timeout: 8000 });
+    const days = me.getByRole("button", { name: /\d/ });
+    if (await days.count()) await days.last().click().catch(() => {});
+    await me.waitForTimeout(500);
+    const bodyText = await me.locator("main#main").innerText(); expect(!/TapCap No\./.test(bodyText), "a friend's archive shows TapCap numbers, which give away days they cannot see: " + (bodyText.match(/.{40}TapCap No\..{20}/s)?.[0] ?? ""));
+  });
   await step(me, "invite", async () => { await go(me, "/invite"); await shots(me, "invite-hub"); });
   await step(me, "welcome tour", async () => { await go(me, "/welcome"); });
   await step(me, "link an app", async () => {
