@@ -1,4 +1,5 @@
 import type { ProviderResult } from "../types";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 /**
  * Letterboxd public RSS feed (https://letterboxd.com/<user>/rss/). No key, no
@@ -75,7 +76,7 @@ export function parseFeed(xml: string): Film[] {
 }
 
 export async function fetchFilms(username: string): Promise<Film[]> {
-  const res = await fetch(`${BASE}/${encodeURIComponent(username)}/rss/`, {
+  const res = await upstreamFetch("letterboxd", `${BASE}/${encodeURIComponent(username)}/rss/`, {
     headers: { "User-Agent": "Tap/0.1 (profile aggregator)", Accept: "application/rss+xml" },
     next: { revalidate: 300 },
   });

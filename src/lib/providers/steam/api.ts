@@ -1,4 +1,5 @@
 import "server-only";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 const API = "https://api.steampowered.com";
 const key = () => process.env.STEAM_API_KEY ?? "";
@@ -20,7 +21,7 @@ export interface SteamXmlProfile { player: SteamPlayer; games: SteamGame[] | nul
 /** Public profile via the community XML. `idOrVanity` is a 17-digit id or a vanity name. null = no such profile. */
 export async function fetchSteamXml(idOrVanity: string): Promise<SteamXmlProfile | null> {
   const path = /^7656\d{13}$/.test(idOrVanity) ? `profiles/${idOrVanity}` : `id/${encodeURIComponent(idOrVanity)}`;
-  const res = await fetch(`${COMMUNITY}/${path}/?xml=1`, { headers: { "User-Agent": "Tap/0.1 (https://github.com/bg349/tap)" }, cache: "no-store", signal: AbortSignal.timeout(9000) });
+  const res = await upstreamFetch("steam", `${COMMUNITY}/${path}/?xml=1`, { headers: { "User-Agent": "Tap/0.1 (https://github.com/bg349/tap)" }, cache: "no-store", signal: AbortSignal.timeout(9000) });
   if (!res.ok) throw new Error(`Steam returned ${res.status}`);
   const xml = await res.text();
   if (/<error>/.test(xml) || !xml.includes("<profile>")) return null;
@@ -89,7 +90,7 @@ export interface SteamData {
 
 async function call<T>(path: string, params: Record<string, string>): Promise<T> {
   if (!key()) throw new SteamConfigError("Steam isn't set up yet.");
-  const res = await fetch(`${API}/${path}?${new URLSearchParams({ key: key(), ...params })}`, {
+  const res = await upstreamFetch("steam", `${API}/${path}?${new URLSearchParams({ key: key(), ...params })}`, {
     next: { revalidate: 120 },
   });
   if (!res.ok) throw new Error(`Steam returned ${res.status}`);

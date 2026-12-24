@@ -14,7 +14,7 @@ const OUT = "/tmp/code-step"; mkdirSync(OUT, { recursive: true });
 const env = {
   ...process.env,
   NEXT_PUBLIC_SUPABASE_URL: MOCK, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mock-publishable-key", NEXT_PUBLIC_SITE_URL: APP,
-  CRON_SECRET: "mock-cron-secret", NEXT_TELEMETRY_DISABLED: "1", CHESSCOM_API_BASE: `http://127.0.0.1:${CHESS_PORT}`, PROOF_BUSY_MS: "3000",
+  CRON_SECRET: "mock-cron-secret", NEXT_TELEMETRY_DISABLED: "1", CHESSCOM_API_BASE: `http://127.0.0.1:${CHESS_PORT}`, PROOF_BUSY_MS: "3000", UPSTREAM_PAUSE_MS: "3000",
 };
 for (const k of ["INSTANT_LINK", "EXTRA_LINKS_ENABLED"]) delete env[k];
 

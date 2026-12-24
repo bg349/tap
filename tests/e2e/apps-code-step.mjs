@@ -16,7 +16,7 @@ const VERSION = rel.slice(rel.indexOf("export const RELEASES")).match(/version: 
 const env = {
   ...process.env,
   NEXT_PUBLIC_SUPABASE_URL: MOCK, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mock-publishable-key", NEXT_PUBLIC_SITE_URL: APP,
-  CRON_SECRET: "mock-cron-secret", NEXT_TELEMETRY_DISABLED: "1", PROOF_BUSY_MS: "3000", EXTRA_LINKS_ENABLED: "1", FAKE_HOSTS_PORT: String(FAKE_PORT),
+  CRON_SECRET: "mock-cron-secret", NEXT_TELEMETRY_DISABLED: "1", PROOF_BUSY_MS: "3000", UPSTREAM_PAUSE_MS: "3000", EXTRA_LINKS_ENABLED: "1", FAKE_HOSTS_PORT: String(FAKE_PORT),
 };
 delete env.INSTANT_LINK;
 

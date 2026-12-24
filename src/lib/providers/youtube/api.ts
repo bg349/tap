@@ -1,4 +1,5 @@
 import "server-only";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 /**
  * YouTube without an API key: the channel page gives the name, picture and description, and the
@@ -30,7 +31,7 @@ const decode = (s: string) =>
 
 /** Reads only the top of a (very large) page, stopping once the meta tags we need have arrived. */
 async function readHead(url: string): Promise<{ status: number; html: string }> {
-  const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", Cookie: "CONSENT=YES+1" }, cache: "no-store", signal: AbortSignal.timeout(9000) });
+  const res = await upstreamFetch("youtube", url, { headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", Cookie: "CONSENT=YES+1" }, cache: "no-store", signal: AbortSignal.timeout(9000) });
   if (!res.ok || !res.body) return { status: res.status, html: "" };
   const reader = res.body.getReader();
   const dec = new TextDecoder();
@@ -82,7 +83,7 @@ export async function fetchYtChannel(account: string): Promise<YtChannel | null>
 
 /** Newest uploads for a channel id (about 15), newest first. */
 export async function fetchYtVideos(channelId: string): Promise<YtVideo[]> {
-  const res = await fetch(`${BASE}/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, { headers: { "User-Agent": UA }, cache: "no-store", signal: AbortSignal.timeout(9000) });
+  const res = await upstreamFetch("youtube", `${BASE}/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, { headers: { "User-Agent": UA }, cache: "no-store", signal: AbortSignal.timeout(9000) });
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
   const xml = await res.text();

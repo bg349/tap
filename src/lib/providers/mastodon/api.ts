@@ -1,4 +1,5 @@
 import "server-only";
+import { RateLimitedError, upstreamFetch } from "@/lib/providers/polite";
 
 /** Mastodon (and compatible servers): public profile + posts, no key. Account is "user@instance.tld". */
 const UA = "Tap/0.1 (https://github.com/bg349/tap)";
@@ -34,7 +35,7 @@ export const stripHtml = (h: string) =>
     .replace(/\s+/g, " ").trim();
 
 async function get<T>(host: string, path: string): Promise<T | null> {
-  const res = await fetch(`https://${host}${path}`, {
+  const res = await upstreamFetch(`mastodon:${host}`, `https://${host}${path}`, {
     headers: { Accept: "application/json", "User-Agent": UA },
     cache: "no-store",
     redirect: "error",
@@ -56,7 +57,8 @@ export async function fetchMastoProfile(acct: string): Promise<MastoProfile | nu
       fields?: { name?: string; value?: string }[];
     }>(p.host, `/api/v1/accounts/lookup?acct=${encodeURIComponent(p.user)}`);
   } catch (e) {
-    // A host that isn't a Mastodon server at all (DNS failure / refusal) reads as "no such account"; 5xx/timeouts stay errors.
+    // A host that isn't a Mastodon server at all (DNS failure / refusal) reads as "no such account"; 5xx/429/timeouts stay errors.
+    if (e instanceof RateLimitedError) { if (/unreachable \(TypeError\)/.test(e.message)) return null; throw e; }
     if (e instanceof Error && /^Mastodon returned (5|429)/.test(e.message)) throw e;
     if (e instanceof Error && /Mastodon returned/.test(e.message)) return null;
     if (e instanceof Error && /timeout|abort/i.test(e.message)) throw e;

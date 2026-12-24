@@ -172,7 +172,7 @@ function ProviderBlock({ linked }: { linked: Linked }) {
       {validation ? (
         <ErrorNote message={validation} />
       ) : result && !result.ok ? (
-        <ErrorNote message={result.message} />
+        <ErrorNote message={result.message} calm={result.error === "upstream_error"} />
       ) : result?.ok ? (
         provider.renderSection(result.data, result.identity)
       ) : (
@@ -182,13 +182,18 @@ function ProviderBlock({ linked }: { linked: Linked }) {
   );
 }
 
-function ErrorNote({ message }: { message: string }) {
+function ErrorNote({ message, calm }: { message: string; calm?: boolean }) {
   return (
     <div className="rounded-2xl border border-dashed border-[var(--border)] p-5 text-sm">
       <p>{message}</p>
-      <Link href="/" className="mt-2 inline-block font-medium underline underline-offset-4">
-        Try another username
-      </Link>
+      {calm ? (
+        // The app was busy or down: the username is fine, so don't suggest another one.
+        <p className="mt-2 text-[var(--muted)]">Nothing is lost. Tap keeps trying and this fills in by itself.</p>
+      ) : (
+        <Link href="/" className="mt-2 inline-block font-medium underline underline-offset-4">
+          Try another username
+        </Link>
+      )}
     </div>
   );
 }

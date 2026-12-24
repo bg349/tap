@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getProvider } from "@/lib/providers/registry";
 import type { PriorItem } from "@/lib/providers/types";
 import { secretClient } from "@/lib/supabase/service";
+import { allowViewerRead } from "@/lib/sync/run";
 
 /**
  * Pulls new activity for the signed-in user and their friends (whoever hasn't
@@ -25,7 +26,7 @@ export async function syncFeed(supabase: SupabaseClient, opts: { maxAge?: string
   await Promise.allSettled(
     list.map(async (s) => {
       const provider = getProvider(s.source);
-      if (!provider) return;
+      if (!provider || !allowViewerRead(s.source)) return;
       let recent: PriorItem[] = [];
       if (provider.wantsContext) {
         const { data } = await supabase.rpc("play_context", { p_secret: null, target: s.user_id, p_source: s.source });

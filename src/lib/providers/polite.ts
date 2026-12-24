@@ -10,10 +10,15 @@
  */
 export const POLITE_UA = "Tap/1.0 (activity sharing app; +https://taplive.app)";
 
-export class RateLimitedError extends Error {}
+export class RateLimitedError extends Error {
+  /** How long the service asked to be left alone (or how long Tap will leave it alone), when known. */
+  retryAfterMs?: number;
+  constructor(message?: string, retryAfterMs?: number) { super(message); this.retryAfterMs = retryAfterMs; }
+}
 
 interface Entry { at: number; status: number; body: string; etag?: string; modified?: string }
-interface Host { blockedUntil: number; tail: Promise<unknown>; last: number }
+interface Host { blockedUntil: number; tail: Promise<unknown>; last: number; fails: number; opens: number }
+const newHost = (): Host => ({ blockedUntil: 0, tail: Promise.resolve(), last: 0, fails: 0, opens: 0 });
 
 const cache = new Map<string, Entry>();
 const hosts = new Map<string, Host>();
@@ -41,7 +46,7 @@ export function coolingDownMs(service: string): number {
 
 /** Leave a service alone for a while (used when a lookup outside politeGet found it busy). */
 export function markBlocked(service: string, ms: number) {
-  const h = hosts.get(service) ?? { blockedUntil: 0, tail: Promise.resolve(), last: 0 };
+  const h = hosts.get(service) ?? newHost();
   h.blockedUntil = Math.max(h.blockedUntil, Date.now() + ms);
   hosts.set(service, h);
 }
@@ -51,12 +56,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function politeGet(service: string, url: string, o: PoliteOptions): Promise<{ status: number; body: string; stale: boolean }> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < (o.ttlMs ?? 0)) return { status: hit.status, body: hit.body, stale: false };
-  const host = hosts.get(service) ?? { blockedUntil: 0, tail: Promise.resolve(), last: 0 };
+  const host = hosts.get(service) ?? newHost();
   hosts.set(service, host);
 
   const blocked = (): { status: number; body: string; stale: boolean } => {
     if (hit && !o.noStale) return { status: hit.status, body: hit.body, stale: true };
-    throw new RateLimitedError(`${service} rate limit (cooling down)`);
+    throw new RateLimitedError(`${service} rate limit (cooling down)`, Math.max(0, host.blockedUntil - Date.now()));
   };
   if (Date.now() < host.blockedUntil) return blocked();
 
@@ -73,6 +78,11 @@ export async function politeGet(service: string, url: string, o: PoliteOptions):
     let res: Response;
     try {
       res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(o.timeoutMs ?? 7000) });
+    } catch (e) {
+      // Timeout or network failure: the service is in trouble, not the player. Count it toward pausing the service.
+      noteTrouble(service);
+      if (hit && !o.noStale) return { status: hit.status, body: hit.body, stale: true };
+      throw new RateLimitedError(`${service} unreachable (${e instanceof Error ? e.name : "error"})`, Math.max(0, host.blockedUntil - Date.now()));
     } finally {
       host.last = Date.now();
     }
@@ -81,16 +91,16 @@ export async function politeGet(service: string, url: string, o: PoliteOptions):
       return { status: hit.status, body: hit.body, stale: false };
     }
     if (res.status === 429) {
-      const ra = Number(res.headers.get("retry-after"));
-      const ms = Number.isFinite(ra) && ra > 0 ? ra * 1000 : (o.cooldownMs ?? 120_000);
-      host.blockedUntil = Date.now() + Math.min(ms, 15 * 60_000);
-      console.error(`[${service}] 429 rate limit; pausing ${Math.round(Math.min(ms, 900_000) / 1000)}s`);
+      const ms = noteTrouble(service, parseRetryAfter(res.headers.get("retry-after")) ?? (o.cooldownMs ?? 120_000));
+      console.error(`[${service}] 429 rate limit; pausing ${Math.round(ms / 1000)}s`);
       return blocked();
     }
     if (res.status >= 500) {
+      noteTrouble(service, parseRetryAfter(res.headers.get("retry-after")));
       if (hit && !o.noStale) return { status: hit.status, body: hit.body, stale: true };
-      throw new Error(`${service} returned ${res.status}`);
+      throw new RateLimitedError(`${service} returned ${res.status}`, Math.max(0, host.blockedUntil - Date.now()));
     }
+    noteSuccess(service);
     const body = await res.text();
     if (res.ok && body.length < MAX_BODY) {
       cache.set(url, { at: Date.now(), status: res.status, body, etag: res.headers.get("etag") ?? undefined, modified: res.headers.get("last-modified") ?? undefined });
@@ -101,4 +111,69 @@ export async function politeGet(service: string, url: string, o: PoliteOptions):
   const p = host.tail.then(run);
   host.tail = p.catch(() => undefined);
   return p;
+}
+
+// ---------- Pausing a struggling service (shared by every app) ----------
+
+/** After this many failures in a row (timeouts, network errors, 5xx) a service is left alone for a while. A 429 or a Retry-After pauses it at once. */
+const OPEN_AFTER = 3;
+const MAX_PAUSE_MS = 15 * 60_000;
+
+/** "Retry-After" as milliseconds: either a number of seconds or an HTTP date. undefined when absent or unreadable. */
+export function parseRetryAfter(v: string | null | undefined, now = Date.now()): number | undefined {
+  if (!v) return undefined;
+  const n = Number(v);
+  if (Number.isFinite(n)) return n >= 0 ? n * 1000 : undefined;
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? Math.max(0, t - now) : undefined;
+}
+
+/** A call to the service worked: forget earlier failures. */
+export function noteSuccess(service: string) {
+  const h = hosts.get(service);
+  if (h) { h.fails = 0; h.opens = 0; }
+}
+
+/**
+ * The service failed or asked for quiet. With `askedMs` (429, Retry-After) it is paused for that long (plus up to 10% so
+ * many servers do not return in the same second); without it, only after OPEN_AFTER failures in a row, for 30 s, then 1 min,
+ * 2 min ... up to 10 min while it keeps failing. Returns the pause applied in ms (0 = not paused yet).
+ */
+export function noteTrouble(service: string, askedMs?: number, rnd: () => number = Math.random): number {
+  const h = hosts.get(service) ?? newHost();
+  hosts.set(service, h);
+  h.fails++;
+  if (askedMs === undefined && h.fails < OPEN_AFTER) return 0;
+  const base = askedMs ?? Math.min(30_000 * 2 ** h.opens, 600_000);
+  const ms = Math.min(MAX_PAUSE_MS, Math.round(askedMs !== undefined ? base * (1 + 0.1 * rnd()) : base * (0.8 + 0.4 * rnd())));
+  h.opens++;
+  h.fails = 0;
+  h.blockedUntil = Math.max(h.blockedUntil, Date.now() + ms);
+  return ms;
+}
+
+/**
+ * fetch() for a service's own API. Leaves the service alone while it is paused (throws RateLimitedError without sending
+ * anything), and turns a 429, a 5xx, a timeout or a network failure into RateLimitedError after telling the pause logic.
+ * Anything else (200, 404, 401 ...) is returned for the caller to read. Never shape these errors into "not found" or "not playing".
+ */
+export async function upstreamFetch(service: string, url: string, init: RequestInit & { timeoutMs?: number; next?: unknown } = {}): Promise<Response> {
+  const left = coolingDownMs(service);
+  if (left > 0) throw new RateLimitedError(`${service} rate limit (cooling down)`, left);
+  const { timeoutMs, ...rest } = init;
+  let res: Response;
+  try {
+    res = await fetch(url, { ...("next" in rest ? {} : { cache: "no-store" as const }), signal: AbortSignal.timeout(timeoutMs ?? 8000), ...rest });
+  } catch (e) {
+    noteTrouble(service);
+    throw new RateLimitedError(`${service} unreachable (${e instanceof Error ? e.name : "error"})`, coolingDownMs(service) || undefined);
+  }
+  if (res.status === 429 || res.status >= 500) {
+    const asked = parseRetryAfter(res.headers.get("retry-after"));
+    const ms = noteTrouble(service, res.status === 429 ? (asked ?? (Number(process.env.UPSTREAM_PAUSE_MS) || 60_000)) : asked);
+    void res.body?.cancel().catch(() => {});
+    throw new RateLimitedError(`${service} returned ${res.status}`, ms || coolingDownMs(service) || undefined);
+  }
+  noteSuccess(service);
+  return res;
 }

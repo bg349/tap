@@ -1,4 +1,5 @@
 import "server-only";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 /** Bluesky's public AppView: no key needed for public profiles and posts. BLUESKY_API_BASE can point at a mock. */
 const BASE = process.env.BLUESKY_API_BASE ?? "https://public.api.bsky.app/xrpc";
@@ -26,7 +27,7 @@ export interface BskyPost {
 }
 
 async function get<T>(path: string): Promise<T | null> {
-  const res = await fetch(`${BASE}/${path}`, {
+  const res = await upstreamFetch("bluesky", `${BASE}/${path}`, {
     headers: { Accept: "application/json", "User-Agent": "Tap/0.1 (https://github.com/bg349/tap)" },
     cache: "no-store",
     signal: AbortSignal.timeout(8000),

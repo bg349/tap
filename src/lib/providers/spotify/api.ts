@@ -1,6 +1,7 @@
 import "server-only";
 import type { FeedEvent } from "../types";
 import { repeatCount } from "../milestones";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 export const SPOTIFY_STATE_COOKIE = "tap_spotify_state";
 export const spotifyConfigured = () => Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET);
@@ -13,7 +14,7 @@ export function authorizeUrl(base: string, state: string) {
 }
 
 async function token(body: Record<string, string>): Promise<{ access_token: string; refresh_token?: string }> {
-  const res = await fetch("https://accounts.spotify.com/api/token", {
+  const res = await upstreamFetch("spotify", "https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: { Authorization: basic(), "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(body),
@@ -34,7 +35,7 @@ export async function exchangeCode(code: string, base: string) {
 }
 
 async function api<T>(access: string, path: string): Promise<T | null> {
-  const res = await fetch(`https://api.spotify.com/v1${path}`, { headers: { Authorization: `Bearer ${access}` }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+  const res = await upstreamFetch("spotify", `https://api.spotify.com/v1${path}`, { headers: { Authorization: `Bearer ${access}` }, cache: "no-store", signal: AbortSignal.timeout(8000) });
   if (res.status === 204) return null;
   if (!res.ok) throw new Error(`Spotify ${res.status}`);
   return (await res.json()) as T;

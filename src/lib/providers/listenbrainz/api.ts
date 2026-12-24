@@ -1,6 +1,7 @@
 import "server-only";
 import type { FeedEvent } from "../types";
 import { repeatCount } from "../milestones";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 /** ListenBrainz (the open Last.fm alternative): public listens need no key. LISTENBRAINZ_API_BASE can point at a mock. */
 const BASE = process.env.LISTENBRAINZ_API_BASE ?? "https://api.listenbrainz.org/1";
@@ -35,7 +36,7 @@ export interface LbProfile {
 }
 
 async function get<T>(path: string): Promise<T | null> {
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await upstreamFetch("listenbrainz", `${BASE}${path}`, {
     headers: { Accept: "application/json", "User-Agent": UA },
     cache: "no-store",
     signal: AbortSignal.timeout(8000),

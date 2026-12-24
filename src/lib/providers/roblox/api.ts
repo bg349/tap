@@ -1,4 +1,5 @@
 import "server-only";
+import { upstreamFetch } from "@/lib/providers/polite";
 
 /**
  * Roblox public web APIs: no key. Username -> id, profile (description holds the verification
@@ -27,7 +28,7 @@ const needsAuth = (url: string) => url.startsWith(host("badges"));
 async function rb(url: string, init?: RequestInit): Promise<Response> {
   const cookie = process.env.ROBLOX_SECURITY_COOKIE;
   const auth: Record<string, string> = cookie && needsAuth(url) ? { Cookie: `.ROBLOSECURITY=${cookie}` } : {};
-  return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), ...init, headers: { "User-Agent": UA, Accept: "application/json", ...auth, ...(init?.headers ?? {}) } });
+  return upstreamFetch("roblox", url, { ...init, headers: { "User-Agent": UA, Accept: "application/json", ...auth, ...(init?.headers ?? {}) } });
 }
 
 const idCache = new Map<string, number>();

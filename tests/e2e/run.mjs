@@ -97,7 +97,7 @@ export async function main() {
     for (const sv of servers) { try { process.kill(-sv.pid, "SIGTERM"); } catch { /* already gone */ } }
     mock.close();
   }
-  const unexpected = serverLog.split("\n").filter((l) => /⨯|Error:|digest/i.test(l) && !/ECONNREFUSED|\[chesscom\] TypeError: fetch failed/.test(l));
+  const unexpected = serverLog.split("\n").filter((l) => /⨯|Error:|digest/i.test(l) && !/ECONNREFUSED|\[chesscom\] (TypeError: fetch failed|Error: chess.com unreachable)/.test(l));
   if (unexpected.length) { console.log("\nserver errors:\n" + unexpected.slice(0, 15).join("\n")); failures.push(`server logged ${unexpected.length} error line(s)`); }
   console.log(failures.length ? `\nFAILED (${failures.length}):\n - ${failures.join("\n - ")}` : "\nAll checks passed.");
   process.exitCode = failures.length ? 1 : 0;

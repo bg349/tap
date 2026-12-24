@@ -1,4 +1,5 @@
 import "server-only";
+import { RateLimitedError, noteTrouble, upstreamFetch } from "@/lib/providers/polite";
 
 /**
  * Xbox via OpenXBL (https://xbl.io), which has a free tier with no approval:
@@ -11,7 +12,7 @@ const BASE = process.env.XBL_API_BASE ?? "https://xbl.io/api/v2";
 export class XboxConfigError extends Error {}
 export class XboxNotFoundError extends Error {}
 /** OpenXBL's free tier allows 60 requests per 5 minutes; over that it answers {code: 429}. */
-export class XboxRateLimitError extends Error {}
+export class XboxRateLimitError extends RateLimitedError {}
 
 const cache = new Map<string, { at: number; val: unknown }>();
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, keepNull = false): Promise<T> {
@@ -45,25 +46,24 @@ export interface XboxData {
 export const XBOX_SHELVED = false;
 export const xboxEnabled = () => !XBOX_SHELVED && Boolean(process.env.XBL_API_KEY);
 
-/** After OpenXBL says "rate limit", stop calling for a bit (per server instance) so retries and the background sync don't keep refilling its 5-minute window. */
-let blockedUntil = 0;
-
 async function call<T>(path: string, init?: { body: unknown }): Promise<T | null> {
   const key = process.env.XBL_API_KEY;
   if (!key) throw new XboxConfigError("Xbox isn't set up yet.");
-  if (Date.now() < blockedUntil) throw new XboxRateLimitError("OpenXBL rate limit (cooling down)");
-  const res = await fetch(`${BASE}${path}`, {
-    ...(init ? { method: "POST", body: JSON.stringify(init.body) } : {}),
-    headers: { "X-Authorization": key, Accept: "application/json", "Accept-Language": "en-US", ...(init ? { "Content-Type": "application/json" } : {}) },
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
+  let res: Response;
+  try {
+    res = await upstreamFetch("xbox", `${BASE}${path}`, {
+      ...(init ? { method: "POST", body: JSON.stringify(init.body) } : {}),
+      headers: { "X-Authorization": key, Accept: "application/json", "Accept-Language": "en-US", ...(init ? { "Content-Type": "application/json" } : {}) },
+    });
+  } catch (e) {
+    // Same service-wide pause as every other app (Retry-After, spreading retries), under Xbox's own error type.
+    if (e instanceof RateLimitedError && !(e instanceof XboxRateLimitError)) throw new XboxRateLimitError(e.message, e.retryAfterMs);
+    throw e;
+  }
   if (res.status === 404) {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned 404 ${(await res.text().catch(() => "")).slice(0, 200)}`);
     return null;
   }
-  if (res.status === 429) blockedUntil = Date.now() + 90_000;
-  if (res.status === 429) throw new XboxRateLimitError("OpenXBL rate limit");
   if (!res.ok) {
     console.error(`[xbox] OpenXBL ${path.replace(/\/\d{6,}/g, "/:xuid")} returned ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
     throw new Error(`OpenXBL returned ${res.status}`);
@@ -72,9 +72,9 @@ async function call<T>(path: string, init?: { body: unknown }): Promise<T | null
   try {
     const parsed = JSON.parse(text) as { code?: number } | null;
     if (parsed && !Array.isArray(parsed) && parsed.code === 429) {
-      blockedUntil = Date.now() + 90_000;
+      noteTrouble("xbox", 90_000);
       console.error(`[xbox] OpenXBL rate limit hit: ${text.slice(0, 200)}`);
-      throw new XboxRateLimitError("OpenXBL rate limit");
+      throw new XboxRateLimitError("OpenXBL rate limit", 90_000);
     }
     // OpenXBL wraps most replies as {"content": ...}; unwrap so callers see the real payload.
     if (parsed && !Array.isArray(parsed) && "content" in parsed) return (parsed as { content: T }).content;
@@ -194,7 +194,6 @@ export async function conversationText(xuid: string): Promise<string> {
 /** Sends a message from Tap's Xbox account (OpenXBL POST /conversations). True only if OpenXBL accepted it; Xbox privacy settings can still keep it from non-friends, so callers keep a fallback. */
 export async function sendMessage(xuid: string, message: string): Promise<"sent" | "limited" | "failed"> {
   try {
-    blockedUntil = 0; // sending is the user's explicit request, so it goes ahead even during the background cooldown
     const out = await call<unknown>("/conversations", { body: { xuid, message } });
     console.error(`[xbox] send message reply: ${JSON.stringify(out)?.slice(0, 300)}`);
     return out !== null ? "sent" : "failed";
