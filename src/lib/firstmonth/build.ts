@@ -72,7 +72,7 @@ export function buildFirstMonth(
   const zone = isValidTz(tz) ? tz : "UTC";
   const { from, to, elapsedDays } = firstMonthWindow(me.joinedAt, now);
   const inWin = items.filter((i) => { const t = new Date(i.occurredAt).getTime(); return t >= from && t <= to; });
-  const counted = inWin.filter((i) => !isNowPlaying(i.source, i.kind));
+  let counted = inWin.filter((i) => !isNowPlaying(i.source, i.kind));
   if (!counted.length) return null;
 
   const start = dayKey(from, zone);
@@ -81,6 +81,11 @@ export function buildFirstMonth(
   const perDay = new Map<string, number>();
   for (const i of counted) { const k = dayKey(i.occurredAt, zone); perDay.set(k, (perDay.get(k) ?? 0) + 1); }
   const days = Array.from({ length: span }, (_, k) => { const day = addDays(start, k); return { day, n: perDay.get(day) ?? 0 }; });
+  // The 30 x 24 h window can touch a 31st calendar day in the viewer's zone. The squares only show `span` days,
+  // so taps on that extra day are left out of every number, and the totals always match the picture.
+  const shown = new Set(days.map((d) => d.day));
+  counted = counted.filter((i) => shown.has(dayKey(i.occurredAt, zone)));
+  if (!counted.length) return null;
   const active = new Set(days.filter((d) => d.n > 0).map((d) => d.day));
   const best = days.reduce<{ day: string; n: number } | null>((a, d) => (d.n > (a?.n ?? 0) ? d : a), null);
 

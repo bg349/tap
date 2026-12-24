@@ -13,5 +13,9 @@ export function startOfDay(now: number, tz: string): number {
   };
   let t = wall - offset(wall);
   t = wall - offset(t);
+  // Where clocks jump over midnight (Havana, Santiago, the Azores) 00:00 does not exist, and the sum above
+  // lands in the previous day's last hour. Step forward to the first instant that really is today.
+  const today = dayKey(now, tz);
+  for (let i = 0; i < 12 && dayKey(t, tz) !== today; i++) t += 15 * 60_000;
   return t;
 }

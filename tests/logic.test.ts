@@ -305,3 +305,12 @@ test("chess events carry the opening and board when present and still work witho
   assert.equal("opening" in b.payload, false);
   assert.equal("board" in b.payload, false);
 });
+
+test("startOfDay: zones whose clocks skip midnight still start the day inside that day", () => {
+  for (const [tz, at] of [["America/Havana", "2026-03-08T13:17:00Z"], ["America/Santiago", "2026-09-06T13:17:00Z"], ["Atlantic/Azores", "2026-03-29T13:17:00Z"]] as const) {
+    const t = iso(at);
+    const s = startOfDay(t, tz);
+    assert.equal(dayKey(s, tz), dayKey(t, tz), `${tz}: the start of the day is in the day`);
+    assert.notEqual(dayKey(s - 1, tz), dayKey(t, tz), `${tz}: one millisecond earlier is the day before`);
+  }
+});

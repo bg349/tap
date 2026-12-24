@@ -70,3 +70,11 @@ test("a chess month with no wins never gets a 'won' headline", () => {
   const d = buildFirstMonth([5, 5, 5].map((n) => it("chesscom", day(n), "game", { outcome: "loss" })), me, NOW)!;
   assert.ok(!/won/.test(d.line));
 });
+
+test("taps on a 31st calendar day (time zones) are not counted when the squares stop at 30", () => {
+  const tz = "Pacific/Honolulu";
+  const mk = (at: string) => it("chesscom", at, "game");
+  const d = buildFirstMonth([mk("2026-11-02T00:00:00Z"), mk("2026-12-01T18:00:00Z"), mk("2026-11-15T20:00:00Z")], { ...me, joinedAt: "2026-11-01T22:00:00Z" }, Date.parse("2026-12-31T00:00:00Z"), tz)!;
+  assert.equal(d.days.reduce((a, x) => a + x.n, 0), d.taps);
+  assert.equal(d.taps, 2);
+});
