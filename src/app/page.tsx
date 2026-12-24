@@ -17,7 +17,7 @@ const providers = allProviders.filter((p) =>
   : p.id === "twitch" ? twitchEnabled()
   : !isShelved(p.id));
 // Best-known apps first, so a stranger sees names they recognise before the rest.
-const FAMOUS = ["steam", "xbox", "roblox", "twitch", "youtube", "chesscom", "lichess", "letterboxd", "duolingo"];
+const FAMOUS = ["steam", "xbox", "roblox", "twitch", "chesscom", "lichess", "letterboxd", "duolingo"];
 const rank = (id: string) => { const i = FAMOUS.indexOf(id); return i < 0 ? FAMOUS.length : i; };
 providers.sort((a, b) => rank(a.id) - rank(b.id));
 import { ProviderIcon } from "@/components/ProviderIcon";

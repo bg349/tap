@@ -5,6 +5,8 @@ export const SHELVED_SOURCES: readonly string[] = ["reddit", "github", ...(proce
   // Ben (2 Dec): anime and coding apps are off for now, whatever any setting says. Existing links stay in the
   // database untouched; to bring one back, remove it from this line.
   "anilist", "hackernews", "codeforces",
+  // Ben (24 Dec): YouTube only shows uploads, which few friends post. Hidden until liked videos (needs Google sign-in) exist.
+  "youtube",
   // Last.fm now needs a paid (Pro) API key, so it is off until LASTFM_ENABLED=1.
   ...(process.env.LASTFM_ENABLED === "1" ? [] : ["lastfm"])];
 export const isShelved = (id: string) => SHELVED_SOURCES.includes(id);
