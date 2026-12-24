@@ -13,7 +13,7 @@ import { DeleteItemButton } from "./DeleteItemButton";
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 /** One activity post: who, what they did, when, the provider's own rendering, and reactions. */
-export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "", common }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string; common?: string | null }) {
+export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "", common, openThread = false }: { post: FeedPost; now: number; index?: number; isMe?: boolean; viewerId?: string; common?: string | null; openThread?: boolean }) {
   const post = settle(raw, now);
   const provider = getProvider(post.source);
   const accent = provider?.accent ?? "var(--draw)";
@@ -60,7 +60,7 @@ export function PostCard({ post: raw, now, index = 0, isMe = false, viewerId = "
       <div className="mt-3">
         <ReactionBar itemId={post.id} reactions={post.reactions} />
       </div>
-      <Comments itemId={post.id} ownerId={post.author.id} viewerId={viewerId} initialCount={post.commentCount} />
+      <Comments itemId={post.id} ownerId={post.author.id} viewerId={viewerId} initialCount={post.commentCount} latest={post.latestComment} startOpen={openThread} />
     </article>
   );
 }

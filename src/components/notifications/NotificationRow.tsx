@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Avatar } from "@/components/feed/Avatar";
+import { addComment } from "@/lib/social/comments";
 import { markNotificationRead } from "@/lib/notifications/actions";
 import { acceptFriendRequest, removeFriendship } from "@/lib/social/actions";
 import { joinInPhrase, tapBackPhrase } from "@/lib/notifications/join";
@@ -20,6 +21,7 @@ export interface RowData {
   emoji: string | null;
   detail?: string | null;
   itemTitle: string | null;
+  itemId?: string | null;
   pendingFriendshipId: string | null;
 }
 
@@ -27,6 +29,58 @@ function tapcapMilestone(detail?: string | null): string | null {
   const ms = /^milestone:(\d+)$/.exec(detail ?? "");
   const m = ms ? milestoneFor(Number(ms[1])) : null;
   return m ? `${m.emoji} TapCap No. ${m.n}, ${m.label.toLowerCase()}.` : null;
+}
+
+/** One-line reply to a comment, sent as a comment on the same post. */
+function QuickReply({ n, run }: { n: RowData; run: (fn: () => Promise<unknown>) => void }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(`@${n.handle} `);
+  const [state, setState] = useState<"idle" | "sent" | string>("idle");
+  const [pending, start] = useTransition();
+  if (!n.itemId) return null;
+  if (state === "sent")
+    return (
+      <p className="mt-2 text-sm text-[var(--muted)]">
+        Sent ✓ <Link href={`/p/${n.itemId}`} className="font-semibold text-[var(--brand-text)] hover:underline">See the thread</Link>
+      </p>
+    );
+  if (!open)
+    return (
+      <div className="mt-2 flex gap-2 text-sm">
+        <button type="button" onClick={() => setOpen(true)} className="h-9 rounded-full border border-[var(--border)] px-4 font-semibold">Reply</button>
+        <Link href={`/p/${n.itemId}`} className="inline-flex h-9 items-center rounded-full px-3 text-[var(--muted)] hover:bg-[var(--surface-2)]">Open post</Link>
+      </div>
+    );
+  const send = (e: React.FormEvent) => {
+    e.preventDefault();
+    const body = text.trim();
+    if (pending || body.length <= n.handle.length + 1) return;
+    start(async () => {
+      const res = await addComment(n.itemId!, body);
+      if (res.error) setState(res.error);
+      else {
+        setState("sent");
+        run(() => markNotificationRead(n.id));
+      }
+    });
+  };
+  return (
+    <form onSubmit={send} className="mt-2">
+      <div className="flex items-end gap-2">
+        <textarea
+          ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }}
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, 500))}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send(e); }}
+          rows={2}
+          aria-label={`Reply to ${n.name}`}
+          className="min-h-10 flex-1 resize-none rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm outline-none focus:border-[var(--brand)]"
+        />
+        <button type="submit" disabled={pending || text.trim().length <= n.handle.length + 1} className="h-10 rounded-full bg-[var(--brand)] px-4 text-sm font-semibold text-[var(--brand-ink)] disabled:opacity-40">Send</button>
+      </div>
+      {state !== "idle" && <p role="alert" className="mt-1 text-xs text-[var(--brand-text)]">{state}</p>}
+    </form>
+  );
 }
 
 export function NotificationRow({ n }: { n: RowData }) {
@@ -66,6 +120,10 @@ export function NotificationRow({ n }: { n: RowData }) {
           </Link>{" "}
           {text} <span className="whitespace-nowrap text-sm text-[var(--muted)]">{n.ago}</span>
         </p>
+        {n.type === "comment" && <QuickReply n={n} run={run} />}
+        {n.type === "reaction" && n.itemId && (
+          <Link href={`/p/${n.itemId}`} className="mt-1.5 inline-block text-sm font-semibold text-[var(--brand-text)] hover:underline">Open post</Link>
+        )}
         {n.type === "friend_request" && n.pendingFriendshipId && (
           <div className="mt-2.5 flex gap-2">
             <button

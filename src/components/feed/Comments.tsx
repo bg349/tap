@@ -31,8 +31,8 @@ const toComment = (r: Row): Comment => ({
 });
 
 /** Comment button plus a short thread under a card. Loads and goes live only once opened. */
-export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: string; ownerId: string; viewerId: string; initialCount: number }) {
-  const [open, setOpen] = useState(false);
+export function Comments({ itemId, ownerId, viewerId, initialCount, latest, startOpen = false }: { itemId: string; ownerId: string; viewerId: string; initialCount: number; latest?: { name: string; body: string } | null; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [items, setItems] = useState<Comment[] | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -106,6 +106,16 @@ export function Comments({ itemId, ownerId, viewerId, initialCount }: { itemId: 
         <span aria-hidden>💬</span>
         {count > 0 ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comment"}
       </button>
+      {!open && latest && count > 0 && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-1 block w-full truncate rounded-xl bg-[var(--surface-2)] px-3 py-2 text-left text-sm"
+          aria-label={`Latest comment from ${latest.name}. Open the thread to reply`}
+        >
+          <span className="font-semibold">{latest.name.split(" ")[0]}</span> <span className="text-[var(--muted)]">{latest.body}</span>
+        </button>
+      )}
       {open && (
         <div className="mt-2 space-y-3 border-t border-[var(--border)] pt-3">
           {items === null && <p className="text-sm text-[var(--muted)]">Loading…</p>}

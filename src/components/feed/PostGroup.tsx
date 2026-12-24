@@ -53,7 +53,7 @@ export function PostGroup({ posts: rawPosts, now, index = 0, isMe = false, viewe
       <div className="mt-3">
         <ReactionBar itemId={newest.id} reactions={newest.reactions} />
       </div>
-      <Comments itemId={newest.id} ownerId={newest.author.id} viewerId={viewerId} initialCount={newest.commentCount} />
+      <Comments itemId={newest.id} ownerId={newest.author.id} viewerId={viewerId} initialCount={newest.commentCount} latest={newest.latestComment} />
       {!music && (
       <GroupToggle count={posts.length} flat>
         {posts.map((p) => (

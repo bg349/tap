@@ -84,7 +84,7 @@ async function Notifications() {
     const b = bucketOf(n.createdAt, now, tz);
     const row: RowData = {
       id: n.id, type: n.type, read: n.read, ago: timeAgo(n.createdAt, now), name: n.actor.displayName, avatarUrl: n.actor.avatarUrl,
-      handle: n.actor.handle, emoji: n.emoji, detail: n.detail, itemTitle: n.itemTitle, pendingFriendshipId: n.pendingFriendshipId,
+      handle: n.actor.handle, emoji: n.emoji, detail: n.detail, itemTitle: n.itemTitle, itemId: n.itemId, pendingFriendshipId: n.pendingFriendshipId,
     };
     groups.set(b, [...(groups.get(b) ?? []), row]);
   }

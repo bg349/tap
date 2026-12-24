@@ -11,6 +11,8 @@ export interface FeedPost extends FeedItem {
   author: { id: string; handle: string; displayName: string; avatarUrl: string | null; streak: number };
   reactions: { emoji: string; count: number; mine: boolean }[];
   commentCount: number;
+  /** Newest comment, shown as a one-line teaser under the card so a thread is visible without opening it. */
+  latestComment?: { name: string; body: string } | null;
   /** The author linked this app by typing the username and hasn't proven it yet (shown as a small "Unverified" tag). */
   unverified?: boolean;
 }
@@ -31,7 +33,7 @@ interface Row {
 export async function loadPosts(
   supabase: SupabaseClient,
   viewerId: string,
-  opts: { userId?: string; userIds?: string[]; limit?: number } = {},
+  opts: { userId?: string; userIds?: string[]; itemId?: string; limit?: number } = {},
 ): Promise<FeedPost[]> {
   return (await loadPostsPage(supabase, viewerId, opts)).posts;
 }
@@ -40,7 +42,7 @@ export async function loadPosts(
 export async function loadPostsPage(
   supabase: SupabaseClient,
   viewerId: string,
-  opts: { userId?: string; userIds?: string[]; limit?: number } = {},
+  opts: { userId?: string; userIds?: string[]; itemId?: string; limit?: number } = {},
 ): Promise<{ posts: FeedPost[]; more: boolean }> {
   const limit = opts.limit ?? 40;
   let q = supabase
@@ -48,6 +50,7 @@ export async function loadPostsPage(
     .select("id,user_id,source,kind,title,detail,payload,occurred_at,profiles!items_user_id_fkey(handle,display_name,avatar_url)").not("source", "in", SHELVED_IN)
     .order("occurred_at", { ascending: false })
     .limit(limit + 1);
+  if (opts.itemId) q = q.eq("id", opts.itemId);
   if (opts.userId) q = q.eq("user_id", opts.userId);
   if (opts.userIds) {
     if (!opts.userIds.length) return { posts: [], more: false };
@@ -64,11 +67,21 @@ export async function loadPostsPage(
     .select("item_id,user_id,emoji")
     .in("item_id", rows.map((r) => r.id));
   // Comment counts (zero if the comments table isn't there yet).
-  const { data: cm } = await supabase.from("comments").select("item_id").in("item_id", rows.map((r) => r.id));
+  const { data: cm } = await supabase
+    .from("comments")
+    .select("item_id,body,created_at,profiles!comments_user_id_fkey(display_name)")
+    .in("item_id", rows.map((r) => r.id))
+    .order("created_at", { ascending: false })
+    .returns<{ item_id: string; body: string; created_at: string; profiles: { display_name: string } | null }[]>();
   const { data: caps } = await supabase.from("item_captions").select("item_id,body").in("item_id", rows.map((r) => r.id));
   const captions = new Map<string, string>((caps ?? []).map((c: { item_id: string; body: string }) => [c.item_id, c.body]));
   const commentCounts = new Map<string, number>();
-  for (const c of cm ?? []) commentCounts.set(c.item_id, (commentCounts.get(c.item_id) ?? 0) + 1);
+  const latest = new Map<string, { name: string; body: string }>();
+  for (const c of cm ?? []) {
+    commentCounts.set(c.item_id, (commentCounts.get(c.item_id) ?? 0) + 1);
+    // Rows arrive newest first, so the first one seen per item is the latest.
+    if (!latest.has(c.item_id)) latest.set(c.item_id, { name: c.profiles?.display_name ?? "Someone", body: c.body });
+  }
   const byItem = new Map<string, { emoji: string; user_id: string }[]>();
   for (const r of rx ?? []) {
     const list = byItem.get(r.item_id) ?? [];
@@ -100,6 +113,7 @@ export async function loadPostsPage(
         streak: streaks.get(r.user_id)?.overall.current ?? 0,
       },
       commentCount: commentCounts.get(r.id) ?? 0,
+      latestComment: latest.get(r.id) ?? null,
       unverified: unverified.has(`${r.user_id}:${r.source}`) || undefined,
       reactions: [
         ...new Set([...REACTION_EMOJI, ...list.map((x) => x.emoji)]),

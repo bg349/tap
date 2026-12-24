@@ -10,6 +10,7 @@ export interface NotificationView {
   emoji: string | null;
   detail: string | null;
   itemTitle: string | null;
+  itemId: string | null;
   /** For friend requests: the request is still waiting for an answer. */
   pendingFriendshipId: string | null;
 }
@@ -59,6 +60,7 @@ export async function loadNotifications(supabase: SupabaseClient, limit = 60): P
       actor: { handle: a.handle as string, displayName: a.display_name as string, avatarUrl: (a.avatar_url as string | null) ?? null },
       emoji: r.emoji,
       detail: r.detail,
+      itemId: r.item_id && byItem.has(r.item_id) ? r.item_id : null,
       itemTitle: r.item_id ? (byItem.get(r.item_id) ?? null) : null,
       pendingFriendshipId: r.friendship_id && stillPending.has(r.friendship_id) ? r.friendship_id : null,
     }];
