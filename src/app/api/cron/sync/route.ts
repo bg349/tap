@@ -12,6 +12,11 @@ const PER_ACCOUNT_MS = 8000;
 /** Stop starting new accounts after this, so the 60 second function limit never cuts a run off half way. */
 const DEADLINE_MS = 42_000;
 
+/** Apps whose data changes slowly: in the background they are read at most this often (also enforced in SQL once pending-sql/linked_apps_sync.sql is run). Kept per server instance. */
+const SLOW_SOURCES = new Set(["duolingo", "letterboxd", "hackernews", "codeforces", "anilist", "github", "reddit", "youtube", "bluesky", "mastodon", "hevy"]);
+const SLOW_MS = 10 * 60_000;
+const lastRan = new Map<string, number>();
+
 interface Due {
   user_id: string;
   source: string;
@@ -65,6 +70,12 @@ export async function GET(req: NextRequest) {
           continue;
         }
         if (await isBlocked(d.source)) { stats.skipped++; continue; } // service said "slow down": leave the account due, no failure recorded
+        if (SLOW_SOURCES.has(d.source)) {
+          const key = `${d.user_id}:${d.source}`;
+          if (Date.now() - (lastRan.get(key) ?? 0) < SLOW_MS) { stats.skipped++; continue; }
+          lastRan.set(key, Date.now());
+          if (lastRan.size > 5000) lastRan.delete(lastRan.keys().next().value as string);
+        }
         let recent: PriorItem[] = [];
         if (provider.wantsContext) {
           const { data: ctx } = await db.rpc("play_context", { p_secret: secret, target: d.user_id, p_source: d.source });

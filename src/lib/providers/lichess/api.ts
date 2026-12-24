@@ -1,9 +1,9 @@
 import "server-only";
 import { boardOf, openingFromName } from "../chesscom/extras";
+import { politeGet } from "../polite";
 
 /** Lichess public API: no key needed. LICHESS_API_BASE can point at a mock for local testing. */
 const BASE = process.env.LICHESS_API_BASE ?? "https://lichess.org/api";
-const UA = "Tap/0.1 (https://github.com/bg349/tap)";
 
 export interface LichessProfile {
   username: string;
@@ -35,12 +35,19 @@ export interface LichessGame {
   board: string | null;
 }
 
-async function get(path: string, accept = "application/json") {
-  return fetch(`${BASE}${path}`, {
-    headers: { Accept: accept, "User-Agent": UA },
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
+/** Lichess asks for one request at a time and a full minute of quiet after a 429; politeGet does both and reuses recent answers. */
+async function get(path: string, accept = "application/json", ttlMs = 0) {
+  const r = await politeGet("lichess", `${BASE}${path}`, { accept, ttlMs, gapMs: 600, cooldownMs: 60_000, timeoutMs: 8000 });
+  return { status: r.status, ok: r.status >= 200 && r.status < 300, json: async () => JSON.parse(r.body) as unknown, text: async () => r.body };
+}
+
+/** When each player's newest game ended (ms), so quiet players are checked less often. */
+const newestGame = new Map<string, number>();
+function gamesTtl(username: string): number {
+  const t = newestGame.get(username.toLowerCase());
+  if (!t) return 0;
+  const idle = Date.now() - t;
+  return idle < 6 * 3600_000 ? 45_000 : idle < 3 * 86400_000 ? 180_000 : 600_000;
 }
 
 /** Public profile, or null if no such account (or it was closed). */
@@ -76,7 +83,7 @@ export async function fetchLichessProfile(username: string): Promise<LichessProf
 
 /** True while they are in the middle of a game. */
 export async function fetchPlaying(username: string): Promise<boolean> {
-  const res = await get(`/users/status?ids=${encodeURIComponent(username)}`).catch(() => null);
+  const res = await get(`/users/status?ids=${encodeURIComponent(username)}`, "application/json", 20_000).catch(() => null);
   if (!res?.ok) return false;
   const body = (await res.json().catch(() => null)) as { playing?: boolean }[] | null;
   return Boolean(body?.[0]?.playing);
@@ -84,8 +91,8 @@ export async function fetchPlaying(username: string): Promise<boolean> {
 
 /** Recent finished games, newest first. */
 export async function fetchRecentGames(username: string, sinceMs: number, max = 30): Promise<LichessGame[]> {
-  const qs = new URLSearchParams({ max: String(max), since: String(sinceMs), moves: "false", tags: "false", opening: "true", lastFen: "true", sort: "dateDesc" });
-  const res = await get(`/games/user/${encodeURIComponent(username)}?${qs}`, "application/x-ndjson");
+  const qs = new URLSearchParams({ max: String(max), since: String(Math.floor(sinceMs / 3600_000) * 3600_000), moves: "false", tags: "false", opening: "true", lastFen: "true", sort: "dateDesc" });
+  const res = await get(`/games/user/${encodeURIComponent(username)}?${qs}`, "application/x-ndjson", gamesTtl(username));
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(`Lichess returned ${res.status}`);
   const me = username.toLowerCase();
@@ -118,5 +125,7 @@ export async function fetchRecentGames(username: string, sinceMs: number, max = 
       board: boardOf(g.lastFen),
     });
   }
+  const newest = Math.max(0, ...games.map((g) => g.endedAt));
+  if (newest) newestGame.set(me, newest);
   return games;
 }

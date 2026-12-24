@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { politeGet } from "../polite";
 import type { ProviderResult } from "../types";
 import { boardOf, openingFromChesscom } from "./extras";
 
@@ -8,7 +9,6 @@ import { boardOf, openingFromChesscom } from "./extras";
  * CHESSCOM_API_BASE can point at a mock server for local testing.
  */
 const API_BASE = process.env.CHESSCOM_API_BASE ?? "https://api.chess.com/pub";
-const USER_AGENT = "Tap/0.1 (profile aggregator; https://github.com/bg349/tap)";
 
 // ---------- Raw API shapes (only the fields we use) ----------
 
@@ -117,14 +117,40 @@ export interface ChessData {
 
 export class NotFoundError extends Error {}
 
-export async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    signal: AbortSignal.timeout(5000),
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-  });
-  if (res.status === 404 || res.status === 410) throw new NotFoundError(path);
-  if (!res.ok) throw new Error(`chess.com ${res.status} for ${path}`);
-  return (await res.json()) as T;
+export async function getJson<T>(path: string, ttlMs = 0): Promise<T> {
+  // One request at a time, repeats answered from memory or by a 304, and a pause after a 429 (see ../polite.ts).
+  const r = await politeGet("chess.com", `${API_BASE}${path}`, { accept: "application/json", ttlMs, gapMs: 300, cooldownMs: 120_000 });
+  if (r.status === 404 || r.status === 410) throw new NotFoundError(path);
+  if (r.status < 200 || r.status >= 300) throw new Error(`chess.com ${r.status} for ${path}`);
+  return JSON.parse(r.body) as T;
+}
+
+/** When each player's newest game ended (unix seconds), so quiet players are checked less often. */
+const newestGame = new Map<string, number>();
+export function noteNewestGame(username: string, endTimes: number[]) {
+  const t = Math.max(0, ...endTimes);
+  if (t) newestGame.set(username.toLowerCase(), t);
+  if (newestGame.size > 500) newestGame.delete(newestGame.keys().next().value as string);
+}
+/** How long this month's games may be reused: a minute or so for someone playing today, much longer for someone who has gone quiet. */
+export function currentMonthTtl(username: string, nowSec = Date.now() / 1000): number {
+  const t = newestGame.get(username.toLowerCase());
+  if (!t) return 0;
+  const idle = nowSec - t;
+  return idle < 6 * 3600 ? 45_000 : idle < 3 * 86400 ? 180_000 : 600_000;
+}
+
+/** Games for one calendar month (UTC), or [] when chess.com has none. Past months never change, so they are kept for hours. */
+export async function fetchMonth(username: string, back: number, now = new Date()): Promise<RawGame[]> {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
+  const path = `/player/${encodeURIComponent(username)}/games/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  try {
+    const m = await getJson<{ games?: RawGame[] }>(path, back === 0 ? currentMonthTtl(username) : 6 * 3600_000);
+    return m.games ?? [];
+  } catch (e) {
+    if (e instanceof NotFoundError) return [];
+    throw e;
+  }
 }
 
 const DRAW_RESULTS = new Set([
@@ -164,17 +190,13 @@ export function toGame(raw: RawGame, username: string): ChessGame {
 }
 
 async function fetchRecentGames(username: string, limit: number): Promise<ChessGame[]> {
-  const { archives } = await getJson<{ archives: string[] }>(
-    `/player/${username}/games/archives`,
-  );
   const games: RawGame[] = [];
   // Walk back month by month (newest first) until we have enough games.
-  for (let i = archives.length - 1; i >= 0 && i >= archives.length - 3; i--) {
-    const monthPath = archives[i].replace(/^.*\/pub/, "");
-    const month = await getJson<{ games: RawGame[] }>(monthPath);
-    games.push(...month.games.filter((g) => g.rules === "chess"));
+  for (let back = 0; back < 3; back++) {
+    games.push(...(await fetchMonth(username, back)).filter((g) => g.rules === "chess"));
     if (games.length >= limit) break;
   }
+  noteNewestGame(username, games.map((g) => g.end_time));
   return games
     .sort((a, b) => b.end_time - a.end_time)
     .slice(0, limit)
@@ -191,8 +213,8 @@ export async function fetchChessAccount(username: string): Promise<ProviderResul
   "use cache";
   try {
     const [player, stats] = await Promise.all([
-      getJson<RawPlayer>(`/player/${username}`),
-      getJson<RawStats>(`/player/${username}/stats`),
+      getJson<RawPlayer>(`/player/${username}`, 60_000),
+      getJson<RawStats>(`/player/${username}/stats`, 60_000),
     ]);
     // Recent games are a nice-to-have; don't fail the whole card on them.
     const recentGames = await fetchRecentGames(username, 10).catch(() => []);

@@ -1,5 +1,5 @@
 import type { FeedEvent } from "../types";
-import { NotFoundError, getJson, toGame, type ChessGame, type RawGame } from "./api";
+import { NotFoundError, fetchMonth, noteNewestGame, toGame, type ChessGame, type RawGame } from "./api";
 
 /** How far back the first sync looks, so a new link doesn't flood the feed. */
 const WINDOW_DAYS = 7;
@@ -92,15 +92,13 @@ export function eventsFromGames(games: ChessGame[], now = Date.now() / 1000): Fe
   return events.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, MAX_EVENTS);
 }
 
-/** Last two months of games -> feed events. Throws if chess.com is unreachable, so the caller retries later. */
+/** This month and last month of games -> feed events. Throws if chess.com is unreachable, so the caller retries later. */
 export async function fetchChessEvents(username: string): Promise<FeedEvent[]> {
   try {
-    const { archives } = await getJson<{ archives: string[] }>(`/player/${username}/games/archives`);
     const raw: RawGame[] = [];
-    for (const archive of archives.slice(-2)) {
-      const month = await getJson<{ games: RawGame[] }>(archive.replace(/^.*\/pub/, ""));
-      raw.push(...month.games.filter((g) => g.rules === "chess"));
-    }
+    // Last month never changes (kept for hours); this month is re-read as often as the player's recent activity deserves.
+    for (const back of [1, 0]) raw.push(...(await fetchMonth(username, back)).filter((g) => g.rules === "chess"));
+    noteNewestGame(username, raw.map((g) => g.end_time));
     return eventsFromGames(raw.map((g) => toGame(g, username.toLowerCase())));
   } catch (err) {
     if (err instanceof NotFoundError) return [];
