@@ -34,7 +34,7 @@ import { anilistEnabled } from "@/lib/providers/anilist";
 
 export const metadata: Metadata = { title: "Account · Tap" };
 
-export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
+export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; signin?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
   return (
     <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -73,10 +73,10 @@ function toView(row: Row | undefined, failing = false): LinkView {
   };
 }
 
-async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
+async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; signin?: string; xbox?: string; spotify?: string; tour?: string; find?: string; wordle?: string; m?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { steam: steamResult, xbox: xboxResult, spotify: spotifyResult, tour, find, wordle: wordleKind, m: wordleMsg } = await searchParams;
+  const { steam: steamResult, signin: signinResult, xbox: xboxResult, spotify: spotifyResult, tour, find, wordle: wordleKind, m: wordleMsg } = await searchParams;
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -118,7 +118,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
   const chess = view("chesscom");
 
   const vc = (source: Parameters<typeof VerifyCard>[0]["source"], icon: React.ReactNode, blurb?: string) => (
-    <VerifyCard masterPaused={masterPaused} source={source} view={view(source)} icon={icon} blurb={blurb} instant={isInstantSource(source)} />
+    <VerifyCard masterPaused={masterPaused} source={source} view={view(source)} icon={icon} blurb={blurb} instant={isInstantSource(source)} signinResult={signinResult} />
   );
   const apps: AppItem[] = [
     { id: "chesscom", name: "Chess.com", category: "Chess & board", node: <VerifyCard instant={isInstantSource("chesscom")} masterPaused={masterPaused} source="chesscom" view={chess} icon={<ProviderIcon source="chesscom" className="size-7" />} /> },

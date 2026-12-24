@@ -24,7 +24,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Do you need my passwords?",
-    a: "No. Tap never asks for the password of any app you link. It reads only what those apps already show publicly about an account, and " + (INSTANT ? "friends see an app you typed in as Unverified until you prove it is yours" : "nothing is shown to anyone until you have proved the account is yours") + ". A few apps are different: Hevy needs the key you give us, and Spotify and Steam use their own sign-in pages. Those keys and tokens are kept private and never shown to anyone.",
+    a: "No. Tap never asks for the password of any app you link. It reads only what those apps already show publicly about an account, and " + (INSTANT ? "friends see an app you typed in as Unverified until you prove it is yours" : "nothing is shown to anyone until you have proved the account is yours") + ". A few apps are different: Hevy needs the key you give us, and Spotify, Steam, Xbox, Lichess and Mastodon can be proved by signing in on their own pages (Tap learns only your username and keeps no access afterwards). Those keys and tokens are kept private and never shown to anyone.",
   },
   {
     q: "Who can see what?",

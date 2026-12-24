@@ -3,11 +3,12 @@
 import { useActionState, type ReactNode } from "react";
 import { button, card, input, label } from "@/components/ui";
 import { checkVerification, proveClaim, startVerification, unlinkAccount } from "@/lib/verification/actions";
-import { CODE_SERVICES, type CodeSource, type LinkView } from "@/lib/verification/config";
+import { CODE_SERVICES, isOneTap, type CodeSource, type LinkView } from "@/lib/verification/config";
 import { AudienceToggle } from "./AudienceToggle";
 import { PauseToggle } from "./PauseControls";
 import { FirstLinkPayoff } from "./FirstLinkPayoff";
 import { ProofPanel } from "./ProofPanel";
+import { OneTap } from "./OneTap";
 
 export function StatusBadge({ status }: { status: LinkView["status"] }) {
   const map = {
@@ -58,7 +59,7 @@ export function Unlink({ source }: { source: string }) {
 }
 
 /** One card per service. Walks through: Not linked → Pending verification → Verified / Failed. */
-export function VerifyCard({ source, view, icon, blurb, masterPaused = false, signIn, tap, instant = false }: { instant?: boolean; tap?: string | null; signIn?: { href: string; result?: string }; source: CodeSource; view: LinkView; icon: ReactNode; blurb?: string; masterPaused?: boolean }) {
+export function VerifyCard({ source, view, icon, blurb, masterPaused = false, signIn, tap, instant = false, signinResult }: { signinResult?: string; instant?: boolean; tap?: string | null; signIn?: { href: string; result?: string }; source: CodeSource; view: LinkView; icon: ReactNode; blurb?: string; masterPaused?: boolean }) {
   const svc = CODE_SERVICES[source];
   const [startState, startAction, starting] = useActionState(startVerification, undefined);
   const [checkState, checkAction, checking] = useActionState(checkVerification, undefined);
@@ -111,6 +112,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
               <Msg state={proveState} />
             </form>
           )}
+          {claimed && isOneTap(source) && !view.code && <OneTap source={source} result={signinResult} upgrade />}
           {claimed && proofPanel}
           {justLinked && <FirstLinkPayoff key={justLinked.notice} appName={svc.name} preview={justLinked.preview ?? []} inviteUrl={justLinked.inviteUrl ?? null} />}
           {view.failing && !view.paused && !masterPaused && (
@@ -145,7 +147,13 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
           </div>
         ) : (
         <>
-          <form action={startAction} className="mt-5">
+          {isOneTap(source) && (
+            <>
+              <OneTap source={source} result={signinResult} />
+              <p className="mt-5 text-center text-xs text-[var(--muted)]">or use a code</p>
+            </>
+          )}
+          <form action={startAction} className={isOneTap(source) ? "mt-3" : "mt-5"}>
             <input type="hidden" name="source" value={source} />
             <label htmlFor={`acct-${source}`} className={label}>{svc.accountLabel}</label>
             <div className="mt-2 flex flex-col gap-2">
@@ -159,7 +167,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
                 defaultValue={startState?.values?.account ?? view.account ?? ""}
                 className={input}
               />
-              <button type="submit" disabled={starting} className={button}>
+              <button type="submit" disabled={starting} className={isOneTap(source) ? "h-11 rounded-full border border-[var(--border)] px-5 text-sm font-medium disabled:opacity-50" : button}>
                 {starting ? "Working…" : source === "xbox" ? "Link gamertag" : instant ? "Link account" : pending ? "Get a new code" : "Get a code"}
               </button>
             </div>

@@ -209,6 +209,10 @@ export const CODE_SERVICES: Record<CodeSource, CodeService> = {
   },
 };
 
+/** Apps that can also be proven by signing in with the app itself (no code to paste). Needs no key or approval. */
+export type OneTapSource = "lichess" | "mastodon";
+export const isOneTap = (s: string): s is OneTapSource => s === "lichess" || s === "mastodon";
+
 export const isCodeSource = (s: string): s is CodeSource => s in CODE_SERVICES;
 
 /** "claimed" = linked by typing the username: working and shown to friends marked Unverified, until the owner proves it. */
