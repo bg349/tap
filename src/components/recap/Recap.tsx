@@ -23,7 +23,7 @@ export function RecapCard({ recap, range, handle, name, isSelf }: { recap: Recap
   if (recap.films.count) tiles.push({ big: `${recap.films.count} film${recap.films.count > 1 ? "s" : ""}`, small: recap.films.titles[0] ?? "Watched" });
   if (recap.reddit) tiles.push({ big: `${recap.reddit.posts + recap.reddit.comments} on Reddit`, small: `${recap.reddit.posts} posts · ${recap.reddit.comments} comments` });
   if (recap.duolingo?.streak) tiles.push({ big: `${recap.duolingo.streak}-day streak`, small: "Duolingo" });
-  if (!tiles.length) tiles.push({ big: `${recap.total} ${recap.total === 1 ? "tap" : "taps"}`, small: `${recap.activeDays} active days` });
+  if (!tiles.length) tiles.push({ big: `${recap.total} ${recap.total === 1 ? "tap" : "taps"}`, small: `${recap.activeDays} active ${recap.activeDays === 1 ? "day" : "days"}` });
 
   const share: ShareData = { name, handle, label, lines: tiles };
 

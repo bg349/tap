@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Logo } from "@/components/Logo";
+import { Logo, PageHead } from "@/components/Logo";
 import { card } from "@/components/ui";
 import { fetchPlayer } from "@/lib/providers/steam/api";
 import { instantLinkEnabled, isInstantSource } from "@/lib/verification/instant";
@@ -166,10 +166,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
           ← Back to the tour
         </Link>
       )}
-      <h1 className="mt-14 text-4xl leading-[1.05] font-semibold tracking-tight">
-        Link accounts
-      </h1>
-      <p className="mt-4 max-w-xl text-[var(--muted)]">
+      <PageHead icon="link" title="Link accounts" />
+      <p className="page-sub">
         {instantLinkEnabled() ? "Type your username and it links in seconds. Friends see it marked Unverified until you prove it's yours, and you choose who sees it." : "Prove each account is really yours, then choose who sees it."} Signed in as {user.email}. Edit your name, photo and bio on your <Link href="/profile?edit=1" className="underline underline-offset-4">Profile</Link>.
       </p>
       {["chesscom", "lastfm", "letterboxd", "lichess", "duolingo", ...(isShelved("reddit") ? [] : ["reddit"]), ...(isShelved("github") ? [] : ["github"]), "roblox", ...(anilistEnabled() ? ["anilist"] : []), ...(isShelved("bluesky") ? [] : ["youtube", "bluesky", "hackernews", "codeforces", "listenbrainz", "mastodon"]), ...(twitchEnabled() ? ["twitch"] : []), "steam", ...(xboxEnabled() ? ["xbox"] : [])].some(legacy) && (

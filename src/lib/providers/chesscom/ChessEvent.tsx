@@ -60,7 +60,7 @@ export function ChessEvent({ item }: { item: FeedItem }) {
         </span>
       }
       title={<span className="inline-flex flex-wrap items-center gap-2">{item.title}<ModeBadge mode={p.timeClass} /><StreakBadge streak={p.streak} /></span>}
-      sub={`${word} by ${resultWord(String(p.result ?? ""))} · vs ${p.opponentRating}`}
+      sub={`${word} by ${resultWord(String(p.result ?? ""))}${p.opponentRating != null ? ` · vs ${p.opponentRating}` : ""}`}
       trailing={
         <div className="text-right leading-tight">
           <div className="text-lg font-extrabold tabular-nums">{p.rating}</div>

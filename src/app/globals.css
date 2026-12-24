@@ -371,7 +371,7 @@ nav.tabbar a[aria-current="page"] { filter: drop-shadow(0 0 8px color-mix(in srg
   display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 1rem; flex: none; color: #fff;
   background: var(--grad-brand); box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--brand) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.4);
 }
-.page-head h1 { font-size: 2rem; line-height: 1; margin: 0; }
+.page-head h1 { font-size: clamp(1.45rem, 6.4vw, 2rem); line-height: 1; margin: 0; }
 .page-sub { margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); max-width: 32rem; }
 
 /* Gradient + glow primitives. */
@@ -449,9 +449,7 @@ html[data-calm] .streak-ui { display: none !important; }
   }
 }
 
-/* On desktop the sidebar already shows the logo, so the logo each page repeats in its own header
-   row is hidden there; the page's link (Friends, Your account…) stays on the right. */
-@media (min-width: 768px) {
-  .shell-page header:has(> a[aria-label="Tap home"]) { justify-content: flex-end; }
-  .shell-page header > a[aria-label="Tap home"] { display: none; }
-}
+/* The sidebar (desktop) and the sticky top bar (phone) already show the logo, so the logo each page repeats
+   in its own header row is hidden; the page's link (Friends, Your account, Sign out…) stays on the right. */
+.shell-page header:has(> a[aria-label="Tap home"]) { justify-content: flex-end; }
+.shell-page header > a[aria-label="Tap home"] { display: none; }
