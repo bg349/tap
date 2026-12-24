@@ -160,7 +160,7 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-const SLIDE_SOURCE: Record<string, string> = { music: "lastfm", chess: "chesscom", film: "letterboxd", reddit: "reddit", duo: "duolingo", github: "github", roblox: "roblox" };
+const SLIDE_SOURCE: Record<string, string> = { steam: "steam", xbox: "xbox", twitch: "twitch", anilist: "anilist", bluesky: "bluesky", mastodon: "mastodon", youtube: "youtube", hackernews: "hackernews", codeforces: "codeforces", hevy: "hevy", wordle: "wordle", music: "listenbrainz", chess: "chesscom", film: "letterboxd", reddit: "reddit", duo: "duolingo", github: "github", roblox: "roblox" };
 
 function Visual({ slide, color }: { slide: Slide; color: string }) {
   switch (slide.id) {

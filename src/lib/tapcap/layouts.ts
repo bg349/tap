@@ -40,7 +40,8 @@ function wrap(x: Ctx, text: string, maxW: number, maxLines: number): string[] {
   }
   if (cur) lines.push(cur);
   if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = fit(x, `${lines[maxLines - 1]}…`, maxW); }
-  return lines;
+  // One very long word (a title with no spaces, a hyphenated name) must not run out of its box.
+  return lines.map((l) => fit(x, l, maxW));
 }
 function rr(x: Ctx, px: number, py: number, w: number, h: number, r: number) {
   x.beginPath();
@@ -227,7 +228,7 @@ function dial(e: Env) {
     x.setLineDash([]); x.globalAlpha = 1; ly += 62;
   }
   x.restore();
-  const items = d.breakdown.slice(0, 4); let iy = ry + rh + 110;
+  const items = d.breakdown.slice(0, rows.length >= 4 ? 3 : 4); let iy = ry + rh + 110;
   x.textAlign = "left"; x.fillStyle = soft; x.font = `800 28px ${FONT}`; x.fillText("INDEX", PAD, iy - 28);
   const max = Math.max(1, ...items.map((b) => b.n));
   for (const b of items) {
@@ -329,11 +330,12 @@ function stack(e: Env) {
     x.restore(); y += 230;
   });
   // app chips
-  let cx = PAD, cy = Math.max(y + 40, 1480);
+  let cx = PAD, cy = Math.max(y + 40, 1480), chipRows = 0;
   x.font = `700 30px ${FONT}`;
   for (const b of d.breakdown.slice(0, 5)) {
     const t = `${b.label} ${unitText(b)}`, w = x.measureText(t).width + 80;
-    if (cx + w > W - PAD) { cx = PAD; cy += 84; }
+    if (cx + w > W - PAD) { cx = PAD; cy += 84; chipRows++; }
+    if (chipRows > 1) break; // two rows at most: a third would run into the footer
     x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, cx, cy, w, 64, 32); x.fill();
     x.fillStyle = b.color; x.beginPath(); x.arc(cx + 32, cy + 32, 12, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#fff"; x.textAlign = "left"; x.fillText(t, cx + 56, cy + 42); cx += w + 14;
@@ -564,11 +566,11 @@ function chat(e: Env) {
   const rows = rowsOf(d);
   if (!rows.length) y = bubble("Quiet one. Back tomorrow.", null, y, false);
   rows.forEach((h, i) => { if (y < 1500) y = bubble(h.text, h.label, y, i % 2 === 1); });
-  let cx = PAD, cy = Math.max(y + 20, 1500); x.font = `700 28px ${FONT}`;
+  let cx = PAD, cy = Math.max(y + 20, 1500), chipRows = 0; x.font = `700 28px ${FONT}`;
   for (const b of d.breakdown.slice(0, 5)) {
     const t = `${b.label} ${unitText(b)}`, w = x.measureText(t).width + 76;
-    if (cx + w > W - PAD) { cx = PAD; cy += 80; }
-    if (cy > 1700) break;
+    if (cx + w > W - PAD) { cx = PAD; cy += 80; chipRows++; }
+    if (chipRows > 1 || cy > 1620) break; // two rows at most: a third would run into the footer
     x.fillStyle = "rgba(255,255,255,0.14)"; rr(x, cx, cy, w, 60, 30); x.fill();
     x.fillStyle = b.color; x.beginPath(); x.arc(cx + 30, cy + 30, 11, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#fff"; x.textAlign = "left"; x.fillText(t, cx + 52, cy + 40); cx += w + 14;

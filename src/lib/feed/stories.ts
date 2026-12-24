@@ -55,6 +55,17 @@ const GROUPS: Record<string, { key: string; emoji: string; label: string }> = {
   duolingo: { key: "duo", emoji: "🌍", label: "Duolingo" },
   github: { key: "github", emoji: "👩‍💻", label: "GitHub" },
   roblox: { key: "roblox", emoji: "🧱", label: "Roblox" },
+  steam: { key: "steam", emoji: "🎮", label: "Steam" },
+  xbox: { key: "xbox", emoji: "🎮", label: "Xbox" },
+  twitch: { key: "twitch", emoji: "📺", label: "Twitch" },
+  anilist: { key: "anilist", emoji: "📚", label: "AniList" },
+  bluesky: { key: "bluesky", emoji: "🦋", label: "Bluesky" },
+  mastodon: { key: "mastodon", emoji: "🐘", label: "Mastodon" },
+  youtube: { key: "youtube", emoji: "▶️", label: "YouTube" },
+  hackernews: { key: "hackernews", emoji: "🟧", label: "Hacker News" },
+  codeforces: { key: "codeforces", emoji: "🏆", label: "Codeforces" },
+  hevy: { key: "hevy", emoji: "🏋️", label: "Workouts" },
+  wordle: { key: "wordle", emoji: "🟩", label: "Wordle" },
 };
 function breakdownOf(items: FeedItem[]): NonNullable<Slide["breakdown"]> {
   const m = new Map<string, { key: string; emoji: string; label: string; n: number; unit?: string }>();
