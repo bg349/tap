@@ -12,6 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     background_color: "#0f0e12",
     theme_color: "#ff5a36",
+    share_target: { action: "/api/wordle/share", method: "GET", params: { text: "text", title: "title" } },
     categories: ["social", "lifestyle"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

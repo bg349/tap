@@ -16,6 +16,8 @@ import { ownerGamertag, xboxEnabled } from "@/lib/providers/xbox/api";
 import { msConfigured } from "@/lib/providers/xbox/msauth";
 import { VerifyCard } from "./VerifyCard";
 import { HevyCard } from "./HevyCard";
+import { WordleCard } from "./WordleCard";
+import { wordleEnabled } from "@/lib/providers/wordle";
 import { hevyEnabled } from "@/lib/providers/hevy";
 import { spotifyEnabled } from "@/lib/providers/spotify";
 import { SpotifyCard } from "./SpotifyCard";
@@ -30,7 +32,7 @@ import { anilistEnabled } from "@/lib/providers/anilist";
 
 export const metadata: Metadata = { title: "Link accounts · Tap" };
 
-export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string }> }) {
+export default function AccountPage({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; wordle?: string; m?: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-14">
       <header className="flex items-center justify-between">
@@ -71,10 +73,10 @@ function toView(row: Row | undefined, failing = false): LinkView {
   };
 }
 
-async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string }> }) {
+async function Account({ searchParams }: { searchParams: Promise<{ steam?: string; xbox?: string; spotify?: string; tour?: string; wordle?: string; m?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  const { steam: steamResult, xbox: xboxResult, spotify: spotifyResult, tour } = await searchParams;
+  const { steam: steamResult, xbox: xboxResult, spotify: spotifyResult, tour, wordle: wordleKind, m: wordleMsg } = await searchParams;
 
   const supabase = await createClient();
   await ensureProfile(supabase, user);
@@ -123,6 +125,7 @@ async function Account({ searchParams }: { searchParams: Promise<{ steam?: strin
     ]),
     ...(spotifyEnabled() ? [{ id: "spotify", name: "Spotify", category: "Music", node: <SpotifyCard masterPaused={masterPaused} result={spotifyResult} view={view("spotify")} icon={<ProviderIcon source="spotify" className="size-7" />} /> }] : []),
     ...(hevyEnabled() ? [{ id: "hevy", name: "Hevy", category: "Fitness", node: <HevyCard masterPaused={masterPaused} view={view("hevy")} icon={<ProviderIcon source="hevy" className="size-7" />} /> }] : []),
+    ...(wordleEnabled() ? [{ id: "wordle", name: "Wordle", category: "Games", node: <WordleCard masterPaused={masterPaused} view={view("wordle")} flash={wordleKind && wordleMsg ? { kind: wordleKind, m: wordleMsg.slice(0, 120) } : undefined} icon={<ProviderIcon source="wordle" className="size-7" />} /> }] : []),
     { id: "roblox", name: "Roblox", category: "Gaming", node: vc("roblox", <ProviderIcon source="roblox" className="size-7" />, "Shows the badges you earn in Roblox games. Your Roblox profile needs to be public.") },
     { id: "steam", name: "Steam", category: "Gaming", node: <SteamCard view={view("steam")} result={steamResult} /> },
     ...(twitchEnabled() ? [{ id: "twitch", name: "Twitch", category: "Streaming", node: vc("twitch", <ProviderIcon source="twitch" className="size-7" />, "Shows when you go live, your stream titles, past broadcasts and clips.") }] : []),

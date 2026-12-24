@@ -36,7 +36,20 @@ const HEVY: Release[] = process.env.HEVY_ENABLED === "1" ? [
   },
 ] : [];
 
+const WORDLE: Release[] = process.env.WORDLE_ENABLED === "1" ? [
+  {
+    version: "1.61.0",
+    date: "2026-12-24",
+    title: "Share your Wordle",
+    notes: [
+      "Wordle: share your daily result and friends see your guess grid and your streak.",
+      "Add it in Account, under Linked apps. Press Share in Wordle, then Paste my Wordle in Tap.",
+    ],
+  },
+] : [];
+
 export const RELEASES: Release[] = [
+  ...WORDLE,
   ...HEVY,
   ...NEW_APPS,
   {

@@ -17,13 +17,14 @@ import { youtube } from "./youtube";
 import { listenbrainz } from "./listenbrainz";
 import { mastodon } from "./mastodon";
 import { hevy, hevyEnabled } from "./hevy";
+import { wordle, wordleEnabled } from "./wordle";
 import { spotify, spotifyEnabled } from "./spotify";
 import type { Provider, UpcomingProvider } from "./types";
 import { isShelved } from "./shelved";
 
 /** Live integrations, in the order they appear on a profile. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon, hevy, spotify].filter((p) => !isShelved(p.id) && (p.id !== "hevy" || hevyEnabled()) && (p.id !== "spotify" || spotifyEnabled()));
+export const providers: Provider<any>[] = [chesscom, steam, lastfm, letterboxd, xbox, lichess, duolingo, reddit, twitch, github, roblox, anilist, bluesky, hackernews, codeforces, youtube, listenbrainz, mastodon, hevy, wordle, spotify].filter((p) => !isShelved(p.id) && (p.id !== "hevy" || hevyEnabled()) && (p.id !== "wordle" || wordleEnabled()) && (p.id !== "spotify" || spotifyEnabled()));
 
 /** Shown on the link screen as "coming soon". */
 export const upcoming: UpcomingProvider[] = [
