@@ -99,7 +99,7 @@ export async function fetchRecentGames(username: string, sinceMs: number, max = 
     };
     try { g = JSON.parse(line); } catch { continue; }
     const w = g.players?.white, b = g.players?.black;
-    if (!w || !b || !g.status || ["created", "started"].includes(g.status)) continue;
+    if (!w || !b || !g.status || ["created", "started", "aborted", "noStart"].includes(g.status)) continue;
     const mine: "white" | "black" = (w.user?.id ?? w.user?.name?.toLowerCase()) === me ? "white" : "black";
     const mp = g.players![mine], op = g.players![mine === "white" ? "black" : "white"];
     games.push({

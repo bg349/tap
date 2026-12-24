@@ -314,3 +314,17 @@ test("startOfDay: zones whose clocks skip midnight still start the day inside th
     assert.notEqual(dayKey(s - 1, tz), dayKey(t, tz), `${tz}: one millisecond earlier is the day before`);
   }
 });
+
+test("chess opening names read well for common chess.com slugs and Lichess variants are not drawn", () => {
+  const o = (slug: string) => openingFromChesscom({ eco: `https://www.chess.com/openings/${slug}` });
+  assert.equal(o("Queens-Gambit-Declined-Orthodox-Defense-5.Bg5"), "Queens Gambit");
+  assert.equal(o("Kings-Pawn-Opening-Kings-Knight-Opening-2...Nc6"), "Kings Pawn Opening");
+  assert.equal(o("Caro-Kann-Defense-Advance-Variation-3.e5"), "Caro Kann Defense");
+  assert.equal(o("Scandinavian-Defense-2.exd5"), "Scandinavian Defense");
+  assert.equal(o("Reti-Opening-1.Nf3"), "Reti Opening");
+  // crazyhouse pockets and promoted-piece marks are rejected, so those cards use the plain tile
+  assert.equal(boardOf("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR[Pp] w KQkq - 0 1"), null);
+  assert.equal(boardOf("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNQ~ w - - 0 1"), null);
+  // castled, promoted and flipped-colour positions are just piece placements
+  assert.equal(boardOf("2kr3r/8/8/8/8/8/8/R4RK1"), "2kr3r/8/8/8/8/8/8/R4RK1");
+});

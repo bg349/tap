@@ -49,7 +49,7 @@ export function MiniBoard({ board, color, tone, mark }: { board: string; color: 
   const rows = flip ? [...cells].reverse().map((r) => [...r].reverse()) : cells;
   return (
     <span className="relative size-[60px] shrink-0 rounded-xl p-[2px] shadow-lg" style={{ background: tone }}>
-      <svg viewBox="0 0 80 80" role="img" aria-label="Final position" className="block size-full rounded-[10px]">
+      <svg viewBox="0 0 80 80" role="img" aria-label="Final position of the game" className="block size-full rounded-[10px]">
         {rows.map((row, y) =>
           row.map((p, x) => (
             <g key={`${x}-${y}`}>
@@ -63,7 +63,7 @@ export function MiniBoard({ board, color, tone, mark }: { board: string; color: 
           )),
         )}
       </svg>
-      <span className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full text-[11px] font-extrabold text-white ring-2 ring-[var(--surface-2)]" style={{ background: tone }}>
+      <span aria-hidden className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full text-[11px] font-extrabold text-white ring-2 ring-[var(--surface-2)]" style={{ background: tone }}>
         {mark}
       </span>
     </span>
@@ -92,8 +92,8 @@ export function ChessEvent({ item }: { item: FeedItem }) {
   const word = outcome === "win" ? "Won" : outcome === "loss" ? "Lost" : "Draw";
   const board = boardOf(p.board);
   const opening = typeof p.opening === "string" && p.opening ? p.opening : null;
-  const upset = isUpset(outcome, p.rating, p.opponentRating);
-  const tough = toughOpponent(outcome, p.rating, p.opponentRating);
+  const upset = p.rated !== false && isUpset(outcome, p.rating, p.opponentRating);
+  const tough = p.rated !== false && toughOpponent(outcome, p.rating, p.opponentRating);
   const mark = outcome === "win" ? "W" : outcome === "loss" ? "L" : "½";
   return (
     <EventBlock
