@@ -27,6 +27,8 @@ export interface XboxTitle {
   titleId: string;
   image: string | null;
   lastPlayed: string | null;
+  /** Achievements unlocked out of the total, only when Xbox reported both as sensible numbers. */
+  achievements?: { done: number; total: number };
 }
 
 export interface XboxData {
@@ -150,13 +152,19 @@ async function nowPlayingUncached(xuid: string): Promise<string | null> {
   return null;
 }
 
+/** Done/total achievements, or undefined unless both are whole numbers with 0 <= done <= total and total > 0. */
+export function achievementCount(a: { currentAchievements?: unknown; totalAchievements?: unknown } | undefined): { done: number; total: number } | undefined {
+  const done = a?.currentAchievements, total = a?.totalAchievements;
+  return typeof done === "number" && typeof total === "number" && Number.isInteger(done) && Number.isInteger(total) && total > 0 && done >= 0 && done <= total ? { done, total } : undefined;
+}
+
 export function fetchRecentTitles(xuid: string): Promise<XboxTitle[]> {
   return cached(`rt:${xuid}`, 30 * 60_000, () => recentTitlesUncached(xuid));
 }
 
 async function recentTitlesUncached(xuid: string): Promise<XboxTitle[]> {
   const body = await call<{
-    titles?: { name: string; titleId: string; displayImage?: string; titleHistory?: { lastTimePlayed?: string } }[];
+    titles?: { name: string; titleId: string; displayImage?: string; titleHistory?: { lastTimePlayed?: string }; achievement?: { currentAchievements?: unknown; totalAchievements?: unknown } }[];
   }>(`/achievements/player/${xuid}`);
   return (body?.titles ?? [])
     .filter((t) => t.name)
@@ -165,6 +173,7 @@ async function recentTitlesUncached(xuid: string): Promise<XboxTitle[]> {
       titleId: String(t.titleId),
       image: t.displayImage ?? null,
       lastPlayed: t.titleHistory?.lastTimePlayed ?? null,
+      achievements: achievementCount(t.achievement),
     }))
     .slice(0, 6);
 }

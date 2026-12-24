@@ -1,5 +1,6 @@
 import "server-only";
 import type { FeedEvent } from "../types";
+import { repeatCount } from "../milestones";
 
 /** ListenBrainz (the open Last.fm alternative): public listens need no key. LISTENBRAINZ_API_BASE can point at a mock. */
 const BASE = process.env.LISTENBRAINZ_API_BASE ?? "https://api.listenbrainz.org/1";
@@ -110,8 +111,10 @@ const NOW_BUCKET_S = 5 * 60;
 
 export function eventsFromLb(tracks: LbTrack[], now = Date.now() / 1000): FeedEvent[] {
   const out: FeedEvent[] = [];
+  // Only the newest listen carries the note, and only when the same song fills 3+ of the listens we can see.
+  const repeat = repeatCount(tracks);
   for (const t of tracks) {
-    const payload = { url: t.url ?? null, artist: t.artist, album: t.album ?? null, imageUrl: t.imageUrl ?? null, track: t.title };
+    const payload = { url: t.url ?? null, artist: t.artist, album: t.album ?? null, imageUrl: t.imageUrl ?? null, track: t.title, ...(repeat && t === tracks[0] ? { repeat } : {}) };
     if (t.nowPlaying) {
       out.push({ externalId: `np:${t.artist}:${t.title}:${Math.floor(now / NOW_BUCKET_S)}`, kind: "listening", title: t.title, detail: t.artist, payload, occurredAt: new Date(now * 1000).toISOString() });
     } else if (t.playedAt && t.playedAt >= now - WINDOW_S) {

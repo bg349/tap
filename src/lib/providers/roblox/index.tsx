@@ -4,7 +4,7 @@ import { isLive } from "@/components/feed/activity";
 import { LiveSince } from "@/components/feed/LiveSince";
 import { robloxArt } from "./art";
 import { fmtDuration } from "@/lib/feed/duration";
-import { fetchRobloxBadges, fetchRobloxPresence, idFor, type RobloxPresence, fetchRobloxProfile, fetchRobloxSessions, fetchGameIcon, type RobloxProfile } from "./api";
+import { fetchRobloxBadges, fetchRobloxPresence, idFor, type RobloxPresence, fetchRobloxProfile, fetchRobloxSessions, fetchGameIcon, badgeGame, type RobloxProfile } from "./api";
 
 const WINDOW_DAYS = 30;
 
@@ -99,16 +99,23 @@ export const roblox: Provider<RobloxProfile> = {
     // Live status must not depend on badges: if the badge lookup fails, still report "playing now".
     let badgeErr: unknown = null;
     const badges = await fetchRobloxBadges(uid).then((l) => l.filter((b) => b.at >= since)).catch((e) => { badgeErr = e; return []; });
-    const events: FeedEvent[] = badges.map((b) => ({
-      externalId: `rb-${b.id}`,
-      kind: "badge",
-      title: `Earned “${b.name}”`,
-      detail: b.description || undefined,
-      payload: { url: b.url },
-      occurredAt: new Date(b.at).toISOString(),
-    }));
+    const events: FeedEvent[] = [];
     // Game sessions and live status are best effort: a failure here must not lose the badges.
     const [sessions, live] = await Promise.all([Promise.race([fetchRobloxSessions(badges.slice(0, 12)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("slow")), 4000))]).catch(() => []), fetchRobloxPresence(uid)]);
+    // Badges say which game they came from when that was looked up for the sessions above (no extra request).
+    const icons = new Map(sessions.filter((x) => x.image).map((x) => [x.universeId, x.image]));
+    for (const b of badges) {
+      const g = badgeGame(b.id);
+      const image = g ? icons.get(g.universeId) : undefined;
+      events.push({
+        externalId: `rb-${b.id}`,
+        kind: "badge",
+        title: `Earned “${b.name}”`,
+        detail: g ? `In ${g.name}` : b.description || undefined,
+        payload: { url: b.url, ...(image ? { image } : {}), ...(g && b.description ? { about: b.description } : {}) },
+        occurredAt: new Date(b.at).toISOString(),
+      });
+    }
     // Sessions Tap watched itself (exact start) beat the badge guesses for the same game.
     const tracked = (ctx?.recent ?? []).filter((r) => typeof r.payload.start === "number");
     for (const s of sessions) {
@@ -133,7 +140,8 @@ export const roblox: Provider<RobloxProfile> = {
 
   renderEvent: (item) => {
     const game = item.kind === "played" || item.kind === "playing";
-    const image = game ? robloxArt(item.payload) : null;
+    const image = game || typeof item.payload.image === "string" ? robloxArt(item.payload) : null;
+    const about = !game && typeof item.payload.about === "string" ? item.payload.about : null;
     const url = typeof item.payload.url === "string" ? item.payload.url : undefined;
     const live = isLive("roblox", item.kind, item.occurredAt, item.now);
     return (
@@ -145,6 +153,7 @@ export const roblox: Provider<RobloxProfile> = {
         eyebrow={live ? "Playing now" : undefined}
         title={item.title}
         sub={live && typeof item.payload.start === "number" ? <>Playing for <LiveSince start={item.payload.start} /></> : item.kind === "playing" ? "Recent session" : item.detail}
+        extra={about ? <p className="mt-0.5 line-clamp-2 text-[12px] text-[var(--muted)]">{about}</p> : undefined}
         href={url}
       />
     );

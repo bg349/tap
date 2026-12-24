@@ -2,6 +2,7 @@ import { EventBlock } from "@/components/feed/EventBlock";
 import type { FeedEvent, Provider } from "../types";
 import { duolingoIcon } from "./flags";
 import { CartoonFlag, hasCartoonFlag } from "./CartoonFlag";
+import { streakMark } from "../milestones";
 import { fetchDuolingoProfile, type DuolingoProfile } from "./api";
 
 const GREEN = "#58cc02";
@@ -60,7 +61,8 @@ export const duolingo: Provider<DuolingoProfile> = {
         externalId: `practice:${day}`, // one per day practiced
         kind: "practice",
         title: lang ? `Practiced ${lang}` : "Practiced on Duolingo",
-        detail: `${p.streak}-day streak · ${p.totalXp.toLocaleString("en-US")} XP`,
+        // "0-day streak" reads like a scolding, so a streak under 2 days is left out and the XP speaks alone.
+        detail: [p.streak >= 2 ? `${p.streak}-day streak` : null, `${p.totalXp.toLocaleString("en-US")} XP`].filter(Boolean).join(" · "),
         payload: { streak: p.streak, totalXp: p.totalXp, language: lang ?? null },
         occurredAt: (today ? now : new Date(`${day}T12:00:00Z`)).toISOString(),
       },
@@ -68,8 +70,9 @@ export const duolingo: Provider<DuolingoProfile> = {
   },
 
   renderEvent: (item) => {
-    const language = (item.payload as { language?: string | null } | null)?.language;
-    return <EventBlock accent={GREEN} icon={duolingoIcon(language)} tile={hasCartoonFlag(language) ? <CartoonFlag language={language} size={60} /> : undefined} title={item.title} sub={item.detail} />;
+    const { language, streak } = (item.payload ?? {}) as { language?: string | null; streak?: unknown };
+    const mark = typeof streak === "number" ? streakMark(streak) : null;
+    return <EventBlock accent={GREEN} eyebrow={mark ? `${mark} days in a row` : undefined} icon={duolingoIcon(language)} tile={hasCartoonFlag(language) ? <CartoonFlag language={language} size={60} /> : undefined} title={item.title} sub={item.detail} />;
   },
 
   renderSection: (data) => (

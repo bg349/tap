@@ -1,5 +1,5 @@
 /** Where "Join in" actually goes: the page for what a friend is doing right now (the Roblox game, the track, the stream). Nothing is sent to them. */
-const HOSTS = /(^|\.)(roblox\.com|last\.fm|twitch\.tv|steampowered\.com|steamcommunity\.com|spotify\.com|chess\.com|lichess\.org|letterboxd\.com|github\.com)$/;
+const HOSTS = /(^|\.)(roblox\.com|last\.fm|twitch\.tv|steampowered\.com|steamcommunity\.com|spotify\.com|musicbrainz\.org|bandcamp\.com|soundcloud\.com|chess\.com|lichess\.org|letterboxd\.com|github\.com)$/;
 
 export function joinLink(payload: Record<string, unknown> | null | undefined): string | null {
   const u = payload?.url;
@@ -12,7 +12,7 @@ export function joinLink(payload: Record<string, unknown> | null | undefined): s
   }
 }
 
-const VERB: Record<string, string> = { roblox: "Play", steam: "Play", xbox: "Play", lastfm: "Listen", spotify: "Listen", twitch: "Watch" };
+const VERB: Record<string, string> = { roblox: "Play", steam: "Play", xbox: "Play", lastfm: "Listen", spotify: "Listen", listenbrainz: "Listen", twitch: "Watch" };
 
 export function OpenLink({ href, source, name, tone = "brand" }: { href: string; source: string; name: string; tone?: "brand" | "soft" }) {
   const styles = tone === "brand"

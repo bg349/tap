@@ -8,6 +8,8 @@ export interface EventBlockProps {
   art?: string | null;
   /** Tall 2:3 art (film posters). */
   poster?: boolean;
+  /** Wide 16:9 art (video thumbnails). */
+  wide?: boolean;
   /** Glyph shown on the accent tile when there is no art. */
   icon?: ReactNode;
   /** Replaces the art/icon tile entirely (e.g. chess result tile). */
@@ -54,8 +56,8 @@ export function ArtTile({ src, icon, accent, w, h, className = "", label }: { sr
  * muted sub line, optional live equalizer and trailing slot. Providers render this
  * instead of hand-rolling their own row.
  */
-export function EventBlock({ accent, art, poster, icon, tile, title, artTitle, sub, extra, trailing, eyebrow, live, href }: EventBlockProps) {
-  const [w, h] = poster ? [52, 78] : [60, 60];
+export function EventBlock({ accent, art, poster, icon, tile, title, artTitle, sub, extra, trailing, eyebrow, live, href, wide }: EventBlockProps) {
+  const [w, h] = poster ? [52, 78] : wide ? [96, 54] : [60, 60];
   const body = (
     <div
       className="event-block relative isolate flex items-center gap-3.5 overflow-hidden rounded-[18px] p-3 ring-1 ring-[var(--border)]"
@@ -65,7 +67,7 @@ export function EventBlock({ accent, art, poster, icon, tile, title, artTitle, s
       {tile ?? <ArtTile src={art} icon={icon} accent={accent} w={w} h={h} label={artTitle ?? (typeof title === "string" ? title : undefined)} />}
       <div className="min-w-0 flex-1 leading-tight">
         {(eyebrow || live) && (
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: accent }}>
+          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: `color-mix(in srgb, ${accent} 68%, var(--fg))` }}>
             {live && <Equalizer />}
             {eyebrow}
           </p>

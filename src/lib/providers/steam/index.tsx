@@ -1,5 +1,6 @@
 import type { FeedEvent, Provider } from "../types";
-import { fetchPlayer, fetchRecentGames, gameIcon, hours, type SteamData } from "./api";
+import { fetchPlayer, fetchRecentGames, fetchSteamSnapshot, gameIcon, hours, type SteamData } from "./api";
+import { hoursMilestone } from "../milestones";
 import { SteamEvent } from "./SteamEvent";
 
 export const steam: Provider<SteamData> = {
@@ -34,29 +35,32 @@ export const steam: Provider<SteamData> = {
   },
 
   async fetchEvents(id): Promise<FeedEvent[]> {
-    const player = await fetchPlayer(id);
+    // One request, not two: without a key both the profile and the games come from the same public page.
+    const { player, games } = await fetchSteamSnapshot(id);
     if (!player || player.communityvisibilitystate !== 3) return [];
     const now = new Date().toISOString();
     const events: FeedEvent[] = [];
     if (player.gameextrainfo && player.gameid) {
+      const same = (games ?? []).find((g) => String(g.appid) === player.gameid);
       events.push({
         externalId: `playing:${player.gameid}:${now.slice(0, 13)}`, // at most one per game per hour
         kind: "playing",
         title: player.gameextrainfo,
         detail: "Playing now on Steam",
-        payload: { url: `https://store.steampowered.com/app/${player.gameid}` },
+        payload: { url: `https://store.steampowered.com/app/${player.gameid}`, ...(same && gameIcon(same) ? { image: gameIcon(same) } : {}) },
         occurredAt: now,
       });
     }
-    for (const g of (await fetchRecentGames(id)) ?? []) {
+    for (const g of games ?? []) {
       if (!g.playtime_2weeks) continue;
+      const mark = hoursMilestone(g.playtime_forever, g.playtime_2weeks);
       events.push({
         // Changes whenever total playtime grows, so each new stretch of play shows up once.
         externalId: `${g.appid}:${g.playtime_forever}`,
         kind: "played",
         title: g.name,
         detail: `${hours(g.playtime_2weeks)} in the last 2 weeks · ${hours(g.playtime_forever)} total`,
-        payload: { url: `https://store.steampowered.com/app/${g.appid}`, image: gameIcon(g) },
+        payload: { url: `https://store.steampowered.com/app/${g.appid}`, image: gameIcon(g), ...(mark ? { milestoneHours: mark } : {}) },
         occurredAt: now,
       });
     }

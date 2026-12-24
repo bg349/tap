@@ -1,5 +1,6 @@
 import "server-only";
 import type { FeedEvent } from "../types";
+import { repeatCount } from "../milestones";
 
 export const SPOTIFY_STATE_COOKIE = "tap_spotify_state";
 export const spotifyConfigured = () => Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET);
@@ -55,12 +56,16 @@ export async function fetchSpotifyEvents(refreshToken: string, now = Date.now() 
     api<{ items?: { played_at: string; track: Track }[] }>(access_token, "/me/player/recently-played?limit=15"),
   ]);
   const out: FeedEvent[] = [];
+  const seen = [...(cur?.is_playing && cur.currently_playing_type === "track" && cur.item ? [cur.item] : []), ...(recent?.items ?? []).map((r) => r.track)].map(shape);
+  const repeat = repeatCount(seen);
   if (cur?.is_playing && cur.currently_playing_type === "track" && cur.item) {
     const s = shape(cur.item);
+    if (repeat) s.payload = { ...s.payload, repeat } as typeof s.payload;
     out.push({ externalId: `np:${s.artist}:${s.title}:${Math.floor(now / NOW_BUCKET_S)}`, kind: "listening", title: s.title, detail: s.artist, payload: s.payload, occurredAt: new Date(now * 1000).toISOString() });
   }
-  for (const r of recent?.items ?? []) {
+  for (const [i, r] of (recent?.items ?? []).entries()) {
     const s = shape(r.track);
+    if (repeat && i === 0 && !out.length) s.payload = { ...s.payload, repeat } as typeof s.payload;
     out.push({ externalId: `listen:${Date.parse(r.played_at) / 1000}:${s.title}`, kind: "track", title: s.title, detail: s.artist, payload: s.payload, occurredAt: r.played_at });
   }
   return out;

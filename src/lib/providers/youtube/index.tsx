@@ -73,7 +73,8 @@ export const youtube: Provider<YtData> = {
       accent={RED}
       art={typeof item.payload.thumb === "string" ? item.payload.thumb : undefined}
       icon="▶️"
-      eyebrow="YouTube"
+      wide
+      eyebrow="New video"
       title={item.title}
       sub={item.detail}
       href={typeof item.payload.url === "string" ? item.payload.url : undefined}

@@ -119,6 +119,12 @@ export interface RobloxSession { universeId: number; name: string; url: string; 
  * is first badge to last (so it is approximate, and a session with no badge never appears).
  */
 const gameCache = new Map<string, { id: number; name: string; place?: number } | null>();
+/** The game a badge was awarded in, if its details were already looked up (by fetchRobloxSessions); no extra request. */
+export function badgeGame(badgeId: string): { universeId: number; name: string; place?: number } | null {
+  const g = gameCache.get(badgeId);
+  return g ? { universeId: g.id, name: g.name, place: g.place } : null;
+}
+
 export async function fetchRobloxSessions(badges: RobloxBadge[]): Promise<RobloxSession[]> {
   const recent = badges.slice(0, 20);
   const info = await Promise.all(

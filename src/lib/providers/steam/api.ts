@@ -120,6 +120,16 @@ export async function fetchPlayer(steamId: string): Promise<SteamPlayer | null> 
   return response.players[0] ?? null;
 }
 
+/** Player and recent games together, using a single request when there is no API key. */
+export async function fetchSteamSnapshot(steamId: string): Promise<{ player: SteamPlayer | null; games: SteamGame[] | null }> {
+  if (!key()) {
+    const x = await fetchSteamXml(steamId);
+    return { player: x?.player ?? null, games: x?.games ?? null };
+  }
+  const player = await fetchPlayer(steamId);
+  return { player, games: player && player.communityvisibilitystate === 3 ? await fetchRecentGames(steamId) : null };
+}
+
 export async function fetchRecentGames(steamId: string): Promise<SteamGame[] | null> {
   if (!key()) return (await fetchSteamXml(steamId))?.games ?? null;
   const { response } = await call<{ response: { games?: SteamGame[] } }>(

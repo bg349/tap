@@ -46,13 +46,14 @@ export const listenbrainz: Provider<LbProfile> = {
   renderEvent(item) {
     const live = isLive("listenbrainz", item.kind, item.occurredAt, item.now);
     const p = item.payload as Record<string, string | null>;
+    const repeat = typeof item.payload.repeat === "number" ? item.payload.repeat : null;
     return (
       <EventBlock
         accent={COLOR}
         art={p.imageUrl}
         icon="♪"
         live={live}
-        eyebrow={live ? "Playing now" : undefined}
+        eyebrow={live ? (repeat ? `Playing now · on repeat` : "Playing now") : repeat ? `On repeat · ${repeat} plays` : undefined}
         title={item.title}
         artTitle={[item.title, item.detail].filter(Boolean).join(" — ")}
         sub={[item.detail, p.album].filter(Boolean).join(" · ")}

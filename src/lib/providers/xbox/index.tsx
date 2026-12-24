@@ -50,26 +50,28 @@ export const xbox: Provider<XboxData> = {
     const now = new Date();
     const events: FeedEvent[] = [];
     const nowPlaying = await fetchNowPlaying(who.xuid).catch(() => null); // rate limited: skip the live line, keep recent games
+    const titles = await fetchRecentTitles(who.xuid); // cached, so this is the same call the recent list below uses
     if (nowPlaying) {
+      const same = titles.find((t) => t.name.toLowerCase() === nowPlaying.toLowerCase());
       events.push({
         externalId: `playing:${nowPlaying}:${now.toISOString().slice(0, 13)}`, // at most one per game per hour
         kind: "playing",
         title: nowPlaying,
         detail: "Playing now on Xbox",
-        payload: {},
+        payload: same?.image ? { image: same.image } : {},
         occurredAt: now.toISOString(),
       });
     }
     const cutoff = now.getTime() - RECENT_DAYS * 86_400_000;
-    for (const t of await fetchRecentTitles(who.xuid)) {
+    for (const t of titles) {
       const when = t.lastPlayed ? Date.parse(t.lastPlayed) : NaN;
       if (!Number.isFinite(when) || when < cutoff) continue;
       events.push({
         externalId: `title:${t.titleId}:${new Date(when).toISOString().slice(0, 13)}`,
         kind: "played",
         title: t.name,
-        detail: "Played on Xbox",
-        payload: { image: t.image },
+        detail: t.achievements ? `${t.achievements.done} of ${t.achievements.total} achievements` : "Played on Xbox",
+        payload: { image: t.image, ...(t.achievements ? { done: t.achievements.done, total: t.achievements.total } : {}) },
         occurredAt: new Date(when).toISOString(),
       });
     }
