@@ -263,6 +263,26 @@ async function journeys(browser, label, opts) {
     await pg.waitForURL((u) => /^\/u\/ada/.test(u.pathname), { timeout: 10000 });
   });
 
+  await scenario("invited stranger: invite link, sign-up, setup, first friend step", async (pg) => {
+    await go(pg, "/invite/ada");
+    await pg.getByRole("link", { name: /create|sign up|join|get started|accept/i }).first().click();
+    await pg.waitForURL(/signup/);
+    await pg.getByLabel("Email").fill("invited@example.test");
+    await pg.getByLabel("Password").fill("a-long-test-password-1");
+    await pg.getByRole("button", { name: /create account/i }).click();
+    await pg.waitForURL(/onboarding/, { timeout: 10000 });
+    await pg.locator('input[name="handle"]').fill("guest1");
+    await pg.locator('input[name="display_name"]').fill("Guest One");
+    await pg.getByRole("button", { name: /create my tap/i }).first().click();
+    await pg.waitForURL((u) => !/onboarding/.test(u.pathname), { timeout: 10000 });
+    const u = new URL(pg.url());
+    expect(/^\/(welcome|u\/ada)/.test(u.pathname), `invited person landed on ${u.pathname}${u.search}`);
+    console.log("   invited person landed on", u.pathname + u.search);
+    await pg.waitForLoadState("networkidle").catch(() => {});
+    const text = await pg.locator("main:visible").first().innerText();
+    console.log("   first screen:", text.replace(/\s+/g, " ").slice(0, 200));
+  });
+
   // ---- signed in, 2 PM ----
   await reset(AFTERNOON);
   const me = await mkCtx(true);
