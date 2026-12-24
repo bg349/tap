@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getProvider } from "@/lib/providers/registry";
 import type { PriorItem } from "@/lib/providers/types";
+import { secretClient } from "@/lib/supabase/service";
 
 /**
  * Pulls new activity for the signed-in user and their friends (whoever hasn't
@@ -16,6 +17,10 @@ export async function syncFeed(supabase: SupabaseClient, opts: { maxAge?: string
     (s) => (!opts.onlyUserId || s.user_id === opts.onlyUserId) && (!opts.onlySource || s.source === opts.onlySource),
   );
   if (!list.length) return 0;
+  // Items are stored through the secret-gated function, never by the browser-callable one,
+  // so nobody can post made-up activity under their own name.
+  const svc = secretClient();
+  if (!svc) return 0;
 
   await Promise.allSettled(
     list.map(async (s) => {
@@ -34,7 +39,8 @@ export async function syncFeed(supabase: SupabaseClient, opts: { maxAge?: string
         secret = data;
       }
       const events = await provider.fetchEvents(s.external_username, { recent, secret });
-      const { data: n, error } = await supabase.rpc("ingest_items", {
+      const { data: n, error } = await svc.db.rpc("cron_ingest", {
+        p_secret: svc.secret,
         target: s.user_id,
         p_source: s.source,
         rows: events.map((e) => ({

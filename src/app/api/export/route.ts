@@ -7,7 +7,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
   const db = await createClient();
-  const [profile, connections, items, reactions, friendships, closeFriends] = await Promise.all([
+  const [profile, connections, items, reactions, friendships, closeFriends, comments, captions, blocks, mutes, groups, prefs] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     // Never include connection_secrets (tokens).
     db.from("connections").select("source, external_username, audience, paused, last_synced_at, created_at").eq("user_id", user.id),
@@ -15,6 +15,12 @@ export async function GET() {
     db.from("reactions").select("*").eq("user_id", user.id),
     db.from("friendships").select("*").or(`requester.eq.${user.id},addressee.eq.${user.id}`),
     db.from("close_friends").select("*").eq("owner_id", user.id),
+    db.from("comments").select("*").eq("user_id", user.id),
+    db.from("item_captions").select("*").eq("user_id", user.id),
+    db.from("blocks").select("*").eq("blocker", user.id),
+    db.from("mutes").select("*").eq("muter", user.id),
+    db.from("friend_groups").select("*, friend_group_members(friend_id)").eq("owner_id", user.id),
+    db.from("push_prefs").select("*").eq("user_id", user.id).maybeSingle(),
   ]);
 
   const body = {
@@ -26,6 +32,12 @@ export async function GET() {
     reactions: reactions.data ?? [],
     friendships: friendships.data ?? [],
     closeFriends: closeFriends.data ?? [],
+    comments: comments.data ?? [],
+    captions: captions.data ?? [],
+    blocked: blocks.data ?? [],
+    muted: mutes.data ?? [],
+    circles: groups.data ?? [],
+    notificationSettings: prefs.data ?? null,
   };
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

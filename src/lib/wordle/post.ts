@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { secretClient } from "@/lib/supabase/service";
 import { parseWordle, wordleLine } from "@/lib/providers/wordle/parse";
 
 const WORDS = ["", "Genius", "Magnificent", "Impressive", "Splendid", "Great", "Phew"];
@@ -14,7 +15,10 @@ export async function postWordle(supabase: SupabaseClient, userId: string, text:
   const prevStreak = typeof prev?.payload?.streak === "number" ? (prev.payload.streak as number) : 0;
   const streak = r.guesses === null ? 0 : prevStreak + 1;
 
-  const { data: n, error } = await supabase.rpc("ingest_items", {
+  const svc = secretClient();
+  if (!svc) return { ok: false, error: "Sharing isn't switched on yet. Check back soon." };
+  const { data: n, error } = await svc.db.rpc("cron_ingest", {
+    p_secret: svc.secret,
     target: userId,
     p_source: "wordle",
     rows: [{

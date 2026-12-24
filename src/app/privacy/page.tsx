@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 // TODO(Ben): replace with the real contact address before Google verification.
 const CONTACT_EMAIL = "CONTACT-EMAIL-TO-BE-CONFIRMED";
-const UPDATED = "28 November 2026";
+const UPDATED = "24 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -33,9 +33,24 @@ export default function PrivacyPage() {
             picture. We never see your Google or Apple password.
           </li>
           <li>
-            <strong>Linked accounts.</strong> The chess.com username you give us. Using it, we
-            fetch the public stats chess.com already makes available (rating, games, results) to
-            build your profile card. We don&apos;t ask for your chess.com password.
+            <strong>Profile.</strong> The username, display name, short bio and photo you choose.
+            Every signed-in Tap member can find and see these, so don&apos;t put anything in them
+            you want private.
+          </li>
+          <li>
+            <strong>Linked accounts and activity.</strong> The usernames you link (for example
+            chess.com, Steam, Letterboxd, Lichess, Reddit, Duolingo, GitHub, Xbox, Roblox,
+            ListenBrainz and others). Using them, we fetch public activity those services already
+            make available and store it as your feed. Friends only see an app&apos;s activity if
+            you choose to share it with friends (or close friends). &ldquo;Only me&rdquo;, pausing,
+            and private sessions keep it to you. If you link Hevy or Spotify, we also store the
+            key or token you give us so we can keep reading your activity, and never show it to
+            anyone. We never ask for your passwords to those services.
+          </li>
+          <li>
+            <strong>Things you do in Tap.</strong> Friend requests and friendships, blocks and
+            mutes, reactions, comments, captions, circles, reports you send, notification
+            settings, your time zone, and the devices you turn push notifications on for.
           </li>
           <li>
             <strong>Basic technical data.</strong> Standard server logs such as IP address and
@@ -70,8 +85,8 @@ export default function PrivacyPage() {
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>Supabase</strong> stores accounts, sign-in sessions and your linked
-            accounts.
+            <strong>Supabase</strong> stores accounts, sign-in sessions, your photo, linked
+            accounts and activity.
           </li>
           <li>
             <strong>Vercel</strong> hosts the website.
@@ -80,20 +95,27 @@ export default function PrivacyPage() {
             <strong>Google and Apple</strong> handle sign-in if you choose those options.
           </li>
           <li>
-            <strong>chess.com</strong> is contacted only to read your public stats.
+            <strong>The services you link</strong> (chess.com, Steam and so on) are contacted only
+            to read the activity you linked them for.
+          </li>
+          <li>
+            <strong>Your browser&apos;s push service</strong> (Apple, Google or Mozilla) delivers
+            notifications if you turn them on. <strong>Apple Music and Deezer</strong> are asked
+            for a short song preview when you tap play on a song.
           </li>
         </ul>
         <p>
-          Your profile card shows your linked usernames and public stats. If you share your
-          profile link, anyone with the link can see it.
+          Friends see your linked usernames and activity according to the audience you set for each
+          app. Anyone you send your invite link to can see your name and photo before joining.
         </p>
       </Section>
 
       <Section title="How long we keep it">
         <p>
           We keep your data while your account exists. When you ask us to delete your account, we
-          remove your account and linked accounts, apart from routine backups that expire on
-          their own schedule.
+          remove your account, profile, photo, linked accounts, activity, comments and reactions,
+          apart from routine backups that expire on their own schedule. Reports you filed about
+          others, or others filed about you, are removed with the account involved.
         </p>
       </Section>
 

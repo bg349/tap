@@ -75,6 +75,14 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
     return { error: "Couldn't save right now. Try again." };
   }
 
+  // Old photos stay publicly reachable by their link, so once a new one is saved (or the photo is removed), delete the rest.
+  if (update.avatar_url !== undefined) {
+    const keep = update.avatar_url ? String(update.avatar_url).split("/").pop() : null;
+    const { data: old } = await supabase.storage.from("avatars").list(user.id, { limit: 100 });
+    const stale = (old ?? []).filter((f) => f.name !== keep).map((f) => `${user.id}/${f.name}`);
+    if (stale.length) await supabase.storage.from("avatars").remove(stale);
+  }
+
   // Photo, name and handle show up all over the site: refresh every cached page.
   revalidatePath("/", "layout");
 
