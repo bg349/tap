@@ -5,7 +5,8 @@ import { fetchAnilistActivity, fetchAnilistProfile, type AnilistProfile } from "
 const BLUE = "#02a9ff";
 
 /** AniList is opt-in until its database support is installed (see supabase/migrations/*anilist*). */
-export const anilistEnabled = () => process.env.ANILIST_ENABLED === "1";
+// Off for good until Ben says otherwise: see SHELVED_SOURCES in ../shelved.ts (no environment setting can turn it on).
+export const anilistEnabled = () => false;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

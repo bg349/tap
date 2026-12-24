@@ -59,7 +59,7 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
     {
       id: "apps",
       title: "Link your first app",
-      blurb: "Chess.com, Lichess, Letterboxd, Duolingo, Roblox and more. Everything starts private to you, and you choose who sees each one.",
+      blurb: "Chess.com, Lichess, Letterboxd, Duolingo, Roblox and more. Nothing shows until you prove an account is yours, then your friends can see it. You can switch any app to Only me.",
       body: (
         <div className={card}>
           <p className="text-sm text-[var(--muted)]">Tap one you use. It takes about a minute: you type your username, then paste a short code into that app&apos;s profile to prove it&apos;s yours. You can add the rest later.</p>
@@ -110,7 +110,7 @@ async function Welcome({ searchParams }: { searchParams: PageProps<"/welcome">["
       body: (
         <>
           <ul className={`${card} space-y-4 text-sm`}>
-            <li><span className="font-semibold">Private by default.</span> <span className="text-[var(--muted)]">Each linked app has its own audience: friends, circles or just you.</span></li>
+            <li><span className="font-semibold">Friends only.</span> <span className="text-[var(--muted)]">Nothing is public. Once an app is verified, your accepted friends can see it. Each app can be switched to just you, or paused.</span></li>
             <li><span className="font-semibold">Pause any time.</span> <span className="text-[var(--muted)]">Pause one app, or everything at once, from Account. Friends simply see nothing.</span></li>
             <li><span className="font-semibold">Block, mute or report.</span> <span className="text-[var(--muted)]">On any profile, from the three-dot menu.</span></li>
           </ul>

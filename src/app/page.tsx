@@ -8,14 +8,16 @@ import { providers as allProviders } from "@/lib/providers/registry";
 import { isShelved } from "@/lib/providers/shelved";
 import { twitchEnabled } from "@/lib/providers/twitch/api";
 import { xboxEnabled } from "@/lib/providers/xbox/api";
-import { anilistEnabled } from "@/lib/providers/anilist";
 
 // Only advertise services a visitor can actually link today (mirrors the Account page).
 const providers = allProviders.filter((p) =>
   p.id === "xbox" ? xboxEnabled()
   : p.id === "twitch" ? twitchEnabled()
-  : p.id === "anilist" ? anilistEnabled()
   : !isShelved(p.id));
+// Best-known apps first, so a stranger sees names they recognise before the rest.
+const FAMOUS = ["steam", "xbox", "roblox", "twitch", "youtube", "chesscom", "lichess", "letterboxd", "duolingo"];
+const rank = (id: string) => { const i = FAMOUS.indexOf(id); return i < 0 ? FAMOUS.length : i; };
+providers.sort((a, b) => rank(a.id) - rank(b.id));
 import { ProviderIcon } from "@/components/ProviderIcon";
 
 export default function Home(props: PageProps<"/">) {
@@ -35,7 +37,7 @@ async function Gate({ searchParams }: { searchParams: PageProps<"/">["searchPara
 }
 
 function Landing() {
-  const [primary] = providers;
+  const primary = allProviders.find((p) => p.id === "chesscom") ?? providers[0];
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <main data-wide className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-6 sm:py-8">
@@ -59,7 +61,7 @@ function Landing() {
               See what your friends are up to, all in one place.
             </h1>
             <p className="mt-5 max-w-md text-lg text-[var(--muted)]">
-              Tap links the accounts you already have. Games played, songs scrobbled and films watched land in one feed. Every tap lands there the moment it happens.
+              Tap links the accounts you already have. Games played, songs listened to and films watched land in one feed. It updates within minutes, and right away when you open Tap.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="h-14 rounded-full bg-[var(--brand)] px-8 text-base leading-[3.5rem] font-bold text-[var(--brand-ink)] glow-brand">
@@ -84,9 +86,9 @@ function Landing() {
 
         <section className="mt-24 grid gap-4 sm:grid-cols-3">
           {[
-            ["1", "Link your apps", "Connect chess.com, Lichess, Letterboxd, Duolingo and more. Public data only, no passwords. Everything starts private to you."],
-            ["2", "Add your friends", "Add friends by handle and choose which of your accounts they can see. Each one starts as only you."],
-            ["3", "Watch it happen", "Games, songs and films from your friends gather in one calm feed, refreshed whenever you open Tap."],
+            ["1", "Link your apps", "Connect chess.com, Lichess, Letterboxd, Duolingo and more. Public data only, no passwords. Nothing shows until you prove the account is yours."],
+            ["2", "Add your friends", "Add friends by handle. Only accepted friends can see your linked apps, and you can switch any app to Only me or pause it at any time."],
+            ["3", "Watch it happen", "Games, songs and films from your friends gather in one calm feed that keeps itself up to date."],
           ].map(([n, t, d]) => (
             <div key={n} className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow)]">
               <span aria-hidden className="font-display pointer-events-none absolute -right-2 -top-6 text-[7rem] leading-none font-extrabold text-[var(--brand)] opacity-[0.09]">{n}</span>
@@ -102,7 +104,7 @@ function Landing() {
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["No passwords", "Tap never asks for the password of an app you link. It reads public activity only."],
-              ["Private to start", "Every app begins as only you. Friends see an app only when you say so."],
+              ["Friends only", "Nothing is public. Only your accepted friends see an app once it is verified, and you can switch it to Only me."],
               ["Pause or unlink", "Pause one app or everything any time. Unlinking an app removes its activity from Tap."],
               ["Delete it all", "Download your data or delete your account yourself from the Account page."],
             ].map(([t, d]) => (
@@ -152,7 +154,7 @@ function Landing() {
 function Preview() {
   const rows = [
     { n: "Maya", icon: "chesscom", c: "#7fa650", t: "Won by checkmate · Blitz", s: "1342", d: "▲ 9", live: true, when: "2m" },
-    { n: "Leo", icon: "lastfm", c: "#d51007", t: "Scrobbled Nights", s: "Frank Ocean", d: "", live: false, when: "4m" },
+    { n: "Leo", icon: "listenbrainz", c: "#eb743b", t: "Listened to Nights", s: "Frank Ocean", d: "", live: false, when: "4m" },
     { n: "Sam", icon: "letterboxd", c: "#00e054", t: "Watched Past Lives", s: "★★★★½", d: "", live: false, when: "12m" },
   ];
   return (

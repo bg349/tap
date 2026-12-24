@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "What is Tap?",
-    a: "Tap shows what your friends are up to right now: games played, songs listened to, films watched and more, gathered in one feed from the apps you link. You choose which of your apps your friends can see.",
+    a: "Tap shows what your friends have been up to lately: games played, songs listened to, films watched and more, gathered in one feed from the apps you link. You choose which of your apps your friends can see.",
   },
   {
     q: "Why does Tap ask me to put a code in my profile?",
@@ -20,19 +20,19 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Do you need my passwords?",
-    a: "No. Tap never asks for the password of any app you link. It reads only what those apps already show publicly about an account, and nothing is shared with friends until you allow it. A few apps are different: Hevy needs the key you give us, and Spotify and Steam use their own sign-in pages. Those keys and tokens are kept private and never shown to anyone.",
+    a: "No. Tap never asks for the password of any app you link. It reads only what those apps already show publicly about an account, and nothing is shown to anyone until you have proved the account is yours. A few apps are different: Hevy needs the key you give us, and Spotify and Steam use their own sign-in pages. Those keys and tokens are kept private and never shown to anyone.",
   },
   {
     q: "Who can see what?",
     a: (
       <>
-        Every linked app starts as <b>Only me</b>. You can switch each app to <b>Friends</b>, and pause one app or everything at any time. Friends only see an app once you are friends and have chosen to share it. Your name, handle, photo and bio are visible to other signed-in Tap members, so keep anything private out of them. You can see your own summary on the Account page, under <b>Who sees what</b>.
+        Nothing is public. An account you link shows to nobody until you have proved it is yours. After that, your accepted friends can see it, and strangers never can. You can switch any app to <b>Only me</b>, and pause one app or everything at any time. Your name, handle, photo and bio are visible to other signed-in Tap members, so keep anything private out of them. You can see your own summary on the Account page, under <b>Who sees what</b>.
       </>
     ),
   },
   {
     q: "Why is nothing showing up in my feed?",
-    a: "A few common reasons: the app is not verified yet (finish the code step); it is paused or set to Only me; the account has no recent public activity; or the app hides its activity unless the profile is public. Tap checks again whenever you open it, and slow apps can take a few minutes. Your friends also only appear once they have accepted your request and linked something.",
+    a: "A few common reasons: the app is not verified yet (finish the code step); it is paused or set to Only me (you can check under Account); the account has no recent public activity; or the app hides its activity unless the profile is public. Tap checks again whenever you open it, and slow apps can take a few minutes. Your friends also only appear once they have accepted your request and linked something.",
   },
   {
     q: "How do I unlink an app?",
@@ -58,7 +58,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Who is Tap for?",
-    a: "Anyone aged 13 or over. Tap is meant for sharing with people you know, so you add friends by handle or invite link, and nothing is public by default.",
+    a: "Anyone aged 13 or over. Tap is meant for sharing with people you know, so you add friends by handle or invite link, and nothing is public.",
   },
 ];
 

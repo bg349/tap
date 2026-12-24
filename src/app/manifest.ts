@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tap",
     short_name: "Tap",
-    description: "One calm feed of what your friends are playing, listening to and watching. Private by default.",
+    description: "One calm feed of what your friends are playing, listening to and watching. Only your friends see it.",
     id: "/",
     start_url: "/",
     scope: "/",

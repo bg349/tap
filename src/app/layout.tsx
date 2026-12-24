@@ -15,7 +15,7 @@ const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["lat
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false }); // barely used: no need to fetch it up front
 
 const title = "Tap — see what your friends are up to";
-const description = "One calm feed of what your friends are playing, listening to and watching. Private by default.";
+const description = "One calm feed of what your friends are playing, listening to and watching. Only your friends see it.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

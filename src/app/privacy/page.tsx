@@ -38,11 +38,11 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Linked accounts and activity.</strong> The usernames you link (for example
-            chess.com, Steam, Letterboxd, Lichess, Reddit, Duolingo, GitHub, Xbox, Roblox,
+            chess.com, Steam, Letterboxd, Lichess, Duolingo, Xbox, Roblox,
             ListenBrainz and others). Using them, we fetch public activity those services already
-            make available and store it as your feed. Friends only see an app&apos;s activity if
-            you choose to share it with friends (or close friends). &ldquo;Only me&rdquo;, pausing,
-            and private sessions keep it to you. If you link Hevy or Spotify, we also store the
+            make available and store it as your feed. Nothing is shown to anyone until you have proved the account is yours. After that, your
+            accepted friends can see that app&apos;s activity unless you switch it to &ldquo;Only me&rdquo;
+            or pause it. &ldquo;Only me&rdquo;, pausing, and private sessions keep it to you. If you link Hevy or Spotify, we also store the
             key or token you give us so we can keep reading your activity, and never show it to
             anyone. We never ask for your passwords to those services.
           </li>
