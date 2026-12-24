@@ -26,7 +26,7 @@ export function HevyCard({ view, icon, masterPaused = false }: { view: LinkView;
         <form action={action} className="mt-5">
           <label htmlFor="hevy-key" className={label}>Your Hevy API key</label>
           <div className="mt-2 flex flex-col gap-2">
-            <input id="hevy-key" name="key" type="password" autoComplete="off" spellCheck={false} placeholder="Paste your API key" className={`${input} flex-1`} />
+            <input id="hevy-key" name="key" type="password" autoComplete="off" spellCheck={false} placeholder="Paste your API key" className={input} />
             <button type="submit" disabled={pending} className={button}>{pending ? "Checking…" : "Link Hevy"}</button>
           </div>
           <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-[var(--muted)]">

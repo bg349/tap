@@ -193,7 +193,7 @@ export function VerifyCard({ source, view, icon, blurb, masterPaused = false, si
                 spellCheck={false}
                 placeholder={svc.placeholder}
                 defaultValue={startState?.values?.account ?? view.account ?? ""}
-                className={`${input} flex-1`}
+                className={input}
               />
               <button type="submit" disabled={starting} className={button}>
                 {starting ? "Working…" : source === "xbox" ? "Link gamertag" : instant ? "Link account" : pending || view.status === "expired" || view.status === "unverified" ? "Get a new code" : "Get a code"}
