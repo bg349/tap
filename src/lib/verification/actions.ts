@@ -106,6 +106,7 @@ async function instantLink(supabase: Awaited<ReturnType<typeof createClient>>, u
   if (error && (error.code === "PGRST202" || /could not find the function/i.test(error.message))) return null;
   if (error) return { error: "Couldn't link that account. Try again.", values: { account: raw } };
   if (result === "taken") return { error: `Someone on Tap has already verified “${account}”, so it can't be linked here.`, values: { account: raw } };
+  if (result === "slow") return { error: "That's a lot of linking in a short time. Try again in a little while.", values: { account: raw } };
   if (result === "verified") return { notice: "Already linked and verified.", values: { account } };
   if (result !== "ok") return { error: "Couldn't link that account. Try again.", values: { account: raw } };
   const first = await firstSync(supabase, userId, source, account);
