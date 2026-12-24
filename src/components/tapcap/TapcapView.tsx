@@ -88,6 +88,7 @@ export function TapcapView({ days, today, initial, me, lockedUntil = null, quiet
   if (!cur && lockedUntil) {
     return (
       <>
+        <PageHead icon="tapcap" title="Your TapCap" />
         <TapcapCountdown unlockAt={lockedUntil} />
         {days.length > 0 && (
           <section className={`${card} mt-6`}>
@@ -118,12 +119,14 @@ export function TapcapView({ days, today, initial, me, lockedUntil = null, quiet
 
   if (!cur) {
     return (
-      <section className={`${card} rise mt-10 text-center`}>
-        <div className="text-4xl">🎬</div>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">No TapCap yet</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">Each evening Tap wraps up your day in a little recap. Link an app, go enjoy it, and your first one will be waiting.</p>
-        <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
-      </section>
+      <>
+        <PageHead icon="tapcap" title="Your TapCap" />
+        <section className={`${card} rise mt-6 text-center`}>
+          <h2 className="card-title">No TapCap yet</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">Each evening Tap wraps up your day in a little recap. Link an app, go enjoy it, and your first one will be waiting.</p>
+          <Link href="/account" className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand-ink)]">Link an app</Link>
+        </section>
+      </>
     );
   }
 

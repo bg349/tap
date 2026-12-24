@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AutoMarkRead } from "@/components/notifications/AutoMarkRead";
 import { NotificationRow, type RowData } from "@/components/notifications/NotificationRow";
 import { NotificationsLive } from "@/components/notifications/NotificationsLive";
-import { Icon } from "@/components/shell/Icon";
+import { PageHead } from "@/components/Logo";
 import { EmptyArt } from "@/components/EmptyArt";
 import { card } from "@/components/ui";
 import { currentTime, timeAgo } from "@/lib/feed/time";
@@ -102,10 +102,7 @@ async function Notifications() {
     <>
       <NotificationsLive />
       <AutoMarkRead />
-      <div className="flex items-center justify-between gap-3">
-        <div className="page-head min-w-0"><span className="tile shrink-0"><Icon name="notifications" className="size-6" /></span><h1>Notifications</h1></div>
-        {unread > 0 && <MarkAll />}
-      </div>
+      <PageHead icon="notifications" title="Notifications">{unread > 0 && <MarkAll />}</PageHead>
       {list.length === 0 ? (
         <div className={`${card} mt-8 text-center`}>
           <EmptyArt glyph="🔔" dots={["❤️", "👋", "🔥"]} />

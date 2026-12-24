@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 import { CONTACT_EMAIL } from "@/lib/contact";
-const UPDATED = "November 28, 2026";
+const UPDATED = "28 November 2026";
 
 const sections: { title: string; body: string[] }[] = [
   {
@@ -75,23 +75,23 @@ const sections: { title: string; body: string[] }[] = [
 
 export default function TermsPage() {
   return (
-    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-8 sm:py-14">
+    <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:py-14">
       <Logo />
       <h1 className="mt-14 text-4xl leading-[1.05] font-semibold tracking-tight">
         Terms of Service
       </h1>
       <p className="mt-3 text-sm text-[var(--muted)]">Last updated {UPDATED}</p>
-      <p className="mt-6 text-[var(--muted)]">
+      <p className="mt-6">
         The short version: use Tap kindly, keep your account safe, and know that we show
         your linked accounts only the way you set them up.
       </p>
 
-      <div className="mt-10 space-y-8">
+      <div className="mt-9 space-y-9 text-[15px] leading-relaxed">
         {sections.map((s) => (
           <section key={s.title}>
-            <h2 className="text-lg font-semibold">{s.title}</h2>
+            <h2 className="text-lg font-semibold tracking-tight">{s.title}</h2>
             {s.body.map((p) => (
-              <p key={p} className="mt-2 whitespace-pre-line text-[var(--muted)]">
+              <p key={p} className="mt-3 whitespace-pre-line">
                 {p}
               </p>
             ))}

@@ -92,7 +92,7 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
         <GetStarted s={setup} />
         {!gettingStarted && finish && <FinishLink {...finish} />}
         {!gettingStarted && !finish && offer && <NextOffer kind={offer} />}
-        <div className={`${card} relative overflow-hidden text-center`}>
+        {!(gettingStarted && none && !linked) && <div className={`${card} relative overflow-hidden text-center`}>
           <EmptyArt glyph={none ? "👋" : "🌙"} />
           <p className="card-title mt-3">{linked ? "Nothing to show yet" : none ? "It's quiet in here" : "Nothing live yet"}</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">
@@ -111,7 +111,7 @@ export async function Feed({ userId, limit = 40, friendships }: { userId: string
             </p>
           </div>
           )}
-        </div>
+        </div>}
         {none && <ExampleCard />}
       </div>
     );

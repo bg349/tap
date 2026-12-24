@@ -22,9 +22,8 @@ export function TapcapCountdown({ unlockAt }: { unlockAt: number }) {
   const s = left === null ? null : Math.floor(left / 1000);
   const clock = s === null ? "--:--:--" : `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
   return (
-    <section className={`${card} rise mt-8 text-center`} aria-live="off">
-      <div className="text-4xl" aria-hidden>🌙</div>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">Today&apos;s TapCap opens at 8 PM</h1>
+    <section className={`${card} rise mt-6 text-center`} aria-live="off">
+      <h2 className="card-title">Today&apos;s TapCap opens at 8 PM</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">Go live your day. Tap wraps it up for you this evening.</p>
       <div role="timer" aria-label={`Time until 8 PM: ${clock}`} className="mt-5 font-mono text-[min(2.25rem,11vw)] font-semibold tracking-tight tabular-nums">{clock}</div>
       <p className="mt-2 text-xs text-[var(--muted)]">in your time zone</p>
